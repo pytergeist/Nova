@@ -103,7 +103,8 @@ lower_to_loops(const fuir::IndexSpaceIR &ir,
       LoopDim ld;
       ld.size = axis.extent;
       ld.kind = axis.kind;
-      ld.role = role_of_id != nullptr ? (*role_of_id)[id] : fuir::IndexRole::Batch;
+      ld.role =
+          role_of_id != nullptr ? (*role_of_id).at(id) : fuir::IndexRole::Batch;
 
       loops.push_back(ld);
    }
@@ -136,7 +137,7 @@ lower_operand_access(const fuir::IndexSpaceIR &ir,
       af.byte_stride_per_loop.resize(loop_order.size());
 
       for (std::size_t pos = 0; pos < loop_order.size(); ++pos) {
-         const fuir::LogicalAxisId logical_index_id = loop_order[pos];
+         const fuir::LogicalAxisId logical_index_id = loop_order.at(pos);
 
          af.byte_stride_per_loop.at(pos) =
              stride_bytes_for_logical_axis(descs.at(op), ir.operand_use.at(op),

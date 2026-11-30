@@ -41,7 +41,7 @@ template <typename T> class GradStore {
    Tensor<T> get(const GradSlotID slot) {
       FUSION_CHECK(has(slot), "No gradient available in GradStore");
       const std::optional<Tensor<T>> &entry =
-          slots_[static_cast<std::size_t>(slot)];
+          slots_.at(static_cast<std::size_t>(slot));
       FUSION_INTERNAL_ASSERT(entry.has_value(),
                              "GradStore: has() and slot state disagree");
       return *entry;
@@ -52,17 +52,17 @@ template <typename T> class GradStore {
          return false;
       }
       const auto idx = static_cast<std::size_t>(slot);
-      return idx < slots_.size() && slots_[idx].has_value();
+      return idx < slots_.size() && slots_.at(idx).has_value();
    }
 
    void set(const GradSlotID slot, const Tensor<T> &grad) {
       FUSION_BOUNDS_CHECK(slot, slots_.size());
-      slots_[static_cast<std::size_t>(slot)] = grad;
+      slots_.at(static_cast<std::size_t>(slot)) = grad;
    }
 
    void reset_slot(const GradSlotID slot) {
       FUSION_BOUNDS_CHECK(slot, slots_.size());
-      slots_[static_cast<std::size_t>(slot)].reset();
+      slots_.at(static_cast<std::size_t>(slot)).reset();
    }
 
    void clear_all() { slots_.clear(); }

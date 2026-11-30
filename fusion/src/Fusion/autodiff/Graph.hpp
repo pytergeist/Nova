@@ -82,7 +82,7 @@ template <typename T> class Graph {
       if (produced_by_.size() <= static_cast<std::size_t>(vid)) {
          produced_by_.resize(static_cast<std::size_t>(vid) + 1);
       }
-      produced_by_[vid] = ProducerInfo{.nid = kNoNode, .out_slot = 0};
+      produced_by_.at(vid) = ProducerInfo{.nid = kNoNode, .out_slot = 0};
       return vid;
    };
 
@@ -117,7 +117,7 @@ template <typename T> class Graph {
          if (consumed_by_.size() <= static_cast<size_t>(vid)) {
             consumed_by_.resize(static_cast<size_t>(vid) + 1);
          }
-         produced_by_[vid] = ProducerInfo{.nid = nid, .out_slot = i};
+         produced_by_.at(vid) = ProducerInfo{.nid = nid, .out_slot = i};
       }
    }
 
@@ -135,7 +135,7 @@ template <typename T> class Graph {
       if (consumed_by_.size() <= static_cast<size_t>(vid)) {
          consumed_by_.resize(static_cast<size_t>(vid) + 1);
       }
-      consumed_by_[vid].push_back(
+      consumed_by_.at(vid).push_back(
           ConsumerInfo{.nid = dst_nid, .in_slot = slot});
    }
 
@@ -143,7 +143,7 @@ template <typename T> class Graph {
       if (produced_by_.size() <= static_cast<size_t>(vid)) {
          produced_by_.resize(static_cast<size_t>(vid) + 1);
       }
-      produced_by_[vid] = ProducerInfo{.nid = nid, .out_slot = out_slot};
+      produced_by_.at(vid) = ProducerInfo{.nid = nid, .out_slot = out_slot};
    }
 };
 

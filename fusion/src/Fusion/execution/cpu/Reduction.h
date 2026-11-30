@@ -86,14 +86,14 @@ template <typename T>
 make_contiguous_reduction_segment(T *out, const T *operand, std::size_t len) {
    dense::iter::DenseSegmentView<1, 1> segment{};
 
-   segment.outputs[0] = reinterpret_cast<std::byte *>(out);
+   std::get<0>(segment.outputs) = reinterpret_cast<std::byte *>(out);
 
-   segment.inputs[0] = reinterpret_cast<const std::byte *>(operand);
+   std::get<0>(segment.inputs) = reinterpret_cast<const std::byte *>(operand);
 
    // The full input is reduced into one output value.
-   segment.output_byte_stride[0] = dense::iter::to_byte_stride(0);
+   std::get<0>(segment.output_byte_stride) = dense::iter::to_byte_stride(0);
 
-   segment.input_byte_stride[0] =
+   std::get<0>(segment.input_byte_stride) =
        dense::iter::to_byte_stride(static_cast<std::int64_t>(sizeof(T)));
 
    segment.len = static_cast<std::int64_t>(len);

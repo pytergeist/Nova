@@ -198,10 +198,10 @@ TEST(PlanMetaTest, make_contraction_meta_einsum_stores_binding) {
 
    EXPECT_EQ(meta.binding.out_labels, (std::vector<fusion::fuir::Label>{0, 1}));
    ASSERT_EQ(meta.binding.op_axis_labels.size(), 3);
-   EXPECT_EQ(meta.binding.op_axis_labels[0],
+   EXPECT_EQ(meta.binding.op_axis_labels.at(0),
              (std::vector<fusion::fuir::Label>{0, 1}));
-   EXPECT_EQ(meta.binding.op_axis_labels[1],
+   EXPECT_EQ(meta.binding.op_axis_labels.at(1),
              (std::vector<fusion::fuir::Label>{0, 2}));
-   EXPECT_EQ(meta.binding.op_axis_labels[2],
+   EXPECT_EQ(meta.binding.op_axis_labels.at(2),
              (std::vector<fusion::fuir::Label>{2, 1}));
 }

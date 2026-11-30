@@ -109,7 +109,7 @@ ReductionContext make_reduction_context(const DenseTensor<T> &input,
             out_shape.push_back(1);
          }
       } else {
-         out_shape.push_back(input_desc.shape[d]);
+         out_shape.push_back(input_desc.shape.at(d));
       }
    }
 
@@ -125,7 +125,7 @@ ReductionContext make_reduction_context(const DenseTensor<T> &input,
    ctx.fastpath = false;
    ctx.keepdim = keepdim;
    ctx.reduction_axis = axis;
-   ctx.reduce_len = ctx.input.shape[axis];
+   ctx.reduce_len = ctx.input.shape.at(axis);
 
    return ctx;
 }
@@ -152,7 +152,7 @@ inline fuir::binding::OperandLabelBinding make_matmul_binding(std::size_t a_nd,
 
    std::vector<fuir::Label> batch_labels(batch_nd);
    for (std::size_t t = 0; t < batch_nd; ++t) {
-      batch_labels[t] = static_cast<fuir::Label>(base + t);
+      batch_labels.at(t) = static_cast<fuir::Label>(base + t);
    }
 
    std::vector<fuir::Label> a_labels = batch_labels;

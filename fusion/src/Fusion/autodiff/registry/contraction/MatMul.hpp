@@ -33,7 +33,7 @@ template <typename T> struct MatMul {
       context.save("y", y);
       FUSION_CHECK(x.rank() >= 2 && y.rank() >= 2, "MatMul: rank must be >= 2");
       const std::size_t K_x = x.shape().back();
-      const std::size_t K_y = y.shape()[y.rank() - 2];
+      const std::size_t K_y = y.shape().at(y.rank() - 2);
       FUSION_CHECK(K_x == K_y, "MatMul: inner dims mismatch");
       const Tensor<T> z = x.matmul(y);
       Out out;

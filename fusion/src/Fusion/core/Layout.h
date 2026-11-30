@@ -16,13 +16,13 @@ inline bool calc_contiguous(const std::vector<std::size_t> &shape,
 
    std::int64_t expected = 1;
    for (std::size_t i = nd; i-- > 0;) {
-      if (shape[i] == 1) {
+      if (shape.at(i) == 1) {
          continue;
       }
-      if (strides[i] != expected) {
+      if (strides.at(i) != expected) {
          return false;
       }
-      expected *= static_cast<std::int64_t>(shape[i]);
+      expected *= static_cast<std::int64_t>(shape.at(i));
    }
    return true;
 }

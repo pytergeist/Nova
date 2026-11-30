@@ -107,13 +107,13 @@ make_reduction_loop_order(const fuir::IndexSpaceIR &ir) {
    loop_order.reserve(ir.logical_axes.size());
 
    for (std::size_t id = 0; id < ir.logical_axes.size(); ++id) {
-      if (ir.logical_axes[id].kind == fuir::IndexKind::Independent) {
+      if (ir.logical_axes.at(id).kind == fuir::IndexKind::Independent) {
          loop_order.push_back(static_cast<fuir::LogicalAxisId>(id));
       }
    }
 
    for (std::size_t id = 0; id < ir.logical_axes.size(); ++id) {
-      if (ir.logical_axes[id].kind == fuir::IndexKind::Reduction) {
+      if (ir.logical_axes.at(id).kind == fuir::IndexKind::Reduction) {
          loop_order.push_back(static_cast<fuir::LogicalAxisId>(id));
       }
    }
@@ -128,7 +128,7 @@ make_contraction_loop_order(const fuir::IndexSpaceIR &ir) {
    loop_order.reserve(ir.logical_axes.size());
 
    for (std::size_t id = 0; id < ir.logical_axes.size(); ++id) {
-      if (ir.logical_axes[id].kind == fuir::IndexKind::Reduction) {
+      if (ir.logical_axes.at(id).kind == fuir::IndexKind::Reduction) {
          loop_order.push_back(static_cast<fuir::LogicalAxisId>(id));
       }
    }

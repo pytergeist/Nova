@@ -30,6 +30,8 @@ void validate_dense_iter_view(const DenseIterPlanView &view) {
    }
 }
 
+// Hot per-element path: indices are bounded by the loop / validated plan.
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 [[nodiscard]] inline ByteStride operand_stride(const DenseIterPlanView &view,
                                                std::size_t operand_index,
                                                int dim) {
@@ -128,6 +130,7 @@ void walk(int dim, int inner_dim, const DenseIterPlanView &view,
    // Restore the pointers to their values on entry to this dimension.
    offset_pointers<NumInputs, NumOutputs>(view, dim, -extent, outputs, inputs);
 }
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
 } // namespace detail
 

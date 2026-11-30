@@ -49,7 +49,7 @@ void sub_inplace(DenseTensor<T> &x, const DenseTensor<T> &y) {
    ctx.fast_len = x.flat_size();
    ctx.exec = planning::BinaryExecKind::FlatContiguous;
    // this impl is unstable for > rank(2) NDtensors
-   FUSION_CHECK(ctx.out_shape[x.rank() - 1] == x.shape()[x.rank() - 1],
+   FUSION_CHECK(ctx.out_shape.at(x.rank() - 1) == x.shape().at(x.rank() - 1),
                 "sub_inplace would change tensor shape; "
                 "use out-of-place sub() instead.");
 

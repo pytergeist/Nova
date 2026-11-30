@@ -31,7 +31,7 @@ build_elementwise_logical_axes(const std::vector<OperandDescription> &descs,
          if (rank < pad) {
             continue;
          }
-         extent = shape::broadcast_dim(extent, desc.shape[rank - pad]);
+         extent = shape::broadcast_dim(extent, desc.shape.at(rank - pad));
       }
       logical_axes.emplace_back(LogicalAxis{
           .label = rank, .extent = extent, .kind = IndexKind::Independent});
@@ -51,7 +51,7 @@ build_unary_reduction_logical_axes(const std::vector<OperandDescription> &descs,
       const IndexKind index_kind =
           axis == rank ? IndexKind::Reduction : IndexKind::Independent;
       logical_axes.emplace_back(LogicalAxis{
-          .label = rank, .extent = in_desc.shape[rank], .kind = index_kind});
+          .label = rank, .extent = in_desc.shape.at(rank), .kind = index_kind});
    }
    return logical_axes;
 }
@@ -77,7 +77,7 @@ build_contraction_logical_axes(const shape::LabelExtentMap &label_extent_map,
    }
 
    for (std::size_t op = 1; op < binding.op_axis_labels.size(); ++op) {
-      for (const Label label : binding.op_axis_labels[op]) {
+      for (const Label label : binding.op_axis_labels.at(op)) {
          if (!labels_seen.insert(label).second) {
             continue;
          }
@@ -99,7 +99,7 @@ build_logical_axis_id_by_label(const std::vector<LogicalAxis> &logical_axes) {
 
    for (std::size_t id = 0; id < logical_axes.size(); ++id) {
       const auto [it, inserted] = ids_by_label.emplace(
-          logical_axes[id].label, static_cast<LogicalAxisId>(id));
+          logical_axes.at(id).label, static_cast<LogicalAxisId>(id));
 
       if (!inserted) {
          throw std::runtime_error("duplicate logical axis label");
@@ -122,16 +122,16 @@ build_operand_physical_axes(const std::vector<OperandDescription> &descs) {
    std::vector<std::vector<PhysicalAxis>> physical_axes;
    physical_axes.resize(descs.size());
    for (std::size_t op = 0; op < descs.size(); ++op) {
-      const OperandDescription &desc = descs[op];
+      const OperandDescription &desc = descs.at(op);
 
-      std::vector<PhysicalAxis> &axes = physical_axes[op];
+      std::vector<PhysicalAxis> &axes = physical_axes.at(op);
       axes.reserve(desc.ndims());
 
       for (std::size_t ax = 0; ax < desc.ndims(); ++ax) {
          axes.emplace_back(
              PhysicalAxis{.operand_id = static_cast<OperandId>(op),
                           .axis_id = static_cast<std::uint32_t>(ax),
-                          .extent = desc.shape[ax]});
+                          .extent = desc.shape.at(ax)});
       }
    }
    return physical_axes;
@@ -145,7 +145,7 @@ std::vector<OperandUse> build_unary_reduction_operand_uses(
    operand_uses.reserve(physical_axes.size());
    for (std::size_t op = 0; op < physical_axes.size(); ++op) {
 
-      const std::vector<PhysicalAxis> &operand_axes = physical_axes[op];
+      const std::vector<PhysicalAxis> &operand_axes = physical_axes.at(op);
 
       std::vector<AxisUse> axes_use;
       axes_use.reserve(operand_axes.size());
@@ -191,7 +191,7 @@ std::vector<OperandUse> build_elementwise_operand_uses_right_aligned(
    operand_uses.reserve(physical_axes.size());
    for (std::size_t op = 0; op < physical_axes.size(); ++op) {
 
-      const std::vector<PhysicalAxis> &operand_axes = physical_axes[op];
+      const std::vector<PhysicalAxis> &operand_axes = physical_axes.at(op);
       const std::size_t pad = max_rank - operand_axes.size();
 
       std::vector<AxisUse> axes_use;
@@ -229,8 +229,8 @@ std::vector<OperandUse> build_contraction_operand_uses(
    std::vector<OperandUse> operand_uses;
    operand_uses.reserve(physical_axes.size());
    for (std::size_t op = 0; op < physical_axes.size(); ++op) {
-      const std::vector<Label> &operand_labels = binding.op_axis_labels[op];
-      const std::vector<PhysicalAxis> &operand_axes = physical_axes[op];
+      const std::vector<Label> &operand_labels = binding.op_axis_labels.at(op);
+      const std::vector<PhysicalAxis> &operand_axes = physical_axes.at(op);
 
       std::vector<AxisUse> axes_use;
       axes_use.reserve(operand_axes.size());

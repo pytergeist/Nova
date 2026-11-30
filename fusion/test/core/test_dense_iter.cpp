@@ -16,9 +16,9 @@ TEST(DenseIterTest, for_each_outer_then_inner_with_zero_dim_calls_inner_once) {
    plan.exec.core.itemsize = sizeof(float);
 
    plan.exec.access.operands.resize(3);
-   plan.exec.access.operands[0].access = fusion::fuir::AccessKind::Affine;
-   plan.exec.access.operands[1].access = fusion::fuir::AccessKind::Affine;
-   plan.exec.access.operands[2].access = fusion::fuir::AccessKind::Affine;
+   plan.exec.access.operands.at(0).access = fusion::fuir::AccessKind::Affine;
+   plan.exec.access.operands.at(1).access = fusion::fuir::AccessKind::Affine;
+   plan.exec.access.operands.at(2).access = fusion::fuir::AccessKind::Affine;
 
    struct DenseIterPlanView {
       std::size_t num_operands{};
@@ -49,12 +49,12 @@ TEST(DenseIterTest, for_each_outer_then_inner_with_zero_dim_calls_inner_once) {
        [&](const fusion::dense::iter::DenseSegmentView<2, 1> &segment) {
           ++calls;
           EXPECT_EQ(segment.len, 1);
-          EXPECT_EQ(segment.outputs[0], reinterpret_cast<std::byte *>(&out));
-          EXPECT_EQ(segment.inputs[0], reinterpret_cast<std::byte *>(&a));
-          EXPECT_EQ(segment.inputs[1], reinterpret_cast<std::byte *>(&b));
-          EXPECT_EQ(segment.output_byte_stride[0].stride, 0);
-          EXPECT_EQ(segment.output_byte_stride[0].stride, 0);
-          EXPECT_EQ(segment.output_byte_stride[1].stride, 0);
+          EXPECT_EQ(segment.outputs.at(0), reinterpret_cast<std::byte *>(&out));
+          EXPECT_EQ(segment.inputs.at(0), reinterpret_cast<std::byte *>(&a));
+          EXPECT_EQ(segment.inputs.at(1), reinterpret_cast<std::byte *>(&b));
+          EXPECT_EQ(segment.output_byte_stride.at(0).stride, 0);
+          EXPECT_EQ(segment.input_byte_stride.at(0).stride, 0);
+          EXPECT_EQ(segment.input_byte_stride.at(1).stride, 0);
        });
 
    EXPECT_EQ(calls, 1);
@@ -113,9 +113,9 @@ TEST(DenseIterTest, for_each_outer_then_inner_2_dim_calls_inner_per_outer_row) {
        [&](const fusion::dense::iter::DenseSegmentView<2, 1> &segment) {
           ++calls;
           EXPECT_EQ(segment.len, 3);
-          EXPECT_EQ(segment.output_byte_stride[0].stride, sizeof(float));
-          EXPECT_EQ(segment.input_byte_stride[0].stride, sizeof(float));
-          EXPECT_EQ(segment.input_byte_stride[1].stride, sizeof(float));
+          EXPECT_EQ(segment.output_byte_stride.at(0).stride, sizeof(float));
+          EXPECT_EQ(segment.input_byte_stride.at(0).stride, sizeof(float));
+          EXPECT_EQ(segment.input_byte_stride.at(1).stride, sizeof(float));
        });
 
    EXPECT_EQ(calls, 2);

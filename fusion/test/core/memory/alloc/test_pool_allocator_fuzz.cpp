@@ -43,13 +43,13 @@ void validate_allocator_invariants(const FUAllocator &alloc) {
 
       if (chunk.prev != kInvalidChunkID) {
          ASSERT_LT(static_cast<std::size_t>(chunk.prev), chunks.size());
-         const Chunk &prev = chunks[chunk.prev];
+         const Chunk &prev = chunks.at(chunk.prev);
          EXPECT_EQ(prev.next, chunk.chunk_id);
       }
 
       if (chunk.next != kInvalidChunkID) {
          ASSERT_LT(static_cast<std::size_t>(chunk.next), chunks.size());
-         const Chunk &next = chunks[chunk.next];
+         const Chunk &next = chunks.at(chunk.next);
          EXPECT_EQ(next.prev, chunk.chunk_id);
       }
    }
@@ -63,7 +63,7 @@ void validate_allocator_invariants(const FUAllocator &alloc) {
 
    for (std::size_t i = 0; i < live_chunks.size(); ++i) {
       for (std::size_t j = i + 1; j < live_chunks.size(); ++j) {
-         EXPECT_FALSE(overlaps(*live_chunks[i], *live_chunks[j]));
+         EXPECT_FALSE(overlaps(*live_chunks.at(i), *live_chunks.at(j)));
       }
    }
 
@@ -73,7 +73,7 @@ void validate_allocator_invariants(const FUAllocator &alloc) {
       const std::vector<ChunkID> chunk_ids = alloc.get_free_chunks(bucket_size);
       for (const ChunkID chunk_id : chunk_ids) {
          ASSERT_LT(static_cast<std::size_t>(chunk_id), chunks.size());
-         const Chunk &chunk = chunks[chunk_id];
+         const Chunk &chunk = chunks.at(chunk_id);
          EXPECT_GT(chunk.size, 0U);
          EXPECT_FALSE(chunk.in_use);
       }
@@ -97,7 +97,7 @@ TEST_F(FUAllocatorFuzzTest,
       const bool should_allocate = live_ptrs.empty() || coin(rng) == 0;
 
       if (should_allocate) {
-         const std::size_t size = sizes[size_pick(rng)];
+         const std::size_t size = sizes.at(size_pick(rng));
          live_ptrs.push_back(alloc.allocate(size, Alignment{64}));
          ASSERT_NE(live_ptrs.back(), nullptr);
       } else {
@@ -105,7 +105,7 @@ TEST_F(FUAllocatorFuzzTest,
              0, live_ptrs.size() - 1);
          const std::size_t idx = index_pick(rng);
 
-         void *ptr = live_ptrs[idx];
+         void *ptr = live_ptrs.at(idx);
          alloc.deallocate(ptr);
          live_ptrs.erase(live_ptrs.begin() + static_cast<std::ptrdiff_t>(idx));
       }
@@ -131,7 +131,7 @@ TEST_F(FUAllocatorFuzzTest, random_free_order_maintains_invariants) {
    std::vector<void *> ptrs;
 
    for (int i = 0; i < 200; ++i) {
-      ptrs.push_back(alloc.allocate(sizes[size_pick(rng)], Alignment{64}));
+      ptrs.push_back(alloc.allocate(sizes.at(size_pick(rng)), Alignment{64}));
       ASSERT_NE(ptrs.back(), nullptr);
    }
 

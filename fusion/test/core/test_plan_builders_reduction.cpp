@@ -165,14 +165,14 @@ TEST(TensorPlanReductionTest,
        std::get<fusion::planning::DenseTraversalPlan>(plan.exec.traversal);
    ASSERT_EQ(dense.loop.size(), 3);
 
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(dense.loop[0].kind, fusion::fuir::IndexKind::Independent);
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(dense.loop.at(0).kind, fusion::fuir::IndexKind::Independent);
 
-   EXPECT_EQ(dense.loop[1].size, 4);
-   EXPECT_EQ(dense.loop[1].kind, fusion::fuir::IndexKind::Independent);
+   EXPECT_EQ(dense.loop.at(1).size, 4);
+   EXPECT_EQ(dense.loop.at(1).kind, fusion::fuir::IndexKind::Independent);
 
-   EXPECT_EQ(dense.loop[2].size, 3);
-   EXPECT_EQ(dense.loop[2].kind, fusion::fuir::IndexKind::Reduction);
+   EXPECT_EQ(dense.loop.at(2).size, 3);
+   EXPECT_EQ(dense.loop.at(2).kind, fusion::fuir::IndexKind::Reduction);
 }
 
 TEST(TensorPlanReductionTest,
@@ -208,10 +208,10 @@ TEST(TensorPlanReductionTest,
 
    const std::size_t item = static_cast<std::int64_t>(sizeof(float));
 
-   EXPECT_EQ(plan.exec.access.operands[0].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(0).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{4 * item, 1 * item, 0}));
 
-   EXPECT_EQ(plan.exec.access.operands[1].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(1).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{12 * item, 1 * item, 4 * item}));
 }
 
@@ -248,9 +248,9 @@ TEST(TensorPlanReductionTest,
 
    const std::size_t item = static_cast<std::int64_t>(sizeof(float));
 
-   EXPECT_EQ(plan.exec.access.operands[0].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(0).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{4 * item, 1 * item, 0}));
-   EXPECT_EQ(plan.exec.access.operands[1].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(1).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{12 * item, 1 * item, 4 * item}));
 }
 
@@ -287,10 +287,10 @@ TEST(TensorPlanReductionTest,
    EXPECT_EQ(plan.reduction_axis, 0);
 
    ASSERT_EQ(dense.loop.size(), 3);
-   EXPECT_EQ(dense.loop[0].size, 3);
-   EXPECT_EQ(dense.loop[1].size, 4);
-   EXPECT_EQ(dense.loop[2].size, 2);
-   EXPECT_EQ(dense.loop[2].kind, fusion::fuir::IndexKind::Reduction);
+   EXPECT_EQ(dense.loop.at(0).size, 3);
+   EXPECT_EQ(dense.loop.at(1).size, 4);
+   EXPECT_EQ(dense.loop.at(2).size, 2);
+   EXPECT_EQ(dense.loop.at(2).kind, fusion::fuir::IndexKind::Reduction);
 }
 
 TEST(TensorPlanReductionTest,
@@ -325,10 +325,10 @@ TEST(TensorPlanReductionTest,
    EXPECT_EQ(plan.reduction_axis, 2);
 
    ASSERT_EQ(dense.loop.size(), 3);
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(dense.loop[1].size, 3);
-   EXPECT_EQ(dense.loop[2].size, 4);
-   EXPECT_EQ(dense.loop[2].kind, fusion::fuir::IndexKind::Reduction);
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(dense.loop.at(1).size, 3);
+   EXPECT_EQ(dense.loop.at(2).size, 4);
+   EXPECT_EQ(dense.loop.at(2).kind, fusion::fuir::IndexKind::Reduction);
 }
 
 TEST(TensorPlanReductionTest, make_reduction_plan_rejects_empty_descs) {

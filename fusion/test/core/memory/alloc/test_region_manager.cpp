@@ -20,10 +20,10 @@ TEST(RegionManagerTest, add_allocated_region_stores_region_meta_data) {
    std::vector<Region> regions = rm.regions();
    ASSERT_EQ(regions.size(), 1);
 
-   EXPECT_EQ(regions[0].ptr, buffer.data());
-   EXPECT_EQ(regions[0].size, 128);
-   EXPECT_EQ(regions[0].region_id, 0);
-   EXPECT_EQ(regions[0].alignment, Alignment{64});
+   EXPECT_EQ(regions.at(0).ptr, buffer.data());
+   EXPECT_EQ(regions.at(0).size, 128);
+   EXPECT_EQ(regions.at(0).region_id, 0);
+   EXPECT_EQ(regions.at(0).alignment, Alignment{64});
 }
 
 TEST(RegionManagerTest, add_allocated_region_assignes_increasing_region_ids) {
@@ -40,9 +40,9 @@ TEST(RegionManagerTest, add_allocated_region_assignes_increasing_region_ids) {
 
    ASSERT_EQ(regions.size(), 3);
 
-   EXPECT_EQ(regions[0].region_id, 0);
-   EXPECT_EQ(regions[1].region_id, 1);
-   EXPECT_EQ(regions[2].region_id, 2);
+   EXPECT_EQ(regions.at(0).region_id, 0);
+   EXPECT_EQ(regions.at(1).region_id, 1);
+   EXPECT_EQ(regions.at(2).region_id, 2);
 }
 
 TEST(RegionManagerTest,

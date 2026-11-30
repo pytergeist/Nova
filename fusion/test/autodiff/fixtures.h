@@ -114,7 +114,7 @@ inline void EXPECT_RAW_TENSOR_EQ(const DenseTensor<float> &actual,
    EXPECT_EQ(actual.is_contiguous(), expected.is_contiguous());
 
    for (size_t i = 0; i < actual.size(); ++i) {
-      EXPECT_FLOAT_EQ(actual[i], expected[i]);
+      EXPECT_FLOAT_EQ(actual.at(i), expected.at(i));
    }
 }
 

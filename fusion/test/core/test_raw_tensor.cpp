@@ -40,12 +40,12 @@ TEST(RawTensorTest, construct_from_shape_and_data_copies_values) {
                         DType::FLOAT32, Device{DeviceType::CPU, 0});
 
    ASSERT_NE(t.get_ptr(), nullptr);
-   EXPECT_FLOAT_EQ(t[0], 1.0);
-   EXPECT_FLOAT_EQ(t[1], 2.0);
-   EXPECT_FLOAT_EQ(t[2], 3.0);
-   EXPECT_FLOAT_EQ(t[3], 4.0);
-   EXPECT_FLOAT_EQ(t[4], 5.0);
-   EXPECT_FLOAT_EQ(t[5], 6.0);
+   EXPECT_FLOAT_EQ(t.at(0), 1.0);
+   EXPECT_FLOAT_EQ(t.at(1), 2.0);
+   EXPECT_FLOAT_EQ(t.at(2), 3.0);
+   EXPECT_FLOAT_EQ(t.at(3), 4.0);
+   EXPECT_FLOAT_EQ(t.at(4), 5.0);
+   EXPECT_FLOAT_EQ(t.at(5), 6.0);
 }
 
 TEST(RawTensorTest, construct_from_shape_only_allocates_storage) {
@@ -118,10 +118,10 @@ TEST(RawTensorTest, clear_sets_all_elements_to_zero) {
 
    t.clear();
 
-   EXPECT_FLOAT_EQ(t[0], 0.0);
-   EXPECT_FLOAT_EQ(t[1], 0.0);
-   EXPECT_FLOAT_EQ(t[2], 0.0);
-   EXPECT_FLOAT_EQ(t[3], 0.0);
+   EXPECT_FLOAT_EQ(t.at(0), 0.0);
+   EXPECT_FLOAT_EQ(t.at(1), 0.0);
+   EXPECT_FLOAT_EQ(t.at(2), 0.0);
+   EXPECT_FLOAT_EQ(t.at(3), 0.0);
 }
 
 TEST(RawTensorTest, view_returns_matching_metadata_and_pointer) {
@@ -146,8 +146,8 @@ TEST(RawTensorTest, copy_construction_preserves_contents) {
 
    EXPECT_EQ(b.shape(), a.shape());
    EXPECT_EQ(b.strides(), a.strides());
-   EXPECT_FLOAT_EQ(b[0], 1.0);
-   EXPECT_FLOAT_EQ(b[3], 4.0);
+   EXPECT_FLOAT_EQ(b.at(0), 1.0);
+   EXPECT_FLOAT_EQ(b.at(3), 4.0);
 }
 
 TEST(RawTensorTest, move_construction_preserves_contents) {
@@ -159,8 +159,8 @@ TEST(RawTensorTest, move_construction_preserves_contents) {
    EXPECT_TRUE(b.is_initialised());
    EXPECT_EQ(b.shape(), (std::vector<std::size_t>{2, 2}));
    EXPECT_EQ(b.strides(), (std::vector<std::int64_t>{2, 1}));
-   EXPECT_FLOAT_EQ(b[0], 1.0);
-   EXPECT_FLOAT_EQ(b[3], 4.0);
+   EXPECT_FLOAT_EQ(b.at(0), 1.0);
+   EXPECT_FLOAT_EQ(b.at(3), 4.0);
 }
 
 TEST(RawTensorTest, constructed_tensor_has_single_ownership_of_storage) {

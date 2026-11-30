@@ -22,10 +22,10 @@ template <typename T> class Sort {
          auto inp = nodes.at(i).inputs();
          // inspect O(?) for this impl
          for (size_t j = 0; j < inp.size(); j++) {
-            if (produced_by[inp[j]].nid != kNoNode) {
+            if (produced_by.at(inp.at(j)).nid != kNoNode) {
                increment++;
             }
-            inDegree[i] = increment;
+            inDegree.at(i) = increment;
          }
       };
       return inDegree;
@@ -43,8 +43,8 @@ template <typename T> class Sort {
             throw std::runtime_error(
                 "Number of nodes greater than indegree vec");
          };
-         if (in_degree[i] == 0) {
-            q.push(node_ids[i]);
+         if (in_degree.at(i) == 0) {
+            q.push(node_ids.at(i));
          }
       }
       std::vector<NodeID> result;
@@ -52,12 +52,13 @@ template <typename T> class Sort {
          const NodeID nid = q.front();
          q.pop();
          result.push_back(nid);
-         auto outputs = nodes[nid].outputs();
+         auto outputs = nodes.at(nid).outputs();
          for (std::size_t j = 0; j < outputs.size(); ++j) {
-            const std::vector<ConsumerInfo> &children = consumed_by[outputs[j]];
+            const std::vector<ConsumerInfo> &children =
+                consumed_by.at(outputs.at(j));
             for (auto k : children) {
-               in_degree[k.nid]--;
-               if (in_degree[k.nid] == 0) {
+               in_degree.at(k.nid)--;
+               if (in_degree.at(k.nid) == 0) {
                   q.push(k.nid);
                }
             }

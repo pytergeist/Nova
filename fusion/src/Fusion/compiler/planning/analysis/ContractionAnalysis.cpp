@@ -121,17 +121,17 @@ extract_gemm_desc_from_dense_plan(const ExecutionPlan &exec,
    gemm.K = extents.K;
 
    for (std::size_t pos = 0; pos < traversal.loop.size(); ++pos) {
-      const lowering::LoopDim &ld = traversal.loop[pos];
+      const lowering::LoopDim &ld = traversal.loop.at(pos);
 
       if (ld.role == fuir::IndexRole::M) {
-         gemm.out_rs = out_access[pos] / item;
-         gemm.a_rs = a_access[pos] / item;
+         gemm.out_rs = out_access.at(pos) / item;
+         gemm.a_rs = a_access.at(pos) / item;
       } else if (ld.role == fuir::IndexRole::N) {
-         gemm.out_cs = out_access[pos] / item;
-         gemm.b_cs = b_access[pos] / item;
+         gemm.out_cs = out_access.at(pos) / item;
+         gemm.b_cs = b_access.at(pos) / item;
       } else if (ld.role == fuir::IndexRole::K) {
-         gemm.a_cs = a_access[pos] / item;
-         gemm.b_rs = b_access[pos] / item;
+         gemm.a_cs = a_access.at(pos) / item;
+         gemm.b_rs = b_access.at(pos) / item;
       }
    }
 
@@ -235,7 +235,7 @@ compute_roles_for_gemm_like(const fuir::IndexSpaceIR &ir) {
            ? fuir::IndexKind::Reduction
            : fuir::IndexKind::Independent;
 
-      if (ir.logical_axes[logical_axis_id].kind != expected_kind) {
+      if (ir.logical_axes.at(logical_axis_id).kind != expected_kind) {
          return std::nullopt;
       }
       role_of_id.at(logical_axis_id) = role;

@@ -71,10 +71,10 @@ TEST(ExecutionCPUContractionTest,
    fusion::execution::cpu::contraction<float, MatMulTag, MulTag>(
        out.get_ptr(), a.get_ptr(), b.get_ptr(), ctx);
 
-   EXPECT_FLOAT_EQ(out[0], 70.);
-   EXPECT_FLOAT_EQ(out[1], 80.);
-   EXPECT_FLOAT_EQ(out[2], 90.);
-   EXPECT_FLOAT_EQ(out[3], 158.);
-   EXPECT_FLOAT_EQ(out[4], 184.);
-   EXPECT_FLOAT_EQ(out[5], 210.);
+   EXPECT_FLOAT_EQ(out.at(0), 70.);
+   EXPECT_FLOAT_EQ(out.at(1), 80.);
+   EXPECT_FLOAT_EQ(out.at(2), 90.);
+   EXPECT_FLOAT_EQ(out.at(3), 158.);
+   EXPECT_FLOAT_EQ(out.at(4), 184.);
+   EXPECT_FLOAT_EQ(out.at(5), 210.);
 }

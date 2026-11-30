@@ -22,8 +22,8 @@ template <typename T> struct Multiply {
       const Tensor<T> &x = input.at(0);
       const Tensor<T> &y = input.at(1);
       FUSION_ALLOW_SCALAR_BINARY(x, y);
-      context.save("x", input[0]);
-      context.save("y", input[1]);
+      context.save("x", input.at(0));
+      context.save("y", input.at(1));
       const Tensor<T> z = x * y;
       Out out;
       out.push_back(z);

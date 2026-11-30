@@ -15,11 +15,14 @@ namespace serial {
 template <typename T>
 void transpose(const DenseTensor<T> &t1, const std::vector<size_t> &shape,
                std::vector<T> &res) {
+   // Hot per-element path: indices are bounded by the loop / validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    for (std::size_t i = 0; i < shape[0]; i++) {
       for (std::size_t j = 0; j < shape[1]; j++) {
          res[(j * shape[0]) + i] = t1[(i * shape[1]) + j];
       }
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 }
 
 inline std::vector<size_t>
@@ -28,8 +31,8 @@ get_contiguous_strides(const std::vector<size_t> &shape) {
    std::vector<size_t> strides(nd);
    size_t prod = 1;
    for (size_t i = nd; i-- > 0;) {
-      strides[i] = prod;
-      prod *= shape[i];
+      strides.at(i) = prod;
+      prod *= shape.at(i);
    }
    return strides;
 }
@@ -63,18 +66,24 @@ inline std::vector<size_t> unravel_idx(size_t idx,
    const size_t n = shape.size();
    std::vector<size_t> coord(n);
 
+   // Hot per-element path: indices are bounded by the loop / validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    for (size_t k = 0; k < n; k++) {
       coord[k] = static_cast<size_t>(std::floor(idx / strides[k])) % shape[k];
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    return coord;
 }
 
 inline std::size_t ravel_idx(const std::vector<size_t> &coord,
                              const std::vector<size_t> &strides) {
    size_t idx = 0;
+   // Hot per-element path: indices are bounded by the loop / validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    for (size_t k = 0; k < coord.size(); k++) {
       idx += coord[k] * strides[k];
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    return idx;
 }
 
@@ -86,8 +95,8 @@ inline std::size_t coord_to_linear(std::vector<size_t> &coords,
    // L = i * s_i + j * s_j
    // for c(i, j) = (1, 3) and s(i, j) = (4, 1)
    // L = 1 * 4 + 3 * 1 = 7]
-   const size_t Lidx =
-       (strides[axis1] * coords[axis1]) + (strides[axis2] * coords[axis2]);
+   const size_t Lidx = (strides.at(axis1) * coords.at(axis1)) +
+                       (strides.at(axis2) * coords.at(axis2));
    return Lidx;
 }
 
@@ -109,19 +118,22 @@ std::vector<T> swapaxes(const DenseTensor<T> &a,
 
    const std::vector<size_t> orig_strides = get_contiguous_strides(shape);
    std::vector<size_t> new_shape = shape;
-   std::swap(new_shape[axis1], new_shape[axis2]);
+   std::swap(new_shape.at(axis1), new_shape.at(axis2));
    const std::vector<size_t> new_strides = get_contiguous_strides(new_shape);
 
    const size_t size = std::accumulate(
        shape.begin(), shape.end(), static_cast<size_t>(1), std::multiplies<>());
 
    std::vector<T> out(size);
+   // Hot per-element path: indices are bounded by the loop / validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    for (size_t i = 0; i < size; ++i) {
       std::vector<size_t> coord = unravel_idx(i, orig_strides, shape);
       std::swap(coord[axis1], coord[axis2]);
       const size_t j = ravel_idx(coord, new_strides);
       out[j] = a[i];
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    return out;
 }
 
@@ -132,8 +144,8 @@ std::vector<T> diagonal2D(const DenseTensor<T> &a,
    if (shape.size() != 2) {
       throw std::runtime_error("Diagonal2D can only be called with a 2D array");
    }
-   const auto rows = static_cast<int64_t>(shape[0]);
-   const auto cols = static_cast<int64_t>(shape[1]);
+   const auto rows = static_cast<int64_t>(shape.at(0));
+   const auto cols = static_cast<int64_t>(shape.at(1));
 
    const size_t expected = rows * cols;
    if (a.size() != expected) {

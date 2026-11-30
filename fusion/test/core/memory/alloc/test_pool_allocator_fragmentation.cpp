@@ -22,7 +22,7 @@ TEST_F(FUAllocatorFragmentationTest,
    }
 
    for (int i = 0; i < 8; i += 2) {
-      alloc.deallocate(ptrs[i]);
+      alloc.deallocate(ptrs.at(i));
    }
 
    int free_64_chunks = 0;

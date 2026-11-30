@@ -21,8 +21,8 @@ contig_elem_strides(const std::vector<std::size_t> &shape) {
    std::int64_t running = 1;
    for (int i = static_cast<int>(shape.size()) - 1; i >= 0; --i) {
       const auto idx = static_cast<std::size_t>(i);
-      strides[idx] = running;
-      running *= static_cast<std::int64_t>(shape[idx]);
+      strides.at(idx) = running;
+      running *= static_cast<std::int64_t>(shape.at(idx));
    }
 
    return strides;

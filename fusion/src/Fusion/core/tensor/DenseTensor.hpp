@@ -128,6 +128,16 @@ template <typename T> class DenseTensor {
       return storage_->data().template data_as<const T>()[idx];
    }
 
+   // Bounds-checked counterpart of operator[].
+   T at(std::size_t idx) const {
+      if (!storage_ || idx >= size()) {
+         throw std::out_of_range("DenseTensor::at: index out of range");
+      }
+      // Bounds checked above.
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+      return (*this)[static_cast<int>(idx)];
+   }
+
    T *begin() { return storage_->data().template begin<T>(); }
    T *end() { return storage_->data().template end<T>(); }
 
@@ -140,8 +150,9 @@ template <typename T> class DenseTensor {
 
       for (std::int64_t i = static_cast<std::int64_t>(shape_.size()) - 1;
            i >= 0; --i) {
-         strides_[static_cast<std::size_t>(i)] = sz;
-         sz *= static_cast<std::int64_t>(shape_[static_cast<std::size_t>(i)]);
+         strides_.at(static_cast<std::size_t>(i)) = sz;
+         sz *=
+             static_cast<std::int64_t>(shape_.at(static_cast<std::size_t>(i)));
       }
       return static_cast<std::size_t>(sz);
    }
@@ -289,7 +300,7 @@ template <typename T> class DenseTensor {
       std::ostringstream oss;
       oss << '(';
       for (size_t i = 0; i < shape_.size(); ++i) {
-         oss << shape_[i];
+         oss << shape_.at(i);
          if (i + 1 < shape_.size()) {
             oss << ',';
          }

@@ -151,7 +151,7 @@ std::size_t FUAllocator::round_down_pow2(std::size_t n) {
 
 Chunk &FUAllocator::get_chunk_from_id(ChunkID chunk_id) {
    FUSION_BOUNDS_CHECK(chunk_id, chunks_.size());
-   return chunks_[chunk_id];
+   return chunks_.at(chunk_id);
 }
 
 Bucket &FUAllocator::get_or_create_bucket(std::size_t bucket_size) {

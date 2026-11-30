@@ -76,12 +76,12 @@ template <typename T> class INode {
 
    void set_input(std::size_t idx, ValueID vid) {
       resize_inputs(idx + 1);
-      inputs_[idx] = vid;
+      inputs_.at(idx) = vid;
    };
 
    void set_output(std::size_t idx, ValueID vid) {
       resize_outputs(idx + 1);
-      outputs_[idx] = vid;
+      outputs_.at(idx) = vid;
    };
 
    void add_input(const ValueID vid) { inputs_.push_back(vid); }

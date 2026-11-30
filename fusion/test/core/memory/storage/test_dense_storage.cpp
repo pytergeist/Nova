@@ -60,10 +60,10 @@ TEST(DenseStorageTest, const_data_ptr_returns_typed_pointer) {
 
    const float *ptr = storage.data_ptr();
    EXPECT_NE(ptr, nullptr);
-   EXPECT_EQ(ptr[0], values[0]);
-   EXPECT_EQ(ptr[1], values[1]);
-   EXPECT_EQ(ptr[2], values[2]);
-   EXPECT_EQ(ptr[3], values[3]);
+   EXPECT_EQ(ptr[0], values.at(0));
+   EXPECT_EQ(ptr[1], values.at(1));
+   EXPECT_EQ(ptr[2], values.at(2));
+   EXPECT_EQ(ptr[3], values.at(3));
 }
 
 TEST(DenseStorageTest, destructor_returns_memory_to_allocator) {

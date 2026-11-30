@@ -15,6 +15,8 @@ void sort_edges_by_i_then_j(std::vector<std::uint32_t> &i,
    std::vector<std::size_t> idx(m);
    std::iota(idx.begin(), idx.end(), 0);
 
+   // Hot per-element path: indices are bounded by the loop / validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    std::ranges::sort(idx, [&](std::size_t a, std::size_t b) {
       if (i[a] != i[b]) {
          return i[a] < i[b];
@@ -28,6 +30,7 @@ void sort_edges_by_i_then_j(std::vector<std::uint32_t> &i,
       i2[p] = i[idx[p]];
       j2[p] = j[idx[p]];
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    i.swap(i2);
    j.swap(j2);
 }
@@ -42,6 +45,8 @@ void sort_edges_by_block_then_i_then_j(std::vector<std::uint32_t> &i,
    std::vector<std::size_t> idx(m);
    std::iota(idx.begin(), idx.end(), 0);
 
+   // Hot per-element path: indices are bounded by the loop / validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    std::ranges::sort(idx, [&](std::size_t a, std::size_t b) {
       const std::uint64_t ia = i[a];
       const std::uint64_t ja = j[a];
@@ -71,6 +76,7 @@ void sort_edges_by_block_then_i_then_j(std::vector<std::uint32_t> &i,
       i2[p] = i[idx[p]];
       j2[p] = j[idx[p]];
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
    i.swap(i2);
    j.swap(j2);
 }

@@ -20,14 +20,14 @@ TEST(AutodiffDispatchTest,
 
    EXPECT_EQ(meta.size(), 2);
 
-   EXPECT_EQ(meta[0].shape(), t1.shape());
-   EXPECT_EQ(meta[1].shape(), t2.shape());
-   EXPECT_EQ(meta[0].strides(), t1.strides());
-   EXPECT_EQ(meta[1].strides(), t2.strides());
-   EXPECT_EQ(meta[0].dtype(), t1.dtype());
-   EXPECT_EQ(meta[1].dtype(), t2.dtype());
-   EXPECT_EQ(meta[0].device(), t2.device());
-   EXPECT_EQ(meta[1].device(), t2.device());
+   EXPECT_EQ(meta.at(0).shape(), t1.shape());
+   EXPECT_EQ(meta.at(1).shape(), t2.shape());
+   EXPECT_EQ(meta.at(0).strides(), t1.strides());
+   EXPECT_EQ(meta.at(1).strides(), t2.strides());
+   EXPECT_EQ(meta.at(0).dtype(), t1.dtype());
+   EXPECT_EQ(meta.at(1).dtype(), t2.dtype());
+   EXPECT_EQ(meta.at(0).device(), t2.device());
+   EXPECT_EQ(meta.at(1).device(), t2.device());
 }
 
 TEST(AutodiffDispatchTest,
@@ -38,10 +38,10 @@ TEST(AutodiffDispatchTest,
 
    EXPECT_EQ(meta.size(), 1);
 
-   EXPECT_EQ(meta[0].shape(), t.shape());
-   EXPECT_EQ(meta[0].strides(), t.strides());
-   EXPECT_EQ(meta[0].dtype(), t.dtype());
-   EXPECT_EQ(meta[0].device(), t.device());
+   EXPECT_EQ(meta.at(0).shape(), t.shape());
+   EXPECT_EQ(meta.at(0).strides(), t.strides());
+   EXPECT_EQ(meta.at(0).dtype(), t.dtype());
+   EXPECT_EQ(meta.at(0).device(), t.device());
 }
 
 TEST(
@@ -55,10 +55,10 @@ TEST(
 
    EXPECT_EQ(meta.size(), 1);
 
-   EXPECT_EQ(meta[0].shape(), t.shape());
-   EXPECT_EQ(meta[0].strides(), t.strides());
-   EXPECT_EQ(meta[0].dtype(), t.dtype());
-   EXPECT_EQ(meta[0].device(), t.device());
+   EXPECT_EQ(meta.at(0).shape(), t.shape());
+   EXPECT_EQ(meta.at(0).strides(), t.strides());
+   EXPECT_EQ(meta.at(0).dtype(), t.dtype());
+   EXPECT_EQ(meta.at(0).device(), t.device());
    EXPECT_EQ(std::any_cast<TestParam>(meta.op_param), p);
 }
 

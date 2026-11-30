@@ -152,14 +152,14 @@ TEST(TensorPlanContractionTest,
 
    ASSERT_EQ(dense.loop.size(), 3);
 
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(dense.loop[0].kind, fusion::fuir::IndexKind::Independent);
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(dense.loop.at(0).kind, fusion::fuir::IndexKind::Independent);
 
-   EXPECT_EQ(dense.loop[1].size, 3);
-   EXPECT_EQ(dense.loop[1].kind, fusion::fuir::IndexKind::Independent);
+   EXPECT_EQ(dense.loop.at(1).size, 3);
+   EXPECT_EQ(dense.loop.at(1).kind, fusion::fuir::IndexKind::Independent);
 
-   EXPECT_EQ(dense.loop[2].size, 4);
-   EXPECT_EQ(dense.loop[2].kind, fusion::fuir::IndexKind::Reduction);
+   EXPECT_EQ(dense.loop.at(2).size, 4);
+   EXPECT_EQ(dense.loop.at(2).kind, fusion::fuir::IndexKind::Reduction);
 }
 
 TEST(TensorPlanContractionTest,
@@ -214,9 +214,9 @@ TEST(TensorPlanContractionTest,
 
    ASSERT_EQ(dense.loop.size(), 3);
 
-   EXPECT_EQ(dense.loop[0].role, fusion::fuir::IndexRole::M);
-   EXPECT_EQ(dense.loop[1].role, fusion::fuir::IndexRole::N);
-   EXPECT_EQ(dense.loop[2].role, fusion::fuir::IndexRole::K);
+   EXPECT_EQ(dense.loop.at(0).role, fusion::fuir::IndexRole::M);
+   EXPECT_EQ(dense.loop.at(1).role, fusion::fuir::IndexRole::N);
+   EXPECT_EQ(dense.loop.at(2).role, fusion::fuir::IndexRole::K);
 }
 
 TEST(TensorPlanContractionTest,

@@ -39,12 +39,12 @@ TEST(ExecutionCPUBinaryEwiseTest,
    fusion::execution::cpu::binary_elementwise<float, AddTag>(
        out.get_ptr(), a.get_ptr(), b.get_ptr(), ctx);
 
-   EXPECT_FLOAT_EQ(out[0], 2.);
-   EXPECT_FLOAT_EQ(out[1], 4.);
-   EXPECT_FLOAT_EQ(out[2], 6.);
-   EXPECT_FLOAT_EQ(out[3], 8.);
-   EXPECT_FLOAT_EQ(out[4], 10.);
-   EXPECT_FLOAT_EQ(out[5], 12.);
+   EXPECT_FLOAT_EQ(out.at(0), 2.);
+   EXPECT_FLOAT_EQ(out.at(1), 4.);
+   EXPECT_FLOAT_EQ(out.at(2), 6.);
+   EXPECT_FLOAT_EQ(out.at(3), 8.);
+   EXPECT_FLOAT_EQ(out.at(4), 10.);
+   EXPECT_FLOAT_EQ(out.at(5), 12.);
 }
 
 TEST(ExecutionCPUBinaryEwiseTest,
@@ -64,10 +64,10 @@ TEST(ExecutionCPUBinaryEwiseTest,
    fusion::execution::cpu::binary_elementwise<float, AddTag>(
        out.get_ptr(), a.get_ptr(), b.get_ptr(), ctx);
 
-   EXPECT_FLOAT_EQ(out[0], 2.);
-   EXPECT_FLOAT_EQ(out[1], 4.);
-   EXPECT_FLOAT_EQ(out[2], 6.);
-   EXPECT_FLOAT_EQ(out[3], 5.);
-   EXPECT_FLOAT_EQ(out[4], 7.);
-   EXPECT_FLOAT_EQ(out[5], 9.);
+   EXPECT_FLOAT_EQ(out.at(0), 2.);
+   EXPECT_FLOAT_EQ(out.at(1), 4.);
+   EXPECT_FLOAT_EQ(out.at(2), 6.);
+   EXPECT_FLOAT_EQ(out.at(3), 5.);
+   EXPECT_FLOAT_EQ(out.at(4), 7.);
+   EXPECT_FLOAT_EQ(out.at(5), 9.);
 }

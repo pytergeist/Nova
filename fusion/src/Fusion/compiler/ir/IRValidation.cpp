@@ -21,7 +21,7 @@ namespace {
 void validate_physical_axis_operand_ids(
     const PhysicalAxesByOperand &physical_axes, std::string_view where) {
    for (std::size_t op = 0; op < physical_axes.size(); ++op) {
-      const std::vector<PhysicalAxis> &axes_by_operand = physical_axes[op];
+      const std::vector<PhysicalAxis> &axes_by_operand = physical_axes.at(op);
       for (const PhysicalAxis &physical_ax : axes_by_operand) {
          FUSION_CHECK_CODE(
              physical_ax.operand_id == static_cast<OperandId>(op),
@@ -40,10 +40,10 @@ void validate_physical_axis_operand_ids(
 void validate_physical_axis_ids(const PhysicalAxesByOperand &physical_axes,
                                 std::string_view where) {
    for (std::size_t op = 0; op < physical_axes.size(); ++op) {
-      const std::vector<PhysicalAxis> &axes_by_operand = physical_axes[op];
+      const std::vector<PhysicalAxis> &axes_by_operand = physical_axes.at(op);
       for (std::size_t axis_id = 0; axis_id < axes_by_operand.size();
            ++axis_id) {
-         const PhysicalAxis &physical_ax = axes_by_operand[axis_id];
+         const PhysicalAxis &physical_ax = axes_by_operand.at(axis_id);
          FUSION_CHECK_CODE(
              physical_ax.axis_id == static_cast<PhysicalAxisId>(axis_id),
              fuir_error(FuirError::InvalidPhysicalAxisId,
@@ -93,7 +93,7 @@ void validate_axis_use_physical_axis_references(
               operand_use.operand_id, ", but the IR contains ",
               physical_axes.size(), " operand collections"));
 
-      const std::vector<PhysicalAxis> &operand_axes = physical_axes[op];
+      const std::vector<PhysicalAxis> &operand_axes = physical_axes.at(op);
 
       for (const AxisUse &axis_use : operand_use.axis_use) {
          FUSION_CHECK_CODE(
@@ -140,7 +140,7 @@ void validate_unique_logical_axis_labels(
    for (std::size_t position = 0; position < logical_axes.size(); ++position) {
       const LogicalAxisId logical_axis_id =
           static_cast<LogicalAxisId>(position);
-      const Label label = logical_axes[position].label;
+      const Label label = logical_axes.at(position).label;
 
       const auto [it, inserted] =
           first_axis_by_label.emplace(label, logical_axis_id);
@@ -274,10 +274,10 @@ void validate_logical_axis_participation(
 
    for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
         ++logical_axis_id) {
-      const LogicalAxis &logical_axis = logical_axes[logical_axis_id];
+      const LogicalAxis &logical_axis = logical_axes.at(logical_axis_id);
 
       FUSION_CHECK_CODE(
-          has_participating_axis[logical_axis_id],
+          has_participating_axis.at(logical_axis_id),
           fuir_error(FuirError::UnusedLogicalAxis,
                      ErrorCategory::InvalidArgument),
           ferr::message(where, ": fuir.logical_axis.unused: logical_axis_id ",
@@ -299,7 +299,7 @@ void validate_operand_use_operand_ids(
                      operand_uses.size()));
 
    for (std::size_t op = 0; op < operand_uses.size(); ++op) {
-      const OperandUse &operand_use = operand_uses[op];
+      const OperandUse &operand_use = operand_uses.at(op);
 
       FUSION_CHECK_CODE(
           operand_use.operand_id == static_cast<OperandId>(op),
@@ -331,7 +331,7 @@ void validate_logical_axis_extents(const std::vector<LogicalAxis> &logical_axes,
                                    const std::string_view where) {
    for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
         ++logical_axis_id) {
-      const LogicalAxis &logical_axis = logical_axes[logical_axis_id];
+      const LogicalAxis &logical_axis = logical_axes.at(logical_axis_id);
 
       FUSION_CHECK_CODE(
           logical_axis.extent > 0,
@@ -475,7 +475,7 @@ void validate_unary_reduction_output_mapping(
 
    for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
         ++logical_axis_id) {
-      if (logical_axes[logical_axis_id].kind == IndexKind::Reduction) {
+      if (logical_axes.at(logical_axis_id).kind == IndexKind::Reduction) {
          reduction_axis_id = logical_axis_id;
          break;
       }
@@ -576,7 +576,7 @@ void validate_elementwise_logical_axes_independent(
     const std::string_view where) {
    for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
         ++logical_axis_id) {
-      const LogicalAxis &logical_axis = logical_axes[logical_axis_id];
+      const LogicalAxis &logical_axis = logical_axes.at(logical_axis_id);
 
       FUSION_CHECK_CODE(
           logical_axis.kind == IndexKind::Independent,
@@ -642,7 +642,7 @@ void validate_contraction_output_mapping(
 
    for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
         logical_axis_id++) {
-      const LogicalAxis &logical_axis = logical_axes[logical_axis_id];
+      const LogicalAxis &logical_axis = logical_axes.at(logical_axis_id);
 
       if (logical_axis.kind == IndexKind::Reduction) {
          continue;
@@ -718,7 +718,7 @@ void validate_contraction_input_mappings(
 
    for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
         ++logical_axis_id) {
-      const LogicalAxis &logical_axis = logical_axes[logical_axis_id];
+      const LogicalAxis &logical_axis = logical_axes.at(logical_axis_id);
 
       if (logical_axis.kind == IndexKind::Reduction) {
          continue;
@@ -794,9 +794,9 @@ void validate_contraction_extent_request(
    resolved_extents.reserve(total_axis_count);
 
    for (std::size_t input_id = 0; input_id < inputs.size(); ++input_id) {
-      const OperandDescription &input = inputs[input_id];
+      const OperandDescription &input = inputs.at(input_id);
       const std::size_t operand_id = input_id + 1;
-      const std::vector<Label> &labels = binding.op_axis_labels[operand_id];
+      const std::vector<Label> &labels = binding.op_axis_labels.at(operand_id);
 
       FUSION_CHECK_CODE(
           labels.size() == input.ndims(),
@@ -811,7 +811,7 @@ void validate_contraction_extent_request(
       labels_seen_in_input.reserve(labels.size());
 
       for (std::size_t axis_id = 0; axis_id < labels.size(); ++axis_id) {
-         const Label label = labels[axis_id];
+         const Label label = labels.at(axis_id);
 
          FUSION_CHECK_CODE(
              labels_seen_in_input.insert(label).second,
@@ -822,7 +822,7 @@ void validate_contraction_extent_request(
                  label, " appears more than once in operand ", operand_id,
                  "; diagonal-style bindings are not supported"));
 
-         const std::size_t physical_extent = input.shape[axis_id];
+         const std::size_t physical_extent = input.shape.at(axis_id);
 
          const auto [it, first_occurrence] =
              resolved_extents.emplace(label, physical_extent);
@@ -974,7 +974,7 @@ void validate_descs_itemsize_group(const std::vector<OperandDescription> &descs,
                      ": fuir.desc.invalid_itemsize: itemsize must be > 0"));
 
    for (std::size_t op = 0; op < descs.size(); ++op) {
-      const OperandDescription &desc = descs[op];
+      const OperandDescription &desc = descs.at(op);
 
       FUSION_CHECK_CODE(
           desc.shape.size() == desc.strides.size(),
@@ -1015,8 +1015,8 @@ void validate_operand_label_binding(
    labels_seen_anywhere.reserve(64);
 
    for (std::size_t op = 0; op < descs.size(); ++op) {
-      const OperandDescription &desc = descs[op];
-      const std::vector<Label> &labels = binding.op_axis_labels[op];
+      const OperandDescription &desc = descs.at(op);
+      const std::vector<Label> &labels = binding.op_axis_labels.at(op);
 
       FUSION_CHECK_CODE(
           labels.size() == desc.ndims(),
@@ -1070,14 +1070,14 @@ void validate_operand_label_binding(
 
       for (std::size_t i = 0; i < binding.out_labels.size(); ++i) {
          FUSION_CHECK_CODE(
-             output_operand_labels[i] == binding.out_labels[i],
+             output_operand_labels.at(i) == binding.out_labels.at(i),
              fuir_error(FuirError::OutputLabelMismatch,
                         ErrorCategory::InvalidArgument),
              ferr::message(where,
                            ": fuir.binding.output_label_order_mismatch: "
                            "operand 0 label at axis ",
-                           i, " is ", output_operand_labels[i],
-                           " but out_labels has ", binding.out_labels[i]));
+                           i, " is ", output_operand_labels.at(i),
+                           " but out_labels has ", binding.out_labels.at(i)));
       }
    }
 }
@@ -1106,12 +1106,12 @@ void validate_reduction_request(const std::vector<OperandDescription> &descs,
 
    for (std::size_t op = 1; op < descs.size(); ++op) {
       FUSION_CHECK_CODE(
-          descs[op].ndims() == in_nd,
+          descs.at(op).ndims() == in_nd,
           fuir_error(FuirError::OperandRankMismatch,
                      ErrorCategory::InvalidArgument),
           ferr::message(where, ": fuir.reduction.input_rank_mismatch: operand ",
-                        op, " has rank ", descs[op].ndims(), " but expected ",
-                        in_nd));
+                        op, " has rank ", descs.at(op).ndims(),
+                        " but expected ", in_nd));
    }
 
    if (keepdim) {
@@ -1124,13 +1124,13 @@ void validate_reduction_request(const std::vector<OperandDescription> &descs,
                         out_desc.ndims(), " but input rank is ", in_nd));
 
       FUSION_CHECK_CODE(
-          out_desc.shape[axis] == 1,
+          out_desc.shape.at(axis) == 1,
           fuir_error(FuirError::BroadcastMismatch,
                      ErrorCategory::InvalidArgument),
           ferr::message(where,
                         ": fuir.reduction.keepdim_axis_shape_mismatch: "
                         "output shape at reduced axis ",
-                        axis, " must be 1, got ", out_desc.shape[axis]));
+                        axis, " must be 1, got ", out_desc.shape.at(axis)));
 
       for (std::size_t ax = 0; ax < in_nd; ++ax) {
          if (ax == axis) {
@@ -1138,14 +1138,14 @@ void validate_reduction_request(const std::vector<OperandDescription> &descs,
          }
 
          FUSION_CHECK_CODE(
-             out_desc.shape[ax] == in_desc.shape[ax],
+             out_desc.shape.at(ax) == in_desc.shape.at(ax),
              fuir_error(FuirError::BroadcastMismatch,
                         ErrorCategory::InvalidArgument),
              ferr::message(where,
                            ": fuir.reduction.output_shape_mismatch: output "
                            "axis ",
-                           ax, " has dim ", out_desc.shape[ax],
-                           " but input dim is ", in_desc.shape[ax]));
+                           ax, " has dim ", out_desc.shape.at(ax),
+                           " but input dim is ", in_desc.shape.at(ax)));
       }
 
       return;
@@ -1167,13 +1167,13 @@ void validate_reduction_request(const std::vector<OperandDescription> &descs,
       const std::size_t out_ax = in_ax < axis ? in_ax : in_ax - 1;
 
       FUSION_CHECK_CODE(
-          out_desc.shape[out_ax] == in_desc.shape[in_ax],
+          out_desc.shape.at(out_ax) == in_desc.shape.at(in_ax),
           fuir_error(FuirError::BroadcastMismatch,
                      ErrorCategory::InvalidArgument),
           ferr::message(
               where, ": fuir.reduction.output_shape_mismatch: output axis ",
-              out_ax, " has dim ", out_desc.shape[out_ax], " but input axis ",
-              in_ax, " has dim ", in_desc.shape[in_ax]));
+              out_ax, " has dim ", out_desc.shape.at(out_ax),
+              " but input axis ", in_ax, " has dim ", in_desc.shape.at(in_ax)));
    }
 }
 

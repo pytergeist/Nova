@@ -26,8 +26,8 @@ DenseTensor<T> matmul(const DenseTensor<T> &A, const DenseTensor<T> &B) {
       throw std::runtime_error("matmul: expected rank >= 2");
    }
 
-   const std::size_t kA = a_shape[a_shape.size() - 1];
-   const std::size_t kB = b_shape[b_shape.size() - 2];
+   const std::size_t kA = a_shape.at(a_shape.size() - 1);
+   const std::size_t kB = b_shape.at(b_shape.size() - 2);
    if (kA != kB) {
       throw std::runtime_error("matmul: inner dimension mismatch");
    }
@@ -50,7 +50,7 @@ DenseTensor<T> swapaxes(const DenseTensor<T> &x, const int axis1,
       return DenseTensor<T>(out_shape, std::vector<T>(x.begin(), x.end()),
                             x.dtype(), x.device());
    }
-   std::swap(out_shape[naxis1], out_shape[naxis2]);
+   std::swap(out_shape.at(naxis1), out_shape.at(naxis2));
    std::vector<T> out = serial::swapaxes<T>(x, x.shape(), naxis1, naxis2);
    return DenseTensor<T>(std::move(out_shape), std::move(out), x.dtype(),
                          x.device());

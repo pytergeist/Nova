@@ -28,8 +28,8 @@ TEST_F(GraphTest, make_node_id_appends_to_node_ids_table) {
 
    const std::vector<NodeID> ids = h.graph.node_ids();
    ASSERT_EQ(ids.size(), 2);
-   EXPECT_EQ(ids[0], id0);
-   EXPECT_EQ(ids[1], id1);
+   EXPECT_EQ(ids.at(0), id0);
+   EXPECT_EQ(ids.at(1), id1);
 }
 
 TEST_F(GraphTest, new_input_value_creates_producer_entry_with_no_node) {
@@ -78,8 +78,8 @@ TEST_F(GraphTest, append_consumer_table_adds_single_consumer) {
 
    const std::vector<ConsumerInfo> consumers = h.graph.get_consumed_by(vid);
    ASSERT_EQ(consumers.size(), 1);
-   EXPECT_EQ(consumers[0].nid, dst);
-   EXPECT_EQ(consumers[0].in_slot, 2);
+   EXPECT_EQ(consumers.at(0).nid, dst);
+   EXPECT_EQ(consumers.at(0).in_slot, 2);
 }
 
 TEST_F(GraphTest,
@@ -92,11 +92,11 @@ TEST_F(GraphTest,
    const std::vector<ConsumerInfo> consumers = h.graph.get_consumed_by(vid);
    ASSERT_EQ(consumers.size(), 2);
 
-   EXPECT_EQ(consumers[0].nid, NodeID{3});
-   EXPECT_EQ(consumers[0].in_slot, 0);
+   EXPECT_EQ(consumers.at(0).nid, NodeID{3});
+   EXPECT_EQ(consumers.at(0).in_slot, 0);
 
-   EXPECT_EQ(consumers[1].nid, NodeID{5});
-   EXPECT_EQ(consumers[1].in_slot, 1);
+   EXPECT_EQ(consumers.at(1).nid, NodeID{5});
+   EXPECT_EQ(consumers.at(1).in_slot, 1);
 }
 
 TEST_F(GraphTest, append_consumer_table_resizes_consumed_by_if_needed) {
@@ -143,8 +143,8 @@ TEST_F(GraphTest, add_edge_ignores_no_node_destination) {
 TEST_F(GraphTest, add_edge_stores_valid_edge) {
    h.add_edge(NodeID{1}, NodeID{2});
    ASSERT_EQ(h.edges().size(), 1);
-   EXPECT_EQ(h.edges()[0].src, NodeID{1});
-   EXPECT_EQ(h.edges()[0].dst, NodeID{2});
+   EXPECT_EQ(h.edges().at(0).src, NodeID{1});
+   EXPECT_EQ(h.edges().at(0).dst, NodeID{2});
 }
 
 TEST_F(GraphTest, build_node_adds_node_to_storage) {
@@ -152,7 +152,7 @@ TEST_F(GraphTest, build_node_adds_node_to_storage) {
 
    ASSERT_EQ(h.graph.nodes().size(), 1);
    ASSERT_EQ(h.graph.node_ids().size(), 1);
-   EXPECT_EQ(h.graph.node_ids()[0], nid);
+   EXPECT_EQ(h.graph.node_ids().at(0), nid);
 }
 
 TEST_F(GraphTest, build_node_allocates_sequential_node_ids) {
@@ -171,7 +171,7 @@ TEST_F(GraphTest, set_node_input_adds_input_to_node) {
    h.set_node_input(node, vid);
 
    ASSERT_EQ(node.inputs().size(), 1);
-   EXPECT_EQ(node.inputs()[0], vid);
+   EXPECT_EQ(node.inputs().at(0), vid);
 }
 
 TEST_F(GraphTest, set_node_output_adds_output_to_node) {
@@ -194,8 +194,8 @@ TEST_F(GraphTest,
 
    const std::vector<ConsumerInfo> consumers = h.graph.get_consumed_by(input);
    ASSERT_EQ(consumers.size(), 1);
-   EXPECT_EQ(consumers[0].nid, node);
-   EXPECT_EQ(consumers[0].in_slot, 0);
+   EXPECT_EQ(consumers.at(0).nid, node);
+   EXPECT_EQ(consumers.at(0).in_slot, 0);
 
    const ProducerInfo producer = h.graph.get_produced_by(input);
    EXPECT_EQ(producer.nid, kNoNode);

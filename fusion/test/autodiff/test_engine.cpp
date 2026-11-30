@@ -80,10 +80,10 @@ TEST(AutodiffEngineTest, apply_multi_split_op_returns_all_output_vids) {
    using Op = Operation<float, PopTestSplitOp<float, seed>>;
    std::vector<ValueID> out_vids = engine.apply_multi<Op>(meta, vids);
    EXPECT_EQ(out_vids.size(), 2);
-   EXPECT_EQ(out_vids[0], ValueID{2});
-   EXPECT_EQ(out_vids[1], ValueID{3});
-   const Tensor<float> forward_result1 = engine.materialise(out_vids[0]);
-   const Tensor<float> forward_result2 = engine.materialise(out_vids[1]);
+   EXPECT_EQ(out_vids.at(0), ValueID{2});
+   EXPECT_EQ(out_vids.at(1), ValueID{3});
+   const Tensor<float> forward_result1 = engine.materialise(out_vids.at(0));
+   const Tensor<float> forward_result2 = engine.materialise(out_vids.at(1));
    EXPECT_TENSOR_EQ(forward_result1, make_test_tensor(false, seed).base());
    EXPECT_TENSOR_EQ(forward_result2, make_test_tensor(false, seed + 1).base());
 }
@@ -327,9 +327,9 @@ TEST(AutodiffEngineTest,
    constexpr std::uint32_t seed = 77;
    using Op = Operation<float, PopTestSplitOp<float, seed>>;
    std::vector<ValueID> out_vids = engine.apply_multi<Op>(meta, vids);
-   ASSERT_EQ(out_vids[0], ValueID{2});
-   ASSERT_EQ(out_vids[1], ValueID{3});
-   engine.backward(out_vids[1]);
+   ASSERT_EQ(out_vids.at(0), ValueID{2});
+   ASSERT_EQ(out_vids.at(1), ValueID{3});
+   engine.backward(out_vids.at(1));
    const GradSlotID slot1 = engine.get_grad_slot(leaf_vid1);
    const GradSlotID slot2 = engine.get_grad_slot(leaf_vid2);
    GradStore<float> &store = AutodiffContext<float>::runtime().grad_store();

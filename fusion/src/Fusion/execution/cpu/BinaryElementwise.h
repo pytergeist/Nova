@@ -114,15 +114,15 @@ make_contiguous_binary_segment(T *out, const T *lhs, const T *rhs,
 
    dense::iter::DenseSegmentView<2, 1> segment{};
 
-   segment.outputs[0] = reinterpret_cast<std::byte *>(out);
+   std::get<0>(segment.outputs) = reinterpret_cast<std::byte *>(out);
 
-   segment.inputs[0] = reinterpret_cast<const std::byte *>(lhs);
+   std::get<0>(segment.inputs) = reinterpret_cast<const std::byte *>(lhs);
 
-   segment.inputs[1] = reinterpret_cast<const std::byte *>(rhs);
+   std::get<1>(segment.inputs) = reinterpret_cast<const std::byte *>(rhs);
 
-   segment.output_byte_stride[0] = contiguous;
-   segment.input_byte_stride[0] = contiguous;
-   segment.input_byte_stride[1] = contiguous;
+   std::get<0>(segment.output_byte_stride) = contiguous;
+   std::get<0>(segment.input_byte_stride) = contiguous;
+   std::get<1>(segment.input_byte_stride) = contiguous;
 
    segment.len = static_cast<std::int64_t>(len);
 

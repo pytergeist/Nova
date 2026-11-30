@@ -32,10 +32,10 @@ TEST(ExecutionCPUUnaryEwiseTest, unary_ewise_tag_fastpath_computes_square) {
 
    fusion::execution::cpu::unary_elementwise<float, SqrtTag>(out.get_ptr(),
                                                              a.get_ptr(), ctx);
-   EXPECT_FLOAT_EQ(out[0], 1.);
-   EXPECT_FLOAT_EQ(out[1], 2.);
-   EXPECT_FLOAT_EQ(out[2], 3.);
-   EXPECT_FLOAT_EQ(out[3], 4.);
-   EXPECT_FLOAT_EQ(out[4], 5.);
-   EXPECT_FLOAT_EQ(out[5], 6.);
+   EXPECT_FLOAT_EQ(out.at(0), 1.);
+   EXPECT_FLOAT_EQ(out.at(1), 2.);
+   EXPECT_FLOAT_EQ(out.at(2), 3.);
+   EXPECT_FLOAT_EQ(out.at(3), 4.);
+   EXPECT_FLOAT_EQ(out.at(4), 5.);
+   EXPECT_FLOAT_EQ(out.at(5), 6.);
 }

@@ -31,15 +31,15 @@ TEST(TensorPlanAlignedTest,
    ASSERT_EQ(dense.loop.size(), 2);
    ASSERT_EQ(plan.exec.access.operands.size(), 1);
 
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(dense.loop[0].kind, fusion::fuir::IndexKind::Independent);
-   EXPECT_EQ(plan.exec.access.operands[0].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(dense.loop.at(0).kind, fusion::fuir::IndexKind::Independent);
+   EXPECT_EQ(plan.exec.access.operands.at(0).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(dense.loop[1].size, 3);
-   EXPECT_EQ(dense.loop[1].kind, fusion::fuir::IndexKind::Independent);
+   EXPECT_EQ(dense.loop.at(1).size, 3);
+   EXPECT_EQ(dense.loop.at(1).kind, fusion::fuir::IndexKind::Independent);
 }
 
 TEST(TensorPlanAlignedTest,
@@ -87,19 +87,19 @@ TEST(TensorPlanAlignedTest,
    ASSERT_EQ(dense.loop.size(), 2);
    ASSERT_EQ(plan.exec.access.operands.size(), 3);
 
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(plan.exec.access.operands[0].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(plan.exec.access.operands.at(0).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(dense.loop[1].size, 3);
-   EXPECT_EQ(plan.exec.access.operands[1].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(1).size, 3);
+   EXPECT_EQ(plan.exec.access.operands.at(1).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(plan.exec.access.operands[2].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(2).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
@@ -147,19 +147,19 @@ TEST(TensorPlanAlignedTest,
    ASSERT_EQ(plan.exec.core.num_operands, 3);
    ASSERT_EQ(plan.exec.access.operands.size(), 3);
 
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(plan.exec.access.operands[0].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(plan.exec.access.operands.at(0).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(dense.loop[1].size, 3);
-   EXPECT_EQ(plan.exec.access.operands[1].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(1).size, 3);
+   EXPECT_EQ(plan.exec.access.operands.at(1).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(plan.exec.access.operands[2].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(2).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  0, 1 * static_cast<std::int64_t>(sizeof(float))}));
 }
@@ -206,19 +206,19 @@ TEST(TensorPlanAlignedTest,
    ASSERT_EQ(plan.exec.core.num_operands, 3);
    ASSERT_EQ(plan.exec.access.operands.size(), 3);
 
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(plan.exec.access.operands[0].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(plan.exec.access.operands.at(0).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(dense.loop[1].size, 3);
-   EXPECT_EQ(plan.exec.access.operands[1].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(1).size, 3);
+   EXPECT_EQ(plan.exec.access.operands.at(1).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(plan.exec.access.operands[2].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(2).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  1 * static_cast<std::int64_t>(sizeof(float)), 0}));
 }
@@ -265,20 +265,20 @@ TEST(TensorPlanAlignedTest,
    ASSERT_EQ(plan.exec.core.num_operands, 3);
    ASSERT_EQ(plan.exec.access.operands.size(), 3);
 
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(plan.exec.access.operands[0].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(plan.exec.access.operands.at(0).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float)),
              }));
 
-   EXPECT_EQ(dense.loop[1].size, 3);
-   EXPECT_EQ(plan.exec.access.operands[1].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(1).size, 3);
+   EXPECT_EQ(plan.exec.access.operands.at(1).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  3 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(plan.exec.access.operands[2].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(2).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  0, 1 * static_cast<std::int64_t>(sizeof(float))}));
 }
@@ -337,26 +337,26 @@ TEST(TensorPlanAlignedTest,
    ASSERT_EQ(dense.loop.size(), 3);
    ASSERT_EQ(plan.exec.access.operands.size(), 4);
 
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(plan.exec.access.operands[0].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(plan.exec.access.operands.at(0).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  12 * static_cast<std::int64_t>(sizeof(float)),
                  4 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(dense.loop[1].size, 3);
-   EXPECT_EQ(plan.exec.access.operands[1].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(1).size, 3);
+   EXPECT_EQ(plan.exec.access.operands.at(1).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  12 * static_cast<std::int64_t>(sizeof(float)),
                  4 * static_cast<std::int64_t>(sizeof(float)),
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 
-   EXPECT_EQ(dense.loop[2].size, 4);
-   EXPECT_EQ(plan.exec.access.operands[2].affine.byte_stride_per_loop,
+   EXPECT_EQ(dense.loop.at(2).size, 4);
+   EXPECT_EQ(plan.exec.access.operands.at(2).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  0, 1 * static_cast<std::int64_t>(sizeof(float)), 0}));
 
-   EXPECT_EQ(plan.exec.access.operands[3].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(3).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{
                  0, 0, 1 * static_cast<std::int64_t>(sizeof(float))}));
 }
@@ -403,12 +403,12 @@ TEST(TensorPlanAlignedTest,
    ASSERT_EQ(dense.loop.size(), 2);
    ASSERT_EQ(plan.exec.access.operands.size(), 3);
 
-   EXPECT_EQ(plan.exec.access.operands[0].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(0).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{12, 4}));
-   EXPECT_EQ(plan.exec.access.operands[1].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(1).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{12, 4}));
 
-   EXPECT_EQ(plan.exec.access.operands[2].affine.byte_stride_per_loop,
+   EXPECT_EQ(plan.exec.access.operands.at(2).affine.byte_stride_per_loop,
              (std::vector<std::int64_t>{0, 0}));
 }
 

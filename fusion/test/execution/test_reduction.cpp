@@ -39,7 +39,7 @@ TEST(ExecutionCPUReductionTest,
    fusion::execution::cpu::reduction<float, SumTag>(out.get_ptr(), a.get_ptr(),
                                                     out.flat_size(), ctx);
 
-   EXPECT_FLOAT_EQ(out[0], 21.);
+   EXPECT_FLOAT_EQ(out.at(0), 21.);
 }
 
 TEST(ExecutionCPUReductionTest,
@@ -64,6 +64,6 @@ TEST(ExecutionCPUReductionTest,
    fusion::execution::cpu::reduction<float, SumTag>(out.get_ptr(), a.get_ptr(),
                                                     out.flat_size(), ctx);
 
-   EXPECT_FLOAT_EQ(out[0], 6.);
-   EXPECT_FLOAT_EQ(out[1], 15.);
+   EXPECT_FLOAT_EQ(out.at(0), 6.);
+   EXPECT_FLOAT_EQ(out.at(1), 15.);
 }
