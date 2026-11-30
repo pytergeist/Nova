@@ -2,6 +2,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <gtest/gtest.h>
+
+#include <span>
+
+#include <memory>
 #include <random>
 #include <vector>
 
@@ -14,10 +18,14 @@ class FUAllocatorFuzzTest : public ::testing::Test {
 };
 
 bool overlaps(const Chunk &a, const Chunk &b) {
-   const std::byte *a_begin = static_cast<std::byte *>(a.ptr);
-   const std::byte *a_end = a_begin + a.size;
-   const std::byte *b_begin = static_cast<std::byte *>(b.ptr);
-   const std::byte *b_end = b_begin + b.size;
+   const std::span<const std::byte> a_bytes(static_cast<std::byte *>(a.ptr),
+                                            a.size);
+   const std::span<const std::byte> b_bytes(static_cast<std::byte *>(b.ptr),
+                                            b.size);
+   const std::byte *a_begin = a_bytes.data();
+   const std::byte *a_end = std::to_address(a_bytes.end());
+   const std::byte *b_begin = b_bytes.data();
+   const std::byte *b_end = std::to_address(b_bytes.end());
 
    return (a_begin < b_end) && (b_begin < a_end);
 }

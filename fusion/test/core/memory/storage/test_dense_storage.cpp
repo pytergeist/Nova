@@ -1,4 +1,6 @@
 #include <gtest/gtest.h>
+
+#include <span>
 #include <vector>
 
 #include "counting_allocator.h"
@@ -60,10 +62,8 @@ TEST(DenseStorageTest, const_data_ptr_returns_typed_pointer) {
 
    const float *ptr = storage.data_ptr();
    EXPECT_NE(ptr, nullptr);
-   EXPECT_EQ(ptr[0], values.at(0));
-   EXPECT_EQ(ptr[1], values.at(1));
-   EXPECT_EQ(ptr[2], values.at(2));
-   EXPECT_EQ(ptr[3], values.at(3));
+   const std::span<const float> got(ptr, values.size());
+   EXPECT_EQ(std::vector<float>(got.begin(), got.end()), values);
 }
 
 TEST(DenseStorageTest, destructor_returns_memory_to_allocator) {

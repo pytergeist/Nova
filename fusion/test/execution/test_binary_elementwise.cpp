@@ -1,26 +1,28 @@
 #include <gtest/gtest.h>
 
+#include <array>
+
 #include <cstdint>
 #include <vector>
 
 #include "Fusion/core/tensor/DenseTensor.hpp"
 
 TEST(ExecutionCPUBinaryEwiseTest, tag_fallback_binary_respects_strides) {
-   const float a[] = {1., 99., 2., 99., 3., 99.};
-   const float b[] = {10., 88., 20., 88., 30., 88.};
-   float out[] = {0., 0., 0.};
+   const std::array<float, 6> a{1., 99., 2., 99., 3., 99.};
+   const std::array<float, 6> b{10., 88., 20., 88., 30., 88.};
+   std::array<float, 3> out{0., 0., 0.};
 
    fusion::execution::cpu::detail::binary_scalar_fallback<float, AddSIMD>(
-       out, a, b,
+       out.data(), a.data(), b.data(),
        1, // out stride
        2, // a stride
        2, // b stride
        3  // len
    );
 
-   EXPECT_FLOAT_EQ(out[0], 11.);
-   EXPECT_FLOAT_EQ(out[1], 22.);
-   EXPECT_FLOAT_EQ(out[2], 33.);
+   EXPECT_FLOAT_EQ(out.at(0), 11.);
+   EXPECT_FLOAT_EQ(out.at(1), 22.);
+   EXPECT_FLOAT_EQ(out.at(2), 33.);
 }
 
 TEST(ExecutionCPUBinaryEwiseTest,

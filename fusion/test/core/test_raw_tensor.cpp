@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <span>
+
 #include <vector>
 
 #include "Fusion/core/tensor/DenseTensor.hpp"
@@ -108,8 +110,9 @@ TEST(RawTensorTest, begin_end_span_whole_tensor) {
                         Device{DeviceType::CPU, 0});
 
    EXPECT_EQ(t.end() - t.begin(), 4);
-   EXPECT_FLOAT_EQ(t.begin()[0], 1.0);
-   EXPECT_FLOAT_EQ(t.begin()[3], 4.0);
+   const std::span<const float> values(t.begin(), t.end());
+   EXPECT_EQ(std::vector<float>(values.begin(), values.end()),
+             (std::vector<float>{1, 2, 3, 4}));
 }
 
 TEST(RawTensorTest, clear_sets_all_elements_to_zero) {

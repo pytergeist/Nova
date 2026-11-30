@@ -1,23 +1,25 @@
 #include <gtest/gtest.h>
 
+#include <array>
+
 #include <cstdint>
 #include <vector>
 
 #include "Fusion/core/tensor/DenseTensor.hpp"
 
 TEST(ExecutionCPUUnaryEwiseTest, tag_fallback_unary_respects_strides) {
-   const float a[] = {4., 99., 9., 99., 16., 99.};
-   float out[] = {0., 0., 0.};
+   const std::array<float, 6> a{4., 99., 9., 99., 16., 99.};
+   std::array<float, 3> out{0., 0., 0.};
 
    fusion::execution::cpu::detail::unary_scalar_fallback<float, SqrtSIMD>(
-       out, a,
+       out.data(), a.data(),
        1, // out stride
        2, // a stride
        3  // len
    );
-   EXPECT_FLOAT_EQ(out[0], 2.);
-   EXPECT_FLOAT_EQ(out[1], 3.);
-   EXPECT_FLOAT_EQ(out[2], 4.);
+   EXPECT_FLOAT_EQ(out.at(0), 2.);
+   EXPECT_FLOAT_EQ(out.at(1), 3.);
+   EXPECT_FLOAT_EQ(out.at(2), 4.);
 }
 
 TEST(ExecutionCPUUnaryEwiseTest, unary_ewise_tag_fastpath_computes_square) {

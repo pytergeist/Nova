@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <array>
+
 #include <vector>
 
 #include "Fusion/compiler/planning/OpContextBuilders.h"
@@ -25,10 +27,10 @@ TEST(PlanMetaTest, contig_elem_strides_returns_row_major_strides_for_4d_shape) {
 
 TEST(PlanMetaTest, make_desc_from_shape_uses_provided_strides) {
    const std::vector<std::size_t> shape{2, 3};
-   const std::int64_t strides[] = {5, 1};
+   const std::array<std::int64_t, 2> strides{5, 1};
 
    const fusion::fuir::OperandDescription desc =
-       fusion::planning::make_desc_from_shape<float>(shape, strides);
+       fusion::planning::make_desc_from_shape<float>(shape, strides.data());
 
    EXPECT_EQ(desc.ndims(), 2);
    EXPECT_EQ(desc.shape, shape);

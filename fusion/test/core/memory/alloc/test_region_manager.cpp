@@ -1,5 +1,9 @@
 #include <cstddef>
 #include <gtest/gtest.h>
+
+#include <span>
+
+#include <memory>
 #include <vector>
 
 #include "Fusion/core/memory/alloc/AllocTypes.h"
@@ -62,7 +66,7 @@ TEST(RegionManagerTest,
    std::vector<std::byte> buffer(128);
    rm.add_allocated_region(buffer.data(), buffer.size(), Alignment{64});
 
-   void *inner_ptr = buffer.data() + 32;
+   void *inner_ptr = std::span(buffer).subspan(32).data();
 
    const Region &region = rm.find_region_for_ptr(inner_ptr);
 
@@ -74,7 +78,7 @@ TEST(RegionManagerTest, find_region_for_ptr_throws_when_pointer_is_at_end) {
    std::vector<std::byte> buffer(128);
    rm.add_allocated_region(buffer.data(), buffer.size(), Alignment{64});
 
-   void *end_ptr = buffer.data() + buffer.size();
+   void *end_ptr = std::to_address(buffer.end());
 
    EXPECT_THROW(rm.find_region_for_ptr(end_ptr), std::runtime_error);
 }
@@ -98,7 +102,7 @@ TEST(RegionManagerTest,
    rm.add_allocated_region(buffer1.data(), buffer1.size(), Alignment{64});
    rm.add_allocated_region(buffer2.data(), buffer2.size(), Alignment{64});
 
-   void *ptr1 = buffer1.data() + 10;
+   void *ptr1 = std::span(buffer1).subspan(10).data();
    const Region &region1 = rm.find_region_for_ptr(ptr1);
 
    EXPECT_EQ(region1.ptr, buffer1.data());

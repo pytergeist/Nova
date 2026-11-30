@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <array>
+
 #include <cstdint>
 #include <vector>
 
@@ -7,21 +9,21 @@
 
 TEST(ExecutionCPUReductionTest,
      tag_fallback_reduction_accumulates_into_output) {
-   const float a[] = {1., 2., 3., 4., 5.};
-   float out[] = {1.};
+   const std::array<float, 5> a{1., 2., 3., 4., 5.};
+   std::array<float, 1> out{1.};
    fusion::execution::cpu::detail::reduction_scalar_fallback<float, SumSIMD>(
-       out, a, {.out = 0, .operand = 1}, 5);
+       out.data(), a.data(), {.out = 0, .operand = 1}, 5);
 
-   EXPECT_FLOAT_EQ(out[0], 16.);
+   EXPECT_FLOAT_EQ(out.at(0), 16.);
 }
 
 TEST(ExecutionCPUReductionTest, tag_fallback_reduction_respects_strides) {
-   const float a[] = {1., 2., 3., 4., 5.};
-   float out[] = {1.};
+   const std::array<float, 5> a{1., 2., 3., 4., 5.};
+   std::array<float, 1> out{1.};
    fusion::execution::cpu::detail::reduction_scalar_fallback<float, SumSIMD>(
-       out, a, {.out = 0, .operand = 2}, 3);
+       out.data(), a.data(), {.out = 0, .operand = 2}, 3);
 
-   EXPECT_FLOAT_EQ(out[0], 10.);
+   EXPECT_FLOAT_EQ(out.at(0), 10.);
 }
 
 TEST(ExecutionCPUReductionTest,

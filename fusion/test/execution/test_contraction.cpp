@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <array>
+
 #include <cstdint>
 #include <vector>
 
@@ -7,19 +9,19 @@
 
 TEST(ExecutionCPUContractionTest,
      tag_fallback_contraction_accumulates_products) {
-   const float a[] = {1., 90., 2., 33., 3., 99.};
-   const float b[] = {4., 67., 5., 14., 7., 88.};
-   float out[] = {1.};
+   const std::array<float, 6> a{1., 90., 2., 33., 3., 99.};
+   const std::array<float, 6> b{4., 67., 5., 14., 7., 88.};
+   std::array<float, 1> out{1.};
 
    fusion::execution::cpu::detail::contraction_scalar_fallback<float,
                                                                MultiplySIMD>(
-       out, a, b,
+       out.data(), a.data(), b.data(),
        {.out = 0, // accumulate into single output element
         .lhs = 2,
         .rhs = 2},
        3 // len
    );
-   EXPECT_EQ(out[0], 1. + (1. * 4.) + (2. * 5.) + (3. * 7.));
+   EXPECT_EQ(out.at(0), 1. + (1. * 4.) + (2. * 5.) + (3. * 7.));
 }
 
 TEST(ExecutionCPUContractionTest,

@@ -1,5 +1,9 @@
 #include <gtest/gtest.h>
 
+#include <vector>
+
+#include <span>
+
 #include "Fusion/core/memory/storage/TensorBuffer.hpp"
 #include "counting_allocator.h"
 
@@ -58,10 +62,8 @@ TEST(TensorBufferTest, copy_from_copies_values_into_buffer) {
 
    const int *ptr = buffer.data<int>();
    ASSERT_NE(ptr, nullptr);
-   EXPECT_EQ(ptr[0], 1);
-   EXPECT_EQ(ptr[1], 2);
-   EXPECT_EQ(ptr[2], 3);
-   EXPECT_EQ(ptr[3], 4);
+   const std::span<const int> got(ptr, src.size());
+   EXPECT_EQ(std::vector<int>(got.begin(), got.end()), src);
 }
 
 TEST(TensorBufferTest, copy_from_with_offset_copies_to_correct_location) {
@@ -77,11 +79,9 @@ TEST(TensorBufferTest, copy_from_with_offset_copies_to_correct_location) {
 
    const int *ptr = buffer.data<int>();
    ASSERT_NE(ptr, nullptr);
-   EXPECT_EQ(ptr[0], 10);
-   EXPECT_EQ(ptr[1], 20);
-   EXPECT_EQ(ptr[2], 111);
-   EXPECT_EQ(ptr[3], 222);
-   EXPECT_EQ(ptr[4], 50);
+   const std::span<const int> got(ptr, initial.size());
+   EXPECT_EQ(std::vector<int>(got.begin(), got.end()),
+             (std::vector<int>{10, 20, 111, 222, 50}));
 }
 
 TEST(TensorBufferTest, copy_from_throws_when_destination_too_small) {
@@ -117,7 +117,7 @@ TEST(TensorBufferTest, data_ptr_respects_element_offset) {
    ASSERT_NE(offset, nullptr);
    EXPECT_EQ(*base, 1);
    EXPECT_EQ(*offset, 3);
-   EXPECT_EQ(offset, base + 2);
+   EXPECT_EQ(offset, std::span<const int>(base, src.size()).subspan(2).data());
 }
 
 TEST(TensorBufferTest, begin_and_end_spans_whole_buffer) {
@@ -131,10 +131,8 @@ TEST(TensorBufferTest, begin_and_end_spans_whole_buffer) {
    const int *end = buffer.end<int>();
    ASSERT_NE(begin, nullptr);
    ASSERT_NE(end, nullptr);
-   EXPECT_EQ(begin[0], 1);
-   EXPECT_EQ(begin[1], 2);
-   EXPECT_EQ(begin[2], 3);
-   EXPECT_EQ(end - begin, 3);
+   const std::span<const int> got(begin, end);
+   EXPECT_EQ(std::vector<int>(got.begin(), got.end()), src);
 }
 
 TEST(TensorBufferTest, destructor_returns_memory_to_allocator) {
@@ -221,13 +219,12 @@ TEST(TensorBufferTest, swap_exchanges_contents_and_sizes) {
    ASSERT_NE(a_data, nullptr);
    ASSERT_NE(b_data, nullptr);
 
-   EXPECT_EQ(a_data[0], 1);
-   EXPECT_EQ(a_data[1], 2);
-   EXPECT_EQ(a_data[2], 3);
-   EXPECT_EQ(a_data[3], 4);
-
-   EXPECT_EQ(b_data[0], 1);
-   EXPECT_EQ(b_data[1], 2);
+   const std::span<const int> a_got(a_data, a.size<int>());
+   const std::span<const int> b_got(b_data, b.size<int>());
+   EXPECT_EQ(std::vector<int>(a_got.begin(), a_got.end()),
+             (std::vector<int>{1, 2, 3, 4}));
+   EXPECT_EQ(std::vector<int>(b_got.begin(), b_got.end()),
+             (std::vector<int>{1, 2}));
 }
 
 TEST(TensorBufferTest, multiple_buffers_each_release_exactly_once) {
