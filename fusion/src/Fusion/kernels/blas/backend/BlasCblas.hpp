@@ -6,6 +6,8 @@
 
 #ifdef __APPLE__
 #ifndef ACCELERATE_NEW_LAPACK
+// Apple Accelerate configuration macro; must precede its headers.
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define ACCELERATE_NEW_LAPACK 1
 #endif
 #include <Accelerate/Accelerate.h>

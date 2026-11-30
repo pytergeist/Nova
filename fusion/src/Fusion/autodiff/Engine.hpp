@@ -144,7 +144,7 @@ template <typename T> class Engine {
    //    return val_buff_.at(vid);
    // }
    Tensor<T> materialise(ValueID vid) {
-      FUSION_BOUNDS_CHECK(vid, val_buff_.size());
+      ::fusion::bounds_check(vid, val_buff_.size());
       const Tensor<T> &src = val_buff_.at(vid);
 
       std::vector<T> data(src.begin(), src.end());
@@ -153,7 +153,7 @@ template <typename T> class Engine {
    }
 
    Tensor<T> get_grad(ValueID vid) {
-      FUSION_BOUNDS_CHECK(vid, grad_buff_.size());
+      ::fusion::bounds_check(vid, grad_buff_.size());
       return grad_buff_.at(vid);
    }
 
@@ -249,7 +249,7 @@ template <typename T> class Engine {
    }
 
    const Tensor<T> &grad(ValueID vid) const {
-      FUSION_BOUNDS_CHECK(vid, grad_buff_.size());
+      ::fusion::bounds_check(vid, grad_buff_.size());
       return grad_buff_[vid];
    }
 
@@ -303,7 +303,7 @@ template <typename T> class Engine {
 
    void write_forward_results(NodeID nid, const AutodiffMeta<T> &out) {
       const INode<T> &node = graph_.get_node(nid);
-      FUSION_BOUNDS_CHECK(0, node.num_outputs());
+      ::fusion::bounds_check(0, node.num_outputs());
       FUSION_CHECK(node.num_outputs() == out.size(),
                    "node output size mismatch");
 

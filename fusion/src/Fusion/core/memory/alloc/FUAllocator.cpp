@@ -28,9 +28,9 @@ Region &RegionManager::find_region_for_ptr(void *ptr) {
 ChunkID RegionManager::get_chunkid_from_ptr(void *chunk_ptr) {
    auto it = ptr_chunk_map_.find(chunk_ptr);
    if (it == ptr_chunk_map_.end()) {
-      FUSION_LOGI(false,
-                  "FUAllocator: deallocate called with unknown pointer: ",
-                  chunk_ptr, " (double free or foreign pointer)");
+      fusionlog::logi(false,
+                      "FUAllocator: deallocate called with unknown pointer: ",
+                      chunk_ptr, " (double free or foreign pointer)");
       throw std::runtime_error(
           "FUAllocator: unknown pointer in get_chunkid_from_ptr");
    }
@@ -150,7 +150,7 @@ std::size_t FUAllocator::round_down_pow2(std::size_t n) {
 }
 
 Chunk &FUAllocator::get_chunk_from_id(ChunkID chunk_id) {
-   FUSION_BOUNDS_CHECK(chunk_id, chunks_.size());
+   ::fusion::bounds_check(chunk_id, chunks_.size());
    return chunks_.at(chunk_id);
 }
 

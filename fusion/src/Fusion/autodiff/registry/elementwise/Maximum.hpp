@@ -24,7 +24,7 @@ template <typename T> struct Maximum {
       const Tensor<T> &y = input.at(1);
       context.save("x", x);
       context.save("y", y);
-      FUSION_ALLOW_SCALAR_BINARY(x, y);
+      ::fusion::allow_scalar_binary(x, y);
       const Tensor<T> z = x.maximum(y);
       Out out;
       out.push_back(z);

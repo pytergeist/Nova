@@ -21,7 +21,7 @@ template <typename T> struct Multiply {
       const autodiff::NoGradGuard _;
       const Tensor<T> &x = input.at(0);
       const Tensor<T> &y = input.at(1);
-      FUSION_ALLOW_SCALAR_BINARY(x, y);
+      ::fusion::allow_scalar_binary(x, y);
       context.save("x", input.at(0));
       context.save("y", input.at(1));
       const Tensor<T> z = x * y;

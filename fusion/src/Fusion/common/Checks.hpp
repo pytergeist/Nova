@@ -29,9 +29,16 @@ inline void check(bool cond, std::string_view msg = {},
    }
 }
 
+// Accepts anything the former macro accepted: types explicitly convertible
+// to long long (integers and the strong ID types).
+template <typename Index, typename Size>
+   requires(std::is_constructible_v<long long, Index> &&
+            std::is_constructible_v<long long, Size>)
 inline void
-bounds_check(long long idx, long long size,
+bounds_check(const Index index, const Size extent,
              std::source_location loc = std::source_location::current()) {
+   const auto idx = static_cast<long long>(index);
+   const auto size = static_cast<long long>(extent);
    if (idx < 0 || idx >= size) {
       std::ostringstream oss;
       oss << "Index " << idx << " out of bounds for size " << size;
@@ -67,14 +74,12 @@ inline void allow_scalar_binary(
 
 } // namespace fusion::detail
 
-// #define FUSION_CHECK(cond, msg)                                                \
-//    ::fusion::detail::check(static_cast<bool>(cond), (msg))
-
-#define FUSION_BOUNDS_CHECK(idx, size)                                         \
-   ::fusion::detail::bounds_check(static_cast<long long>(idx),                 \
-                                  static_cast<long long>(size))
-
-#define FUSION_ALLOW_SCALAR_BINARY(t1, t2)                                     \
-   ::fusion::detail::allow_scalar_binary((t1), (t2))
+namespace fusion {
+// Public entry points (formerly the FUSION_BOUNDS_CHECK and
+// FUSION_ALLOW_SCALAR_BINARY macros); call-site location is captured via
+// the defaulted std::source_location parameter.
+using detail::allow_scalar_binary;
+using detail::bounds_check;
+} // namespace fusion
 
 #endif // CHECKS_HPP

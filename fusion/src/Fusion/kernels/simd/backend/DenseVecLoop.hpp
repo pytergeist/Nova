@@ -24,9 +24,9 @@ void map2_contiguous_apply(T *__restrict dst, const T *__restrict a,
    const T *__restrict pb = b;
    T *__restrict pd = dst;
 
-   FUSION_CONST_ASSUME_ALIGNED(T, pa, 64);
-   FUSION_CONST_ASSUME_ALIGNED(T, pb, 64);
-   FUSION_ASSUME_ALIGNED(T, pd, 64);
+   pa = ::fusion::detail::const_assume_aligned<T, 64>(pa);
+   pb = ::fusion::detail::const_assume_aligned<T, 64>(pb);
+   pd = ::fusion::detail::assume_aligned<T, 64>(pd);
 
    std::size_t i = 0;
 
@@ -75,8 +75,8 @@ void map2_contiguous_scalar_apply(T *__restrict dst, const T *__restrict a,
    vec vb = B::duplicate(b);
    T *__restrict pd = dst;
 
-   FUSION_CONST_ASSUME_ALIGNED(T, pa, 64);
-   FUSION_ASSUME_ALIGNED(T, pd, 64);
+   pa = ::fusion::detail::const_assume_aligned<T, 64>(pa);
+   pd = ::fusion::detail::assume_aligned<T, 64>(pd);
 
    std::size_t i = 0;
 
@@ -119,8 +119,8 @@ void map1_contiguous_apply(T *__restrict dst, const T *__restrict a,
    const T *__restrict pa = a;
    T *__restrict pd = dst;
 
-   FUSION_CONST_ASSUME_ALIGNED(T, pa, 64);
-   FUSION_ASSUME_ALIGNED(T, pd, 64);
+   pa = ::fusion::detail::const_assume_aligned<T, 64>(pa);
+   pd = ::fusion::detail::assume_aligned<T, 64>(pd);
 
    std::size_t i = 0;
 
@@ -162,7 +162,7 @@ void reduce_contiguous_apply(T *__restrict dst, const T *__restrict a,
 
    const T *__restrict pa = a;
 
-   FUSION_CONST_ASSUME_ALIGNED(T, pa, 64);
+   pa = ::fusion::detail::const_assume_aligned<T, 64>(pa);
 
    std::size_t i = 0;
 

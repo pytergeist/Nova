@@ -31,6 +31,9 @@ template <typename... Args> std::string message(Args &&...args) {
 
 } // namespace fusion::error
 
+// Kept as macros: the message expression must only be evaluated when the
+// check fails (functions would build the message on every call).
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define FUSION_THROW_CODE(code, message_expr)                                  \
    ::fusion::error::throw_error((code), (message_expr),                        \
                                 std::source_location::current())
@@ -73,5 +76,6 @@ template <typename... Args> std::string message(Args &&...args) {
 
 #define FUSION_INTERNAL_ASSERT_CODE(cond, code, message_expr)                  \
    FUSION_CHECK_CODE((cond), (code), (message_expr))
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #endif // FUSION_COMMON_ERROR_CHECK_H

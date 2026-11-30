@@ -9,9 +9,11 @@
 #include <iomanip>
 #include <iostream>
 #include <mutex>
+#include <source_location>
 #include <sstream>
 #include <string>
 #include <thread>
+#include <utility>
 
 namespace fusionlog {
 
@@ -25,6 +27,8 @@ enum class Level : std::uint8_t {
 // Compile-time max level (higher = more logs compiled in)
 // Change default to kDebug if you want more by default.
 #ifndef FUSION_LOG_COMPILED_LEVEL
+// Build-time knob (overridable with -DFUSION_LOG_COMPILED_LEVEL=N).
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define FUSION_LOG_COMPILED_LEVEL 2 // 0=E,1=W,2=I,3=D
 #endif
 
@@ -114,17 +118,47 @@ inline void log_line(Level L, const char *file, int line, Args &&...args) {
 
 } // namespace fusionlog
 
-#define FUSION_LOGE(...)                                                       \
-   ::fusionlog::log_line(::fusionlog::Level::kError, __FILE__, __LINE__,       \
-                         __VA_ARGS__)
-#define FUSION_LOGW(...)                                                       \
-   ::fusionlog::log_line(::fusionlog::Level::kWarn, __FILE__, __LINE__,        \
-                         __VA_ARGS__)
-#define FUSION_LOGI(...)                                                       \
-   ::fusionlog::log_line(::fusionlog::Level::kInfo, __FILE__, __LINE__,        \
-                         __VA_ARGS__)
-#define FUSION_LOGD(...)                                                       \
-   ::fusionlog::log_line(::fusionlog::Level::kDebug, __FILE__, __LINE__,       \
-                         __VA_ARGS__)
+namespace fusionlog {
+
+// Logging entry points (formerly the FUSION_LOG{E,W,I,D} macros). Class
+// templates + deduction guides let a variadic call capture the caller's
+// std::source_location: fusionlog::logi("x=", x);
+template <typename... Args> struct loge {
+   explicit loge(Args &&...args,
+                 std::source_location loc = std::source_location::current()) {
+      log_line(Level::kError, loc.file_name(), static_cast<int>(loc.line()),
+               std::forward<Args>(args)...);
+   }
+};
+template <typename... Args> loge(Args &&...) -> loge<Args...>;
+
+template <typename... Args> struct logw {
+   explicit logw(Args &&...args,
+                 std::source_location loc = std::source_location::current()) {
+      log_line(Level::kWarn, loc.file_name(), static_cast<int>(loc.line()),
+               std::forward<Args>(args)...);
+   }
+};
+template <typename... Args> logw(Args &&...) -> logw<Args...>;
+
+template <typename... Args> struct logi {
+   explicit logi(Args &&...args,
+                 std::source_location loc = std::source_location::current()) {
+      log_line(Level::kInfo, loc.file_name(), static_cast<int>(loc.line()),
+               std::forward<Args>(args)...);
+   }
+};
+template <typename... Args> logi(Args &&...) -> logi<Args...>;
+
+template <typename... Args> struct logd {
+   explicit logd(Args &&...args,
+                 std::source_location loc = std::source_location::current()) {
+      log_line(Level::kDebug, loc.file_name(), static_cast<int>(loc.line()),
+               std::forward<Args>(args)...);
+   }
+};
+template <typename... Args> logd(Args &&...) -> logd<Args...>;
+
+} // namespace fusionlog
 
 #endif // FUSION_LOG_HPP

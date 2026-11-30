@@ -59,12 +59,12 @@ template <typename T> class GradStore {
    }
 
    void set(const GradSlotID slot, const Tensor<T> &grad) {
-      FUSION_BOUNDS_CHECK(slot, slots_.size());
+      ::fusion::bounds_check(slot, slots_.size());
       slots_.at(static_cast<std::size_t>(slot)) = grad;
    }
 
    void reset_slot(const GradSlotID slot) {
-      FUSION_BOUNDS_CHECK(slot, slots_.size());
+      ::fusion::bounds_check(slot, slots_.size());
       slots_.at(static_cast<std::size_t>(slot)).reset();
    }
 

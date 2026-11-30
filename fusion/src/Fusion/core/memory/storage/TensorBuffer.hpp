@@ -148,7 +148,7 @@ class TensorBuffer {
          } else {
             // Deleter is noexcept: logging may allocate/throw, so swallow.
             try {
-               FUSION_LOGI("Alloc non null");
+               fusionlog::logi("Alloc non null");
             } catch (...) { // NOLINT(bugprone-empty-catch)
             }
          }

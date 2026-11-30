@@ -22,7 +22,7 @@ template <typename T> struct Pow {
       const autodiff::NoGradGuard _;
       const Tensor<T> &x = input.at(0);
       const Tensor<T> &y = input.at(1);
-      FUSION_ALLOW_SCALAR_BINARY(x, y);
+      ::fusion::allow_scalar_binary(x, y);
       context.save("x", x);
       context.save("y", y);
       const Tensor<T> z = x.pow(y);
