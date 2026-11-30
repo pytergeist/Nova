@@ -12,7 +12,7 @@ Checks: >
   -modernize-use-trailing-return-type,
   -modernize-use-nodiscard,
   cppcoreguidelines-*,
-  -cppcoreguidelines-avoid-do-while
+  -cppcoreguidelines-avoid-do-while,
   concurrency-*,
   misc-*,
   -misc-include-cleaner,
@@ -22,5 +22,6 @@ Checks: >
   -llvm-header-guard
 
 WarningsAsErrors: '*'
-HeaderFilterRegex: '^(?!.*(?:/fusion/src/Fusion/cpu/simd/|/fusion/src/benchmarks/)).*/fusion'
+HeaderFilterRegex: '.*/fusion/.*'
+ExcludeHeaderFilterRegex: '.*/fusion/src/Fusion/kernels/simd/.*|.*/fusion/benchmarks/.*'
 FormatStyle: none
