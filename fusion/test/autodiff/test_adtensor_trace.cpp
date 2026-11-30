@@ -9,7 +9,7 @@
 
 TEST(ADTensorTraceTest, ensure_vid_without_active_context_throws) {
    const AutodiffContextReset reset;
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
 
    EXPECT_FALSE(AutodiffContext<float>::has());
    EXPECT_THROW(x.ensure_vid(), std::runtime_error);
@@ -292,7 +292,7 @@ TEST(ADTensorTraceTest,
      tensor_can_be_retracked_in_new_context_after_old_context_exits) {
    const AutodiffContextReset reset;
 
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
 
    ValueID first_vid{-1};
    {

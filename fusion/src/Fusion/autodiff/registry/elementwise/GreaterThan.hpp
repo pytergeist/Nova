@@ -4,11 +4,11 @@
 #include <string_view>
 #include <vector>
 
-#include "Fusion/TensorFactory.hpp"
 #include "Fusion/autodiff/AutodiffMeta.hpp"
 #include "Fusion/autodiff/AutodiffMode.hpp"
 #include "Fusion/autodiff/registry/Operation.hpp"
 #include "Fusion/common/Checks.hpp"
+#include "Fusion/core/tensor/CoreFactory.hpp"
 
 template <typename T> struct GreaterThan {
    using tag = GreaterTag;

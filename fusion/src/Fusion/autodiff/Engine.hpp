@@ -8,8 +8,8 @@
 #include <stdexcept>
 #include <unordered_map>
 
-#include "Fusion/TensorFactory.hpp"
 #include "Fusion/common/Checks.hpp"
+#include "Fusion/core/tensor/CoreFactory.hpp"
 
 #include "ADTypes.h"
 #include "AutodiffMeta.hpp"

@@ -56,7 +56,7 @@ TEST(DenseStorageTest, data_accessor_returns_underlying_buffer) {
 TEST(DenseStorageTest, const_data_ptr_returns_typed_pointer) {
    CountingAllocator alloc;
    const std::vector<std::size_t> shape{4};
-   std::vector<float> values{2, 3, 5, 7};
+   const std::vector<float> values{2, 3, 5, 7};
    const Device device{DeviceType::CPU, 0};
    NDTensorStorage<float> storage(shape, values, device, &alloc);
 
