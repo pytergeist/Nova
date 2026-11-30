@@ -15,12 +15,12 @@ class FUAllocatorTest : public ::testing::Test {
 } // namespace
 
 TEST_F(FUAllocatorTest, allocation_returns_non_null) {
-   const void *ptr = alloc.allocate(64, Alignment{64});
+   const void *ptr = alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 }
 
 TEST_F(FUAllocatorTest, zero_size_allocation_succeeds) {
-   const void *ptr = alloc.allocate(0, Alignment{64});
+   const void *ptr = alloc.allocate(0, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 }
 
@@ -29,7 +29,7 @@ TEST_F(FUAllocatorTest, deallocation_null_ptr_does_nothing) {
 }
 
 TEST_F(FUAllocatorTest, allocated_chunk_is_marked_in_use) {
-   const void *ptr = alloc.allocate(64, Alignment{64});
+   const void *ptr = alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 
    const std::optional<Chunk> chunk = alloc_test::find_chunk(alloc, ptr);
@@ -41,7 +41,7 @@ TEST_F(FUAllocatorTest, allocated_chunk_is_marked_in_use) {
 }
 
 TEST_F(FUAllocatorTest, exact_power_of_two_request_keeps_requested_size) {
-   const void *ptr = alloc.allocate(128, Alignment{64});
+   const void *ptr = alloc.allocate(alloc_test::kLargeBlock, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 
    const std::optional<Chunk> chunk = alloc_test::find_chunk(alloc, ptr);
@@ -53,7 +53,7 @@ TEST_F(FUAllocatorTest, exact_power_of_two_request_keeps_requested_size) {
 }
 
 TEST_F(FUAllocatorTest, non_power_of_two_request_rounds_up) {
-   const void *ptr = alloc.allocate(100, Alignment{64});
+   const void *ptr = alloc.allocate(alloc_test::kOddSize, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 
    const std::optional<Chunk> chunk = alloc_test::find_chunk(alloc, ptr);
@@ -65,7 +65,7 @@ TEST_F(FUAllocatorTest, non_power_of_two_request_rounds_up) {
 }
 
 TEST_F(FUAllocatorTest, deallocate_marks_chunks_as_free) {
-   void *ptr = alloc.allocate(100, Alignment{64});
+   void *ptr = alloc.allocate(alloc_test::kOddSize, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 
    alloc.deallocate(ptr);
@@ -79,12 +79,13 @@ TEST_F(FUAllocatorTest, deallocate_marks_chunks_as_free) {
 }
 
 TEST_F(FUAllocatorTest, reuses_freed_chunk_for_same_size_allocation) {
-   void *ptr1 = alloc.allocate(64, Alignment{64});
+   void *ptr1 = alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(ptr1, nullptr);
 
    alloc.deallocate(ptr1);
 
-   const void *ptr2 = alloc.allocate(64, Alignment{64});
+   const void *ptr2 =
+       alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(ptr2, nullptr);
    EXPECT_EQ(ptr1, ptr2);
 }
@@ -95,7 +96,7 @@ TEST_F(FUAllocatorTest, deallocating_foreign_pointer_throws) {
 }
 
 TEST_F(FUAllocatorTest, double_free_throws) {
-   void *ptr = alloc.allocate(64, Alignment{64});
+   void *ptr = alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 
    alloc.deallocate(ptr);

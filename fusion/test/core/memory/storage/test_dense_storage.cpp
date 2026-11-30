@@ -11,7 +11,9 @@
 TEST(DenseStorageTest, construct_from_count_allocates_requested_elements) {
    CountingAllocator alloc;
    const std::vector<std::size_t> shape{2, 3};
-   NDTensorStorage<float> storage(shape, 6, Device{DeviceType::CPU, 0}, &alloc);
+   const std::size_t count = shape.at(0) * shape.at(1);
+   NDTensorStorage<float> storage(shape, count, Device{DeviceType::CPU, 0},
+                                  &alloc);
 
    EXPECT_NE(storage.data_ptr(), nullptr);
    EXPECT_EQ(storage.size(), 6);

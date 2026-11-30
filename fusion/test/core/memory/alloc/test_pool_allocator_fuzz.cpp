@@ -10,12 +10,16 @@
 #include <vector>
 
 #include "Fusion/core/memory/alloc/FUAllocator.h"
+#include "alloc_test_helpers.h"
 
 namespace {
 class FUAllocatorFuzzTest : public ::testing::Test {
  protected:
    FUAllocator alloc;
 };
+
+// Fixed seed so fuzz failures are reproducible.
+constexpr std::uint32_t kFuzzSeed = 420420;
 
 bool overlaps(const Chunk &a, const Chunk &b) {
    const std::span<const std::byte> a_bytes(static_cast<std::byte *>(a.ptr),
@@ -123,21 +127,21 @@ void validate_allocator_invariants(const FUAllocator &alloc) {
 TEST_F(FUAllocatorFuzzTest,
        random_allocate_free_seqwuence_maintains_invariants) {
    // Fixed seed: fuzz runs must be reproducible.
-   std::mt19937 rng(420420); // NOLINT(bugprone-random-generator-seed)
+   std::mt19937 rng(kFuzzSeed); // NOLINT(bugprone-random-generator-seed)
    std::uniform_int_distribution<int> coin(0, 1);
-   std::uniform_int_distribution<int> size_pick(0, 9);
-
    const std::vector<std::size_t> sizes = {1,  2,  3,  8,   16,
                                            24, 64, 70, 128, 256};
+   std::uniform_int_distribution<std::size_t> size_pick(0, sizes.size() - 1);
 
    std::vector<void *> live_ptrs;
 
-   for (int step = 0; step < 1000; ++step) {
+   constexpr int kSteps = 1000;
+   for (int step = 0; step < kSteps; ++step) {
       const bool should_allocate = live_ptrs.empty() || coin(rng) == 0;
 
       if (should_allocate) {
          const std::size_t size = sizes.at(size_pick(rng));
-         live_ptrs.push_back(alloc.allocate(size, Alignment{64}));
+         live_ptrs.push_back(alloc.allocate(size, kDefaultAlignment));
          ASSERT_NE(live_ptrs.back(), nullptr);
       } else {
          std::uniform_int_distribution<std::size_t> index_pick(
@@ -160,8 +164,10 @@ TEST_F(FUAllocatorFuzzTest,
 
 TEST_F(FUAllocatorFuzzTest, random_free_order_maintains_invariants) {
    // Fixed seed: fuzz runs must be reproducible.
-   std::mt19937 rng(420420); // NOLINT(bugprone-random-generator-seed)
-   std::uniform_int_distribution<int> size_pick(0, 6);
+   std::mt19937 rng(kFuzzSeed); // NOLINT(bugprone-random-generator-seed)
+   // Only the first kNumDrawnSizes entries (8..512 bytes) are drawn.
+   constexpr int kNumDrawnSizes = 7;
+   std::uniform_int_distribution<int> size_pick(0, kNumDrawnSizes - 1);
 
    const std::vector<std::size_t> sizes = {
        8,    16,   32,   64,    128,   256,   512,    1024,
@@ -169,8 +175,10 @@ TEST_F(FUAllocatorFuzzTest, random_free_order_maintains_invariants) {
 
    std::vector<void *> ptrs;
 
-   for (int i = 0; i < 200; ++i) {
-      ptrs.push_back(alloc.allocate(sizes.at(size_pick(rng)), Alignment{64}));
+   constexpr int kNumAllocations = 200;
+   for (int i = 0; i < kNumAllocations; ++i) {
+      ptrs.push_back(
+          alloc.allocate(sizes.at(size_pick(rng)), kDefaultAlignment));
       ASSERT_NE(ptrs.back(), nullptr);
    }
 
@@ -186,8 +194,9 @@ TEST_F(FUAllocatorFuzzTest, random_free_order_maintains_invariants) {
 
 TEST_F(FUAllocatorFuzzTest,
        repeated_same_size_allocate_free_maintains_invariants) {
-   for (int i = 0; i < 500; ++i) {
-      void *ptr = alloc.allocate(64, Alignment{64});
+   constexpr int kIterations = 500;
+   for (int i = 0; i < kIterations; ++i) {
+      void *ptr = alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
       ASSERT_NE(ptr, nullptr);
       validate_allocator_invariants(alloc);
 

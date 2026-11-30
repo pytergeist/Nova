@@ -1042,7 +1042,8 @@ void validate_operand_label_binding(
                      descs.size()));
 
    std::unordered_set<Label> labels_seen_anywhere;
-   labels_seen_anywhere.reserve(64);
+   constexpr std::size_t kLabelCapacityHint = 64;
+   labels_seen_anywhere.reserve(kLabelCapacityHint);
 
    for (std::size_t op = 0; op < descs.size(); ++op) {
       const OperandDescription &desc = descs.at(op);

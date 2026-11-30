@@ -10,6 +10,14 @@
 
 namespace alloc_test {
 
+// Request sizes used across the allocator tests. Two adjacent small blocks
+// coalesce into exactly one large block.
+inline constexpr std::size_t kSmallBlock = 64;
+inline constexpr std::size_t kLargeBlock = 2 * kSmallBlock;
+// Not a power of two; rounds up to kLargeBlock.
+inline constexpr std::size_t kOddSize = 100;
+inline constexpr std::size_t kTinySize = 16;
+
 // First non-empty chunk whose base pointer is `ptr`.
 inline std::optional<Chunk> find_chunk(const FUAllocator &alloc,
                                        const void *ptr) {

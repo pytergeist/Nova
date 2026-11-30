@@ -187,7 +187,8 @@ compute_roles_for_gemm_like(const fuir::IndexSpaceIR &ir) {
    const std::unordered_set<fuir::LogicalAxisId> b_index_set = as_set(b_axis_use);
 
    std::unordered_map<fuir::LogicalAxisId, fuir::IndexRole> role_of_label;
-   role_of_label.reserve(64);
+   constexpr std::size_t kLabelCapacityHint = 64;
+   role_of_label.reserve(kLabelCapacityHint);
 
    std::unordered_set<fuir::LogicalAxisId> all;
    all.reserve(out_index_set.size() + a_index_set.size() + b_index_set.size());

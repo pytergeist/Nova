@@ -86,8 +86,10 @@ TEST_F(GraphTest,
        append_consumer_table_appends_multiple_consumers_for_same_value) {
    const ValueID vid = h.new_intermediate_value();
 
-   h.append_consumer_table(NodeID{3}, vid, 0);
-   h.append_consumer_table(NodeID{5}, vid, 1);
+   const NodeID first_consumer{3};
+   const NodeID second_consumer{5};
+   h.append_consumer_table(first_consumer, vid, 0);
+   h.append_consumer_table(second_consumer, vid, 1);
 
    const std::vector<ConsumerInfo> consumers = h.graph.get_consumed_by(vid);
    ASSERT_EQ(consumers.size(), 2);
@@ -121,7 +123,8 @@ TEST_F(GraphTest, set_produced_by_stores_producer_info) {
 TEST_F(GraphTest, set_produced_by_resizes_produced_by_if_needed) {
    const ValueID vid = ValueID{6};
 
-   h.set_produced_by(vid, NodeID{9}, 0);
+   const NodeID producer_nid{9};
+   h.set_produced_by(vid, producer_nid, 0);
 
    ASSERT_GT(h.graph.produced_by().size(), static_cast<size_t>(vid));
 

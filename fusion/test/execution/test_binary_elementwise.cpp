@@ -27,10 +27,12 @@ TEST(ExecutionCPUBinaryEwiseTest, tag_fallback_binary_respects_strides) {
 
 TEST(ExecutionCPUBinaryEwiseTest,
      binary_ewise_tag_fastpath_computes_elementwise_add) {
-   DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
-   DenseTensor<float> b({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const std::vector<float> a_data{1, 2, 3, 4, 5, 6};
+   DenseTensor<float> a({2, 3}, a_data, DType::FLOAT32,
+                        Device{DeviceType::CPU, 0});
+   const std::vector<float> b_data{1, 2, 3, 4, 5, 6};
+   DenseTensor<float> b({2, 3}, b_data, DType::FLOAT32,
+                        Device{DeviceType::CPU, 0});
    DenseTensor<float> out({2, 3}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 
    const fusion::planning::BinaryEwiseContext ctx =
@@ -51,9 +53,11 @@ TEST(ExecutionCPUBinaryEwiseTest,
 
 TEST(ExecutionCPUBinaryEwiseTest,
      binary_ewise_tag_broadcast_path_computes_elementwise_add) {
-   DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
-   DenseTensor<float> b({1, 3}, std::vector<float>{1, 2, 3}, DType::FLOAT32,
+   const std::vector<float> a_data{1, 2, 3, 4, 5, 6};
+   DenseTensor<float> a({2, 3}, a_data, DType::FLOAT32,
+                        Device{DeviceType::CPU, 0});
+   const std::vector<float> b_data{1, 2, 3};
+   DenseTensor<float> b({1, 3}, b_data, DType::FLOAT32,
                         Device{DeviceType::CPU, 0});
    DenseTensor<float> out({2, 3}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 

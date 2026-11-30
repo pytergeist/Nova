@@ -26,35 +26,17 @@ TEST(ExecutionCPUContractionTest,
 
 TEST(ExecutionCPUContractionTest,
      contraction_tag_computes_matrix_multiplication_result) {
-   DenseTensor<float> a({2, 4},
-                        std::vector<float>{
-                            1,
-                            2,
-                            3,
-                            4,
-                            5,
-                            6,
-                            7,
-                            8,
-                        },
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const std::vector<float> a_data{
+       1, 2, 3, 4, 5, 6, 7, 8,
+   };
+   DenseTensor<float> a({2, 4}, a_data, DType::FLOAT32,
+                        Device{DeviceType::CPU, 0});
 
-   DenseTensor<float> b({4, 3},
-                        std::vector<float>{
-                            1,
-                            2,
-                            3,
-                            4,
-                            5,
-                            6,
-                            7,
-                            8,
-                            9,
-                            10,
-                            11,
-                            12,
-                        },
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const std::vector<float> b_data{
+       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+   };
+   DenseTensor<float> b({4, 3}, b_data, DType::FLOAT32,
+                        Device{DeviceType::CPU, 0});
 
    DenseTensor<float> out({2, 3}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 

@@ -23,8 +23,9 @@ TEST(ExecutionCPUUnaryEwiseTest, tag_fallback_unary_respects_strides) {
 }
 
 TEST(ExecutionCPUUnaryEwiseTest, unary_ewise_tag_fastpath_computes_square) {
-   DenseTensor<float> a({2, 3}, std::vector<float>{1, 4, 9, 16, 25, 36},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const std::vector<float> a_data{1, 4, 9, 16, 25, 36};
+   DenseTensor<float> a({2, 3}, a_data, DType::FLOAT32,
+                        Device{DeviceType::CPU, 0});
    DenseTensor<float> out({2, 3}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 
    const fusion::planning::UnaryEwiseContext ctx =

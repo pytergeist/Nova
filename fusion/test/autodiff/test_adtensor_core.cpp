@@ -143,8 +143,9 @@ TEST(ADTensorCoreTest, set_requires_grad_changes_true_to_false) {
 }
 
 TEST(ADTensorCoreTest, raw_nonconst_accessor_allows_mutation_via_clear) {
-   ADTensor<float> t({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                     DType::FLOAT32, Device{DeviceType::CPU, 0}, false);
+   const std::vector<float> t_data{1, 2, 3, 4, 5, 6};
+   ADTensor<float> t({2, 3}, t_data, DType::FLOAT32, Device{DeviceType::CPU, 0},
+                     false);
 
    Tensor<float> &raw = t.base();
    raw.clear();
@@ -157,8 +158,9 @@ TEST(ADTensorCoreTest, raw_nonconst_accessor_allows_mutation_via_clear) {
 }
 
 TEST(ADTensorCoreTest, begin_end_span_whole_tensor) {
-   ADTensor<float> t({2, 2}, std::vector<float>{1, 2, 3, 4}, DType::FLOAT32,
-                     Device{DeviceType::CPU, 0}, false);
+   const std::vector<float> t_data{1, 2, 3, 4};
+   ADTensor<float> t({2, 2}, t_data, DType::FLOAT32, Device{DeviceType::CPU, 0},
+                     false);
 
    EXPECT_EQ(t.end() - t.begin(), 4);
    const std::span<const float> values(t.begin(), t.end());

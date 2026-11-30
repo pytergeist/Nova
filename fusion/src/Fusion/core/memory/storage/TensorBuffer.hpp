@@ -37,7 +37,7 @@ class TensorBuffer {
    TensorBuffer() = default;
 
    static TensorBuffer allocate_with(IAllocator *alloc, std::size_t size_bytes,
-                                     Alignment alignment = Alignment{64}) {
+                                     Alignment alignment = kDefaultAlignment) {
       if (size_bytes == 0) {
          return {};
       }
@@ -49,7 +49,7 @@ class TensorBuffer {
    template <typename T>
    static TensorBuffer
    allocate_elements_with(IAllocator *alloc, std::size_t count,
-                          Alignment alignment = Alignment{64}) {
+                          Alignment alignment = kDefaultAlignment) {
       return allocate_with(alloc, count * sizeof(T), alignment);
    }
 

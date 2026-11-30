@@ -6,6 +6,7 @@
 #include "Fusion/core/memory/alloc/AllocTypes.h"
 #include "Fusion/core/memory/alloc/FUAllocator.h"
 #include "Fusion/core/memory/alloc/Pool.h"
+#include "alloc_test_helpers.h"
 
 namespace {
 class FUAllocatorBucketTest : public ::testing::Test {
@@ -19,7 +20,7 @@ bool contains_id(const std::vector<ChunkID> &ids, ChunkID id) {
 } // namespace
 
 TEST_F(FUAllocatorBucketTest, freed_chunk_is_inserted_into_matching_bucket) {
-   void *ptr = alloc.allocate(64, Alignment{64});
+   void *ptr = alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
    ChunkID id = kInvalidChunkID;
    for (const Chunk &chunk : alloc.chunks()) {
@@ -36,7 +37,7 @@ TEST_F(FUAllocatorBucketTest, freed_chunk_is_inserted_into_matching_bucket) {
 }
 
 TEST_F(FUAllocatorBucketTest, reallocated_chunk_is_removed_from_free_bucket) {
-   void *ptr = alloc.allocate(64, Alignment{64});
+   void *ptr = alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
    ChunkID id = kInvalidChunkID;
    for (const Chunk &chunk : alloc.chunks()) {
@@ -50,7 +51,8 @@ TEST_F(FUAllocatorBucketTest, reallocated_chunk_is_removed_from_free_bucket) {
 
    const std::vector<ChunkID> free_before = alloc.get_free_chunks(64);
 
-   const void *ptr2 = alloc.allocate(64, Alignment{64});
+   const void *ptr2 =
+       alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(ptr2, nullptr);
 
    const std::vector<ChunkID> free_after = alloc.get_free_chunks(64);
@@ -64,7 +66,7 @@ TEST_F(FUAllocatorBucketTest, missing_bucket_returns_empty_vector) {
 }
 
 TEST_F(FUAllocatorBucketTest, larger_free_bucket_can_satisfy_smaller_request) {
-   void *ptr = alloc.allocate(128, Alignment{64});
+   void *ptr = alloc.allocate(alloc_test::kLargeBlock, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 
    alloc.deallocate(ptr);
@@ -72,13 +74,14 @@ TEST_F(FUAllocatorBucketTest, larger_free_bucket_can_satisfy_smaller_request) {
    const std::vector<ChunkID> free_128_chunks = alloc.get_free_chunks(128);
    ASSERT_FALSE(free_128_chunks.empty());
 
-   const void *sptr = alloc.allocate(64, Alignment{64});
+   const void *sptr =
+       alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(sptr, nullptr);
    EXPECT_EQ(sptr, ptr);
 }
 
 TEST_F(FUAllocatorBucketTest, larger_free_bucket_split_by_smaller_request) {
-   void *ptr = alloc.allocate(128, Alignment{64});
+   void *ptr = alloc.allocate(alloc_test::kLargeBlock, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 
    alloc.deallocate(ptr);
@@ -87,7 +90,8 @@ TEST_F(FUAllocatorBucketTest, larger_free_bucket_split_by_smaller_request) {
        alloc.get_free_chunks(128);
    ASSERT_FALSE(free_128_chunks_before.empty());
 
-   const void *sptr = alloc.allocate(64, Alignment{64});
+   const void *sptr =
+       alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
    ASSERT_NE(sptr, nullptr);
    const std::vector<ChunkID> free_128_chunks_after =
        alloc.get_free_chunks(128);
@@ -97,7 +101,7 @@ TEST_F(FUAllocatorBucketTest, larger_free_bucket_split_by_smaller_request) {
 }
 
 TEST_F(FUAllocatorBucketTest, exact_size_chunk_returns_to_expected_bucket) {
-   void *ptr = alloc.allocate(128, Alignment{64});
+   void *ptr = alloc.allocate(alloc_test::kLargeBlock, kDefaultAlignment);
    ASSERT_NE(ptr, nullptr);
 
    ChunkID id = kInvalidChunkID;
@@ -125,8 +129,10 @@ void expect_bucket_holds_only_free_chunks(const FUAllocator &alloc,
 } // namespace
 
 TEST_F(FUAllocatorBucketTest, bucket_contains_only_free_chunks) {
-   const void *ptr1 = alloc.allocate(64, Alignment{64});
-   const void *ptr2 = alloc.allocate(128, Alignment{64});
+   const void *ptr1 =
+       alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
+   const void *ptr2 =
+       alloc.allocate(alloc_test::kLargeBlock, kDefaultAlignment);
    ASSERT_NE(ptr1, nullptr);
    ASSERT_NE(ptr2, nullptr);
 
@@ -139,8 +145,8 @@ TEST_F(FUAllocatorBucketTest, bucket_contains_only_free_chunks) {
 
 TEST_F(FUAllocatorBucketTest,
        freed_bucket_matches_actual_free_chunks_of_bucket_size) {
-   void *p1 = alloc.allocate(64, Alignment{64});
-   void *p2 = alloc.allocate(128, Alignment{64});
+   void *p1 = alloc.allocate(alloc_test::kSmallBlock, kDefaultAlignment);
+   void *p2 = alloc.allocate(alloc_test::kLargeBlock, kDefaultAlignment);
    ASSERT_NE(p1, nullptr);
    ASSERT_NE(p2, nullptr);
 

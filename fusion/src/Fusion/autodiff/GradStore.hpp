@@ -21,7 +21,12 @@ struct LeafGradBindingHash {
       const std::size_t h1 = std::hash<ValueID>{}(b.vid);
       const std::size_t h2 = std::hash<GradSlotID>{}(b.slot);
 
-      return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL + (h1 << 6) + (h1 >> 2));
+      // boost::hash_combine-style mixing.
+      constexpr std::size_t kGoldenRatio = 0x9e3779b97f4a7c15ULL;
+      constexpr int kLeftShift = 6;
+      constexpr int kRightShift = 2;
+      return h1 ^
+             (h2 + kGoldenRatio + (h1 << kLeftShift) + (h1 >> kRightShift));
    }
 };
 

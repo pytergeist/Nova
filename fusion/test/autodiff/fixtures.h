@@ -52,6 +52,9 @@ class GraphTest : public ::testing::Test {
    GraphHarness<T> h;
 };
 
+// Default seed for the deterministic test-data generators below.
+inline constexpr std::uint32_t kDefaultSeed = 42;
+
 struct ValueRange {
    float min = 0.0F;
    float max = 10.0F;
@@ -75,23 +78,22 @@ inline std::vector<float> generate_random_vector(std::vector<std::size_t> shape,
 }
 
 inline DenseTensor<float> make_test_raw_tensor(
-    uint32_t seed = 42,
+    uint32_t seed = kDefaultSeed,
     std::vector<std::size_t> shape = std::vector<size_t>{2, 3}) {
    std::vector<float> data = generate_random_vector(shape, seed);
    return DenseTensor<float>(std::move(shape), std::move(data), DType::FLOAT32,
                              Device{DeviceType::CPU, 0});
 }
 
-inline Tensor<float>
-make_test_tensor(uint32_t seed = 42,
-                 const std::vector<std::size_t> &shape = std::vector<size_t>{2,
-                                                                             3}) {
+inline Tensor<float> make_test_tensor(
+    uint32_t seed = kDefaultSeed,
+    const std::vector<std::size_t> &shape = std::vector<size_t>{2, 3}) {
    const DenseTensor<float> dense = make_test_raw_tensor(seed, shape);
    return Tensor<float>::from_dense(dense);
 }
 
 inline ADTensor<float>
-make_test_tensor(bool requires_grad, uint32_t seed = 42,
+make_test_tensor(bool requires_grad, uint32_t seed = kDefaultSeed,
                  std::vector<std::size_t> shape = std::vector<size_t>{2, 3}) {
    std::vector<float> data = generate_random_vector(shape, seed);
    return ADTensor<float>(std::move(shape), std::move(data), DType::FLOAT32,
@@ -274,7 +276,7 @@ template <typename T> struct TestSplitOp {
 /// The below test Op fixtures should be used when test require
 /// non-empty forward/backward result
 
-template <typename T, std::uint32_t SEED = 42> struct PopTestUnaryOp {
+template <typename T, std::uint32_t SEED = kDefaultSeed> struct PopTestUnaryOp {
    std::uint32_t seed = SEED;
    using tag = UnaryTag;
    using In = AutodiffMeta<T>;
@@ -295,7 +297,8 @@ template <typename T, std::uint32_t SEED = 42> struct PopTestUnaryOp {
    }
 };
 
-template <typename T, std::uint32_t SEED = 42> struct PopTestBinaryOp {
+template <typename T, std::uint32_t SEED = kDefaultSeed>
+struct PopTestBinaryOp {
    std::uint32_t seed = SEED;
    using tag = BinaryTag;
    using In = AutodiffMeta<T>;
@@ -316,7 +319,7 @@ template <typename T, std::uint32_t SEED = 42> struct PopTestBinaryOp {
    }
 };
 
-template <typename T, std::uint32_t SEED = 42> struct PopTestSplitOp {
+template <typename T, std::uint32_t SEED = kDefaultSeed> struct PopTestSplitOp {
    std::uint32_t seed = SEED;
    using tag = SplitTag;
    using In = AutodiffMeta<T>;
