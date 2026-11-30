@@ -73,7 +73,7 @@ TEST(AutodiffDispatchTest,
    const ADTensor<float> t1 = make_test_tensor(false);
    const ADTensor<float> t2 = make_test_tensor(false);
    bool eager_called = false;
-   auto eager = [&](const ADTensor<float> &x, const ADTensor<float> &y) {
+   auto eager = [&](const ADTensor<float> &x, const ADTensor<float> & /*y*/) {
       eager_called = true;
       return x;
    };
@@ -106,7 +106,7 @@ TEST(AutodiffDispatchTest,
    const ADTensor<float> t = make_test_tensor(false);
    const TestParam p{1};
    bool eager_called = false;
-   auto eager = [&](const ADTensor<float> &x, const TestParam &p) {
+   auto eager = [&](const ADTensor<float> &x, const TestParam & /*p*/) {
       eager_called = true;
       return x;
    };
@@ -144,7 +144,7 @@ TEST(
    const ADTensor<float> t2 = make_test_tensor(true);
 
    bool eager_called = false;
-   auto eager = [&](const ADTensor<float> &x, const ADTensor<float> &y) {
+   auto eager = [&](const ADTensor<float> & /*x*/, const ADTensor<float> &y) {
       eager_called = true;
       return y;
    };
@@ -165,7 +165,7 @@ TEST(
    const ADTensor<float> t2 = make_test_tensor(true);
 
    bool eager_called = false;
-   auto eager = [&](const ADTensor<float> &x, const ADTensor<float> &y) {
+   auto eager = [&](const ADTensor<float> & /*x*/, const ADTensor<float> &y) {
       eager_called = true;
       return y;
    };

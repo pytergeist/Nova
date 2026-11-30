@@ -204,12 +204,12 @@ template <typename T> struct TestUnaryOp {
    using GradIn = AutodiffMeta<T>;
    using GradOut = AutodiffMeta<T>;
 
-   Out forward(Context<T> &context, const In &input) {
+   Out forward(Context<T> & /*context*/, const In & /*input*/) {
       Out out;
       return out;
    }
 
-   GradIn backward(Context<T> &context, GradOut &grad_out) {
+   GradIn backward(Context<T> & /*context*/, GradOut & /*grad_out*/) {
       GradIn g;
       return g;
    }
@@ -222,12 +222,12 @@ template <typename T> struct TestBinaryOp {
    using GradIn = AutodiffMeta<T>;
    using GradOut = AutodiffMeta<T>;
 
-   Out forward(Context<T> &context, const In &input) {
+   Out forward(Context<T> & /*context*/, const In & /*input*/) {
       Out out;
       return out;
    }
 
-   GradIn backward(Context<T> &context, GradOut &grad_out) {
+   GradIn backward(Context<T> & /*context*/, GradOut & /*grad_out*/) {
       GradIn g;
       return g;
    }
@@ -240,12 +240,12 @@ template <typename T> struct TestSplitOp {
    using GradIn = AutodiffMeta<T>;
    using GradOut = AutodiffMeta<T>;
 
-   Out forward(Context<T> &context, const In &input) {
+   Out forward(Context<T> & /*context*/, const In & /*input*/) {
       Out out;
       return out;
    }
 
-   GradIn backward(Context<T> &context, GradOut &grad_out) {
+   GradIn backward(Context<T> & /*context*/, GradOut & /*grad_out*/) {
       GradIn g;
       return g;
    }
@@ -262,12 +262,12 @@ template <typename T, std::uint32_t SEED = 42> struct PopTestUnaryOp {
    using GradIn = AutodiffMeta<T>;
    using GradOut = AutodiffMeta<T>;
 
-   Out forward(Context<T> &context, const In &input) {
+   Out forward(Context<T> & /*context*/, const In & /*input*/) {
       Out out = make_test_meta_forward_result(false, 1, seed);
       return out;
    }
 
-   GradIn backward(Context<T> &context, GradOut &grad_out) {
+   GradIn backward(Context<T> & /*context*/, GradOut & /*grad_out*/) {
       GradIn g = make_test_meta_forward_result(false, 1, seed);
       return g;
    }
@@ -281,12 +281,12 @@ template <typename T, std::uint32_t SEED = 42> struct PopTestBinaryOp {
    using GradIn = AutodiffMeta<T>;
    using GradOut = AutodiffMeta<T>;
 
-   Out forward(Context<T> &context, const In &input) {
+   Out forward(Context<T> & /*context*/, const In & /*input*/) {
       Out out = make_test_meta_forward_result(false, 1, seed);
       return out;
    }
 
-   GradIn backward(Context<T> &context, GradOut &grad_out) {
+   GradIn backward(Context<T> & /*context*/, GradOut & /*grad_out*/) {
       GradIn g = make_test_meta_forward_result(false, 2, seed);
       return g;
    }
@@ -300,12 +300,12 @@ template <typename T, std::uint32_t SEED = 42> struct PopTestSplitOp {
    using GradIn = AutodiffMeta<T>;
    using GradOut = AutodiffMeta<T>;
 
-   Out forward(Context<T> &context, const In &input) {
+   Out forward(Context<T> & /*context*/, const In & /*input*/) {
       Out out = make_test_meta_forward_result(false, 2, seed);
       return out;
    }
 
-   GradIn backward(Context<T> &context, GradOut &grad_out) {
+   GradIn backward(Context<T> & /*context*/, GradOut & /*grad_out*/) {
       GradIn g = make_test_meta_forward_result(false, 2, seed);
       return g;
    }

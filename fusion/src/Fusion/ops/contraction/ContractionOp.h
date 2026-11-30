@@ -14,7 +14,7 @@ DenseTensor<T> apply_contraction_op(const DenseTensor<T> &lhs,
    validation::validate_dense_contraction_operation<T, OpTag>(lhs, rhs);
    const planning::ContractionContext ctx =
        planning::make_matmul_context<T>(lhs, rhs);
-   DenseTensor<T> out = detail::init_contraction_out_from_ctx(lhs, rhs, ctx);
+   DenseTensor<T> out = detail::init_contraction_out_from_ctx(lhs, ctx);
    execution::cpu::contraction<T, OpTag, ScalarTag>(
        out.get_ptr(), lhs.get_ptr(), rhs.get_ptr(), ctx);
    return out;

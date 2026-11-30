@@ -116,19 +116,16 @@ template <typename T>
 Tensor<T> empty_soa(std::uint64_t n_items, std::size_t dim, Device device,
                     DType dtype = DType::FLOAT32,
                     IAllocator *allocator = nullptr) {
-   // allocator currently only flows through RawTensor if your SoATensor
-   // constructor supports it. If not, remove allocator from this call.
-   return Tensor<T>::from_soa(SoATensor<T>(n_items, dim, dtype, device));
+   return Tensor<T>::from_soa(
+       SoATensor<T>(n_items, dim, dtype, device, allocator));
 }
 
 template <typename T>
 Tensor<T> empty_aosoa(std::uint64_t n_items, std::size_t dim, std::size_t tile,
                       Device device, DType dtype = DType::FLOAT32,
                       IAllocator *allocator = nullptr) {
-   // allocator currently only flows through RawTensor if your AoSoATensor
-   // constructor supports it. If not, remove allocator from this call.
    return Tensor<T>::from_aosoa(
-       AoSoATensor<T>(n_items, dim, tile, dtype, device));
+       AoSoATensor<T>(n_items, dim, tile, dtype, device, allocator));
 }
 
 // -----------------------------------------------------------------------------

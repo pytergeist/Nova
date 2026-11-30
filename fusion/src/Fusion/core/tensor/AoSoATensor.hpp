@@ -11,9 +11,9 @@ template <typename T> class AoSoATensor {
    AoSoATensor() = default;
 
    AoSoATensor(const std::uint64_t n_items, std::size_t dim, std::size_t tile,
-               DType dtype, Device device)
+               DType dtype, Device device, IAllocator *allocator = nullptr)
        : storage_({dim, blocks_for(check_items_size(n_items), tile), tile},
-                  dtype, device),
+                  dtype, device, allocator),
          n_items_(n_items), dim_(dim), tile_(tile),
          n_blocks_(blocks_for(n_items, tile)) {
       FUSION_CHECK(dim_ > 0, "AoSoATensor: dim must be > 0");
