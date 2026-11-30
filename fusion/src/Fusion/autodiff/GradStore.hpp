@@ -52,7 +52,9 @@ template <typename T> class GradStore {
          return false;
       }
       const auto idx = static_cast<std::size_t>(slot);
-      return idx < slots_.size() && slots_.at(idx).has_value();
+      // noexcept: index is bounds-checked in the same expression.
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+      return idx < slots_.size() && slots_[idx].has_value();
    }
 
    void set(const GradSlotID slot, const Tensor<T> &grad) {

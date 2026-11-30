@@ -235,7 +235,9 @@ template <typename T> class Engine {
       }
 
       const auto idx = static_cast<std::size_t>(vid);
-      return idx < requires_grad_buff_.size() && requires_grad_buff_.at(idx);
+      // noexcept: index is bounds-checked in the same expression.
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+      return idx < requires_grad_buff_.size() && requires_grad_buff_[idx];
    }
 
    bool
