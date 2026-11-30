@@ -30,61 +30,92 @@ bool overlaps(const Chunk &a, const Chunk &b) {
    return (a_begin < b_end) && (b_begin < a_end);
 }
 
-void validate_allocator_invariants(const FUAllocator &alloc) {
-   const std::vector<Chunk> chunks = alloc.chunks();
+void validate_empty_chunk(const Chunk &chunk) {
+   EXPECT_EQ(chunk.ptr, nullptr);
+   EXPECT_EQ(chunk.requested_size, 0U);
+   EXPECT_FALSE(chunk.in_use);
+}
 
-   for (const Chunk &chunk : chunks) {
-      if (chunk.size == 0) {
-         EXPECT_EQ(chunk.ptr, nullptr);
-         EXPECT_EQ(chunk.requested_size, 0U);
-         EXPECT_FALSE(chunk.in_use);
-         continue;
-      }
-
-      EXPECT_NE(chunk.ptr, nullptr);
-
-      if (chunk.in_use) {
-         EXPECT_GT(chunk.requested_size, 0U);
-      } else {
-         EXPECT_EQ(chunk.requested_size, 0U);
-      }
-
-      if (chunk.prev != kInvalidChunkID) {
-         ASSERT_LT(static_cast<std::size_t>(chunk.prev), chunks.size());
-         const Chunk &prev = chunks.at(chunk.prev);
-         EXPECT_EQ(prev.next, chunk.chunk_id);
-      }
-
-      if (chunk.next != kInvalidChunkID) {
-         ASSERT_LT(static_cast<std::size_t>(chunk.next), chunks.size());
-         const Chunk &next = chunks.at(chunk.next);
-         EXPECT_EQ(next.prev, chunk.chunk_id);
-      }
+void validate_requested_size(const Chunk &chunk) {
+   if (chunk.in_use) {
+      EXPECT_GT(chunk.requested_size, 0U);
+   } else {
+      EXPECT_EQ(chunk.requested_size, 0U);
    }
+}
 
+void validate_chunk_fields(const Chunk &chunk) {
+   if (chunk.size == 0) {
+      validate_empty_chunk(chunk);
+      return;
+   }
+   EXPECT_NE(chunk.ptr, nullptr);
+   validate_requested_size(chunk);
+}
+
+void validate_prev_link(const Chunk &chunk, const std::vector<Chunk> &chunks) {
+   if (chunk.prev == kInvalidChunkID) {
+      return;
+   }
+   ASSERT_LT(static_cast<std::size_t>(chunk.prev), chunks.size());
+   EXPECT_EQ(chunks.at(chunk.prev).next, chunk.chunk_id);
+}
+
+void validate_next_link(const Chunk &chunk, const std::vector<Chunk> &chunks) {
+   if (chunk.next == kInvalidChunkID) {
+      return;
+   }
+   ASSERT_LT(static_cast<std::size_t>(chunk.next), chunks.size());
+   EXPECT_EQ(chunks.at(chunk.next).prev, chunk.chunk_id);
+}
+
+void validate_chunk_links(const Chunk &chunk,
+                          const std::vector<Chunk> &chunks) {
+   if (chunk.size == 0) {
+      return;
+   }
+   validate_prev_link(chunk, chunks);
+   validate_next_link(chunk, chunks);
+}
+
+void validate_live_chunks_disjoint(const std::vector<Chunk> &chunks) {
    std::vector<const Chunk *> live_chunks;
    for (const Chunk &chunk : chunks) {
       if (chunk.size > 0 && chunk.in_use) {
          live_chunks.push_back(&chunk);
       }
    }
-
    for (std::size_t i = 0; i < live_chunks.size(); ++i) {
       for (std::size_t j = i + 1; j < live_chunks.size(); ++j) {
          EXPECT_FALSE(overlaps(*live_chunks.at(i), *live_chunks.at(j)));
       }
    }
+}
+
+void validate_bucket(const FUAllocator &alloc, const std::vector<Chunk> &chunks,
+                     const std::size_t bucket_size) {
+   for (const ChunkID chunk_id : alloc.get_free_chunks(bucket_size)) {
+      ASSERT_LT(static_cast<std::size_t>(chunk_id), chunks.size());
+      const Chunk &chunk = chunks.at(chunk_id);
+      EXPECT_GT(chunk.size, 0U);
+      EXPECT_FALSE(chunk.in_use);
+   }
+}
+
+void validate_allocator_invariants(const FUAllocator &alloc) {
+   const std::vector<Chunk> chunks = alloc.chunks();
+
+   for (const Chunk &chunk : chunks) {
+      validate_chunk_fields(chunk);
+      validate_chunk_links(chunk, chunks);
+   }
+
+   validate_live_chunks_disjoint(chunks);
 
    for (const std::size_t bucket_size :
         {1UL, 2UL, 4UL, 8UL, 16UL, 32UL, 64UL, 128UL, 256UL, 512UL, 1024UL,
          2048UL, 4096UL}) {
-      const std::vector<ChunkID> chunk_ids = alloc.get_free_chunks(bucket_size);
-      for (const ChunkID chunk_id : chunk_ids) {
-         ASSERT_LT(static_cast<std::size_t>(chunk_id), chunks.size());
-         const Chunk &chunk = chunks.at(chunk_id);
-         EXPECT_GT(chunk.size, 0U);
-         EXPECT_FALSE(chunk.in_use);
-      }
+      validate_bucket(alloc, chunks, bucket_size);
    }
 }
 } // namespace

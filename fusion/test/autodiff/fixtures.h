@@ -116,17 +116,26 @@ inline AutodiffMeta<float> make_test_meta_forward_result(const MetaSpec spec) {
    return meta;
 }
 
-inline void EXPECT_RAW_TENSOR_EQ(const DenseTensor<float> &actual,
-                                 const DenseTensor<float> &expected) {
+inline void EXPECT_RAW_TENSOR_METADATA_EQ(const DenseTensor<float> &actual,
+                                          const DenseTensor<float> &expected) {
    EXPECT_EQ(actual.shape(), expected.shape());
    EXPECT_EQ(actual.dtype(), expected.dtype());
    EXPECT_EQ(actual.device(), expected.device());
    EXPECT_EQ(actual.size(), expected.size());
    EXPECT_EQ(actual.is_contiguous(), expected.is_contiguous());
+}
 
+inline void EXPECT_RAW_TENSOR_VALUES_EQ(const DenseTensor<float> &actual,
+                                        const DenseTensor<float> &expected) {
    for (size_t i = 0; i < actual.size(); ++i) {
       EXPECT_FLOAT_EQ(actual.at(i), expected.at(i));
    }
+}
+
+inline void EXPECT_RAW_TENSOR_EQ(const DenseTensor<float> &actual,
+                                 const DenseTensor<float> &expected) {
+   EXPECT_RAW_TENSOR_METADATA_EQ(actual, expected);
+   EXPECT_RAW_TENSOR_VALUES_EQ(actual, expected);
 }
 
 inline void EXPECT_TENSOR_EQ(const DenseTensor<float> &actual,

@@ -113,6 +113,17 @@ TEST_F(FUAllocatorBucketTest, exact_size_chunk_returns_to_expected_bucket) {
    EXPECT_TRUE(contains_id(free_chunks, id));
 }
 
+namespace {
+void expect_bucket_holds_only_free_chunks(const FUAllocator &alloc,
+                                          const std::size_t bucket_size) {
+   for (const ChunkID id : alloc.get_free_chunks(bucket_size)) {
+      const Chunk chunk = alloc.chunks().at(id);
+      EXPECT_FALSE(chunk.in_use);
+      EXPECT_EQ(chunk.size, bucket_size);
+   }
+}
+} // namespace
+
 TEST_F(FUAllocatorBucketTest, bucket_contains_only_free_chunks) {
    const void *ptr1 = alloc.allocate(64, Alignment{64});
    const void *ptr2 = alloc.allocate(128, Alignment{64});
@@ -122,13 +133,7 @@ TEST_F(FUAllocatorBucketTest, bucket_contains_only_free_chunks) {
    const std::vector<std::size_t> buckets{64, 128};
 
    for (const std::size_t bucket_size : buckets) {
-      const std::vector<ChunkID> free_chunks =
-          alloc.get_free_chunks(bucket_size);
-      for (const ChunkID id : free_chunks) {
-         const Chunk chunk = alloc.chunks().at(id);
-         EXPECT_FALSE(chunk.in_use);
-         EXPECT_EQ(chunk.size, bucket_size);
-      }
+      expect_bucket_holds_only_free_chunks(alloc, bucket_size);
    }
 }
 

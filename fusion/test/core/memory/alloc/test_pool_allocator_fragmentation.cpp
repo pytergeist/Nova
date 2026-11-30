@@ -5,6 +5,7 @@
 #include "Fusion/core/memory/alloc/AllocTypes.h"
 #include "Fusion/core/memory/alloc/FUAllocator.h"
 #include "Fusion/core/memory/alloc/Pool.h"
+#include "alloc_test_helpers.h"
 
 namespace {
 class FUAllocatorFragmentationTest : public ::testing::Test {
@@ -48,23 +49,8 @@ TEST_F(FUAllocatorFragmentationTest,
    alloc.deallocate(ptr2);
    alloc.deallocate(ptr1);
 
-   int free_64 = 0;
-   int free_128 = 0;
-
-   for (const auto &chunk : alloc.chunks()) {
-      if (chunk.size == 0 || chunk.in_use) {
-         continue;
-      }
-      if (chunk.size == 64) {
-         free_64++;
-      }
-      if (chunk.size == 128) {
-         free_128++;
-      }
-   }
-
-   EXPECT_EQ(free_64, 0);
-   EXPECT_EQ(free_128, 1);
+   EXPECT_EQ(alloc_test::count_free_chunks(alloc, 64), 0);
+   EXPECT_EQ(alloc_test::count_free_chunks(alloc, 128), 1);
 }
 
 TEST_F(FUAllocatorFragmentationTest,

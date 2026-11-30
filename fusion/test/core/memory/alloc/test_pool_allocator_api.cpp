@@ -5,6 +5,7 @@
 #include "Fusion/core/memory/alloc/AllocTypes.h"
 #include "Fusion/core/memory/alloc/FUAllocator.h"
 #include "Fusion/core/memory/alloc/Pool.h"
+#include "alloc_test_helpers.h"
 
 namespace {
 class FUAllocatorTest : public ::testing::Test {
@@ -31,47 +32,36 @@ TEST_F(FUAllocatorTest, allocated_chunk_is_marked_in_use) {
    const void *ptr = alloc.allocate(64, Alignment{64});
    ASSERT_NE(ptr, nullptr);
 
-   bool found = false;
-   for (const Chunk &chunk : alloc.chunks()) {
-      if (chunk.ptr == ptr && chunk.size > 0) {
-         found = true;
-         EXPECT_TRUE(chunk.in_use);
-         EXPECT_EQ(chunk.requested_size, 64);
-      }
+   const std::optional<Chunk> chunk = alloc_test::find_chunk(alloc, ptr);
+   if (!chunk.has_value()) {
+      FAIL() << "no chunk found for allocated pointer";
    }
-   EXPECT_TRUE(found);
+   EXPECT_TRUE(chunk->in_use);
+   EXPECT_EQ(chunk->requested_size, 64);
 }
 
 TEST_F(FUAllocatorTest, exact_power_of_two_request_keeps_requested_size) {
    const void *ptr = alloc.allocate(128, Alignment{64});
    ASSERT_NE(ptr, nullptr);
 
-   bool found = false;
-   for (const Chunk &chunk : alloc.chunks()) {
-      if (chunk.ptr == ptr && chunk.size > 0) {
-         found = true;
-         EXPECT_TRUE(chunk.in_use);
-         EXPECT_EQ(chunk.requested_size, 128);
-         EXPECT_EQ(chunk.requested_size, 128);
-      }
+   const std::optional<Chunk> chunk = alloc_test::find_chunk(alloc, ptr);
+   if (!chunk.has_value()) {
+      FAIL() << "no chunk found for allocated pointer";
    }
-   EXPECT_TRUE(found);
+   EXPECT_TRUE(chunk->in_use);
+   EXPECT_EQ(chunk->requested_size, 128);
 }
 
 TEST_F(FUAllocatorTest, non_power_of_two_request_rounds_up) {
    const void *ptr = alloc.allocate(100, Alignment{64});
    ASSERT_NE(ptr, nullptr);
 
-   bool found = false;
-   for (const Chunk &chunk : alloc.chunks()) {
-      if (chunk.ptr == ptr && chunk.size > 0) {
-         found = true;
-         EXPECT_TRUE(chunk.in_use);
-         EXPECT_EQ(chunk.requested_size, 128);
-         EXPECT_EQ(chunk.requested_size, 128);
-      }
+   const std::optional<Chunk> chunk = alloc_test::find_chunk(alloc, ptr);
+   if (!chunk.has_value()) {
+      FAIL() << "no chunk found for allocated pointer";
    }
-   EXPECT_TRUE(found);
+   EXPECT_TRUE(chunk->in_use);
+   EXPECT_EQ(chunk->requested_size, 128);
 }
 
 TEST_F(FUAllocatorTest, deallocate_marks_chunks_as_free) {
@@ -80,15 +70,12 @@ TEST_F(FUAllocatorTest, deallocate_marks_chunks_as_free) {
 
    alloc.deallocate(ptr);
 
-   bool found = false;
-   for (const Chunk &chunk : alloc.chunks()) {
-      if (chunk.ptr == ptr && chunk.size > 0) {
-         found = true;
-         EXPECT_FALSE(chunk.in_use);
-         EXPECT_EQ(chunk.requested_size, 0);
-      }
+   const std::optional<Chunk> chunk = alloc_test::find_chunk(alloc, ptr);
+   if (!chunk.has_value()) {
+      FAIL() << "no chunk found for allocated pointer";
    }
-   EXPECT_TRUE(found);
+   EXPECT_FALSE(chunk->in_use);
+   EXPECT_EQ(chunk->requested_size, 0);
 }
 
 TEST_F(FUAllocatorTest, reuses_freed_chunk_for_same_size_allocation) {

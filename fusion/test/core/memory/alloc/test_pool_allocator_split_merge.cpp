@@ -5,6 +5,7 @@
 #include "Fusion/core/memory/alloc/AllocTypes.h"
 #include "Fusion/core/memory/alloc/FUAllocator.h"
 #include "Fusion/core/memory/alloc/Pool.h"
+#include "alloc_test_helpers.h"
 
 #include "Fusion/common/Log.hpp"
 
@@ -95,21 +96,8 @@ TEST_F(FUAllocatorSplitMergeTest,
    alloc.deallocate(ptr2);
    alloc.deallocate(ptr3);
 
-   bool found_free_128 = false;
-   int free_64_count = 0;
-   for (const Chunk &chunk : alloc.chunks()) {
-      if (chunk.size == 0) {
-         continue;
-      }
-      if (chunk.size == 128 && !chunk.in_use) {
-         found_free_128 = true;
-      }
-      if (chunk.size == 64 && !chunk.in_use) {
-         free_64_count++;
-      }
-   }
-   EXPECT_TRUE(found_free_128);
-   EXPECT_EQ(free_64_count, 0);
+   EXPECT_GE(alloc_test::count_free_chunks(alloc, 128), 1);
+   EXPECT_EQ(alloc_test::count_free_chunks(alloc, 64), 0);
 }
 
 TEST_F(FUAllocatorSplitMergeTest,
