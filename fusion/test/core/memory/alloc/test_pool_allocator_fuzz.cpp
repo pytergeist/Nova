@@ -80,7 +80,8 @@ static void validate_allocator_invariants(const FUAllocator &alloc) {
 
 TEST_F(FUAllocatorFuzzTest,
        random_allocate_free_seqwuence_maintains_invariants) {
-   std::mt19937 rng(420420);
+   // Fixed seed: fuzz runs must be reproducible.
+   std::mt19937 rng(420420); // NOLINT(bugprone-random-generator-seed)
    std::uniform_int_distribution<int> coin(0, 1);
    std::uniform_int_distribution<int> size_pick(0, 9);
 
@@ -117,7 +118,8 @@ TEST_F(FUAllocatorFuzzTest,
 }
 
 TEST_F(FUAllocatorFuzzTest, random_free_order_maintains_invariants) {
-   std::mt19937 rng(420420);
+   // Fixed seed: fuzz runs must be reproducible.
+   std::mt19937 rng(420420); // NOLINT(bugprone-random-generator-seed)
    std::uniform_int_distribution<int> size_pick(0, 6);
 
    const std::vector<std::size_t> sizes = {

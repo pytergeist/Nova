@@ -3,6 +3,8 @@
 
 #include <cstddef>
 #include <memory>
+#include <utility>
+#include <vector>
 
 // TODO: this is the storage layer - core is leaking in here
 #include "../dtype/Dtype.h"
@@ -13,7 +15,7 @@ template <typename T> class TensorView {
    TensorView() = default;
    TensorView(T *data, std::vector<size_t> shape, std::vector<int64_t> strides,
               std::size_t rank, std::size_t ndims, DType dtype = DType::FLOAT32)
-       : data_(data), shape_(shape), strides_(strides), rank_(rank),
+       : data_(data), shape_(std::move(shape)), strides_(std::move(strides)), rank_(rank),
          ndims_(ndims), dtype_(dtype) {};
 
    TensorView(const TensorView &) = delete;
@@ -21,17 +23,13 @@ template <typename T> class TensorView {
    TensorView(TensorView &&) noexcept = delete;
    TensorView &operator=(TensorView &&) noexcept = delete;
 
-   const std::vector<std::size_t> shape() const noexcept { return shape_; }
-   std::vector<std::size_t> shape() noexcept { return shape_; }
+   const std::vector<std::size_t> &shape() const noexcept { return shape_; }
 
-   const std::vector<std::int64_t> strides() const noexcept { return strides_; }
-   std::vector<std::int64_t> strides() noexcept { return strides_; }
+   const std::vector<std::int64_t> &strides() const noexcept { return strides_; }
 
-   const std::size_t rank() const noexcept { return rank_; }
-   std::size_t rank() noexcept { return rank_; }
+   std::size_t rank() const noexcept { return rank_; }
 
-   const std::size_t ndims() const noexcept { return ndims_; }
-   std::size_t ndims() noexcept { return ndims_; }
+   std::size_t ndims() const noexcept { return ndims_; }
 
    T *data() noexcept { return data_; };
    const T *data() const noexcept { return data_; };

@@ -37,13 +37,13 @@ template <typename T>
 DenseTensor<T> swapaxes(const DenseTensor<T> &x, const int axis1,
                         const int axis2) {
    std::vector<size_t> out_shape = x.shape();
-   const int nd = static_cast<int>(out_shape.size());
+   const std::size_t nd = out_shape.size();
    if (nd < 2) {
       return DenseTensor<T>(out_shape, std::vector<T>(x.begin(), x.end()),
                             x.dtype(), x.device());
    }
-   const int naxis1 = serial::normalise_axis(axis1, nd);
-   const int naxis2 = serial::normalise_axis(axis2, nd);
+   const std::size_t naxis1 = serial::normalise_axis(axis1, nd);
+   const std::size_t naxis2 = serial::normalise_axis(axis2, nd);
    if (naxis1 == naxis2) {
       return DenseTensor<T>(out_shape, std::vector<T>(x.begin(), x.end()),
                             x.dtype(), x.device());

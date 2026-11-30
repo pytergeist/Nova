@@ -40,7 +40,11 @@ template <typename T> class GradStore {
 
    Tensor<T> get(const GradSlotID slot) {
       FUSION_CHECK(has(slot), "No gradient available in GradStore");
-      return slots_[static_cast<std::size_t>(slot)].value();
+      const std::optional<Tensor<T>> &entry =
+          slots_[static_cast<std::size_t>(slot)];
+      FUSION_INTERNAL_ASSERT(entry.has_value(),
+                             "GradStore: has() and slot state disagree");
+      return *entry;
    }
 
    bool has(const GradSlotID slot) const noexcept {

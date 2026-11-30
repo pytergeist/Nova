@@ -424,21 +424,21 @@ TEST(AutodiffEngineTest,
 TEST(AutodiffEngineTest, has_value_returns_false_for_negative_vid) {
    const ADTensor<float> t = make_test_tensor(true);
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
-   ValueID vid = engine.track_input(t.base(), true);
+   engine.track_input(t.base(), true);
    EXPECT_FALSE(engine.has_value(ValueID{-1}));
 }
 
 TEST(AutodiffEngineTest, materialise_called_with_negative_vid_throws) {
    const ADTensor<float> t = make_test_tensor(true);
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
-   ValueID vid = engine.track_input(t.base(), true);
+   engine.track_input(t.base(), true);
    EXPECT_THROW(engine.materialise(ValueID{-1}), std::out_of_range);
 }
 
 TEST(AutodiffEngineTest, materialise_called_with_out_of_range_vid_throws) {
    const ADTensor<float> t = make_test_tensor(true);
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
-   ValueID vid = engine.track_input(t.base(), true);
+   engine.track_input(t.base(), true);
    EXPECT_THROW(engine.materialise(ValueID{5}), std::out_of_range);
 }
 

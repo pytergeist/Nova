@@ -23,7 +23,7 @@ inline py::array_t<float> tensor_to_numpy(const ADTensor<float> &t) {
    std::vector<ssize_t> py_strides(ndim);
    // C‐contiguous: stride of last dim is sizeof(float)
    ssize_t running = sizeof(float);
-   for (int i = ndim - 1; i >= 0; --i) {
+   for (std::size_t i = ndim; i-- > 0;) {
       py_strides[i] = running;
       running *= static_cast<ssize_t>(shape[i]);
    }

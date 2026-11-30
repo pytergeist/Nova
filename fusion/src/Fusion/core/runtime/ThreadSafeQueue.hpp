@@ -19,6 +19,12 @@ template <typename T> class ThreadSafeQueue {
       condition_.notify_one();
    }
 
+   void push(T &&value) {
+      std::lock_guard<std::mutex> lock(mutex_);
+      queue_.push(std::move(value));
+      condition_.notify_one();
+   }
+
    std::shared_ptr<T> wait_and_pop() {
       std::unique_lock<std::mutex> lock(mutex_);
       condition_.wait(lock, [this] { return !queue_.empty(); });

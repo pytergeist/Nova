@@ -141,7 +141,8 @@ TEST(RawTensorTest, copy_construction_preserves_contents) {
    DenseTensor<float> a({2, 2}, std::vector<float>{1, 2, 3, 4}, DType::FLOAT32,
                         Device{DeviceType::CPU, 0});
 
-   DenseTensor<float> b(a);
+   // The copy is the subject under test.
+   const DenseTensor<float> b(a); // NOLINT(performance-unnecessary-copy-initialization)
 
    EXPECT_EQ(b.shape(), a.shape());
    EXPECT_EQ(b.strides(), a.strides());
@@ -175,7 +176,8 @@ TEST(RawTensorTest, move_construction_transfers_single_ownership_of_storage) {
 
    DenseTensor<float> b(std::move(a));
    EXPECT_EQ(b.storage_use_count(), 1);
-   EXPECT_EQ(a.storage_use_count(), 0);
+   // Deliberately inspects the moved-from state.
+   EXPECT_EQ(a.storage_use_count(), 0); // NOLINT(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
 }
 
 TEST(RawTensorTest, move_assignment_transfers_single_ownership) {
@@ -185,7 +187,8 @@ TEST(RawTensorTest, move_assignment_transfers_single_ownership) {
    DenseTensor<float> b;
    b = std::move(a);
    EXPECT_EQ(b.storage_use_count(), 1);
-   EXPECT_EQ(a.storage_use_count(), 0);
+   // Deliberately inspects the moved-from state.
+   EXPECT_EQ(a.storage_use_count(), 0); // NOLINT(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
 }
 
 TEST(RawTensorTest, tensor_view_does_not_increment_use_count) {

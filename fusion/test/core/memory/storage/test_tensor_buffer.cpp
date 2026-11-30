@@ -164,6 +164,7 @@ TEST(TensorBufferTest,
           TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
       raw_ptr = buffer.data();
       TensorBuffer moved(std::move(buffer));
+      EXPECT_EQ(moved.data(), raw_ptr);
       EXPECT_EQ(alloc.allocate_calls(), 1);
       EXPECT_EQ(alloc.deallocate_calls(), 0);
       EXPECT_EQ(alloc.active_allocations(), 1);
@@ -182,6 +183,7 @@ TEST(TensorBufferTest,
       raw_ptr = buffer.data();
       TensorBuffer moved;
       moved = std::move(buffer);
+      EXPECT_EQ(moved.data(), raw_ptr);
       EXPECT_EQ(alloc.allocate_calls(), 1);
       EXPECT_EQ(alloc.deallocate_calls(), 0);
       EXPECT_EQ(alloc.active_allocations(), 1);

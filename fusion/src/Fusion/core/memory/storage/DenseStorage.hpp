@@ -17,7 +17,7 @@
 template <typename T> class NDTensorStorage : public ITensorStorage<T> {
 
  public: // TODO: Be careful here - do we want this ptr to be mutable?
-   explicit NDTensorStorage(std::vector<size_t> shape, std::vector<T> data,
+   explicit NDTensorStorage(std::vector<size_t> shape, const std::vector<T> &data,
                             Device device, IAllocator *allocator)
        : shape_(std::move(shape)), data_(copy_data_to_buff(data, allocator)),
          device_(device), allocator_(allocator) {};
@@ -46,7 +46,8 @@ template <typename T> class NDTensorStorage : public ITensorStorage<T> {
       return size;
    }
 
-   TensorBuffer copy_data_to_buff(std::vector<T> vec, IAllocator *allocator) {
+   TensorBuffer copy_data_to_buff(const std::vector<T> &vec,
+                                  IAllocator *allocator) {
       TensorBuffer buff =
           TensorBuffer::allocate_elements_with<T>(allocator, vec.size());
       buff.data_as<T>();

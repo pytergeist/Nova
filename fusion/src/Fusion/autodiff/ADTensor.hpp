@@ -53,8 +53,8 @@ template <typename T> class ADTensor {
    const Tensor<T> &base() const noexcept { return base_; }
    Tensor<T> &base() noexcept { return base_; }
 
-   bool empty() const noexcept { return base_.empty(); }
-   bool is_initialised() const noexcept { return base_.is_initialised(); }
+   bool empty() const { return base_.empty(); }
+   bool is_initialised() const { return base_.is_initialised(); }
    const void *get_storage() const noexcept { return base_.get_storage(); }
 
    std::vector<std::size_t> shape() const { return base_.shape(); }
@@ -108,7 +108,7 @@ template <typename T> class ADTensor {
       eng.backward(vid);
    }
 
-   std::optional<ADTensor<T>> grad() const noexcept {
+   std::optional<ADTensor<T>> grad() const {
       if (grad_slot_id_ == -1 || !requires_grad_) {
          return std::nullopt;
       }

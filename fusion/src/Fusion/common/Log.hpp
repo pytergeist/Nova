@@ -1,7 +1,9 @@
 #ifndef FUSION_LOG_HPP
 #define FUSION_LOG_HPP
 
+#include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <ctime>
 #include <iomanip>
 #include <iostream>
@@ -24,15 +26,14 @@ enum class Level : int { kError = 0, kWarn = 1, kInfo = 2, kDebug = 3 };
 // Set via env var FUSION_LOG_LEVEL (0..3). We cache after first read.
 inline Level runtime_level() {
    static Level cached = [] {
-      const char *e = std::getenv("FUSION_LOG_LEVEL");
+      // Read once during static init; nothing in Fusion calls setenv.
+      const char *e = std::getenv("FUSION_LOG_LEVEL"); // NOLINT(concurrency-mt-unsafe)
       if (!e)
          return static_cast<Level>(FUSION_LOG_COMPILED_LEVEL);
-      int v = std::atoi(e);
-      if (v < 0)
-         v = 0;
-      if (v > 3)
-         v = 3;
-      return static_cast<Level>(v);
+      // Same parsing as the previous atoi (leading integer, 0 on failure),
+      // without atoi's UB on overflow.
+      const long v = std::strtol(e, nullptr, 10);
+      return static_cast<Level>(std::clamp(v, 0L, 3L));
    }();
    return cached;
 }

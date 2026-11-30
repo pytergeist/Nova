@@ -77,7 +77,7 @@ lower_to_loops(const fuir::IndexSpaceIR &ir,
       ld.kind = axis.kind;
       ld.role = fuir::IndexRole::Batch;
 
-      loops.push_back(std::move(ld));
+      loops.push_back(ld);
    }
 
    return loops;
@@ -105,7 +105,7 @@ lower_to_loops(const fuir::IndexSpaceIR &ir,
       ld.kind = axis.kind;
       ld.role = role_of_id != nullptr ? (*role_of_id)[id] : fuir::IndexRole::Batch;
 
-      loops.push_back(std::move(ld));
+      loops.push_back(ld);
    }
 
    return loops;

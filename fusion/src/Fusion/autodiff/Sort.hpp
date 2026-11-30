@@ -9,9 +9,7 @@
 template <typename T> class Sort {
  public:
    std::vector<NodeID> sorted;
-   Sort(std::size_t numNodes) : numNodes_(std::move(numNodes)) {
-      std::vector<bool> visited(numNodes, false);
-   };
+   Sort(std::size_t numNodes) : numNodes_(numNodes) {};
 
    std::vector<std::size_t>
    calc_indegree(std::vector<INode<T>> &nodes,
@@ -56,7 +54,7 @@ template <typename T> class Sort {
          result.push_back(nid);
          auto outputs = nodes[nid].outputs();
          for (std::size_t j = 0; j < outputs.size(); ++j) {
-            std::vector<ConsumerInfo> children = consumed_by[outputs[j]];
+            const std::vector<ConsumerInfo> &children = consumed_by[outputs[j]];
             for (std::size_t k = 0; k < children.size(); ++k) {
                in_degree[children[k].nid]--;
                if (in_degree[children[k].nid] == 0) {

@@ -7,7 +7,7 @@
 TEST(TestGradStore, allocate_add_nullopt_to_slots) {
    GradStore<float> store;
    EXPECT_TRUE(store.empty());
-   const GradSlotID slot = store.allocate();
+   store.allocate();
    EXPECT_FALSE(store.empty());
 }
 

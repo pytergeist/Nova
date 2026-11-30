@@ -145,8 +145,11 @@ class TensorBuffer {
          if (alloc) {
             alloc->deallocate(p);
          } else {
-            FUSION_LOGI("Alloc non null"); // TODO: change this, this is a
-                                           // noexcept env (maybe debug dump)
+            // Deleter is noexcept: logging may allocate/throw, so swallow.
+            try {
+               FUSION_LOGI("Alloc non null");
+            } catch (...) { // NOLINT(bugprone-empty-catch)
+            }
          }
       }
    };

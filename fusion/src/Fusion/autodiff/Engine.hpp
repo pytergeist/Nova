@@ -154,7 +154,7 @@ template <typename T> class Engine {
       return grad_buff_[vid];
    }
 
-   bool has_value(const ValueID vid) const noexcept {
+   bool has_value(const ValueID vid) const {
       if (vid < 0) {
          return false;
       }

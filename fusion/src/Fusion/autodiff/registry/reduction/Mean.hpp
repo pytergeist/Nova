@@ -36,7 +36,7 @@ template <typename T> struct Mean {
       FUSION_CHECK(grad_out.size() == 1,
                    "Mean::backward expects exactly 1 upstream grad tensor");
       const autodiff::NoGradGuard _;
-      Tensor<T> g0 = grad_out.at(0);
+      const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(), "Mean::backward: upstream grad is empty");
       const Tensor<T> &x = context.template load<Tensor<T>>("x");
       Tensor<T> gx;

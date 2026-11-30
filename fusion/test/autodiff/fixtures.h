@@ -56,8 +56,7 @@ inline std::vector<float> generate_random_vector(std::vector<std::size_t> shape,
                                                  std::uint32_t seed,
                                                  float min = 0.0,
                                                  float max = 10.0) {
-   std::mt19937 engine_;
-   engine_.seed(seed);
+   std::mt19937 engine_(seed);
    size_t total = std::accumulate(shape.begin(), shape.end(),
                                   static_cast<size_t>(1), std::multiplies<>());
 
@@ -75,13 +74,14 @@ inline DenseTensor<float> make_test_raw_tensor(
     uint32_t seed = 42,
     std::vector<std::size_t> shape = std::vector<size_t>{2, 3}) {
    std::vector<float> data = generate_random_vector(shape, seed);
-   return DenseTensor<float>(shape, data, DType::FLOAT32,
+   return DenseTensor<float>(std::move(shape), std::move(data), DType::FLOAT32,
                              Device{DeviceType::CPU, 0});
 }
 
 inline Tensor<float>
 make_test_tensor(uint32_t seed = 42,
-                 std::vector<std::size_t> shape = std::vector<size_t>{2, 3}) {
+                 const std::vector<std::size_t> &shape = std::vector<size_t>{2,
+                                                                             3}) {
    DenseTensor<float> dense = make_test_raw_tensor(seed, shape);
    return Tensor<float>::from_dense(dense);
 }
@@ -90,7 +90,7 @@ inline ADTensor<float>
 make_test_tensor(bool requires_grad, uint32_t seed = 42,
                  std::vector<std::size_t> shape = std::vector<size_t>{2, 3}) {
    std::vector<float> data = generate_random_vector(shape, seed);
-   return ADTensor<float>(shape, data, DType::FLOAT32,
+   return ADTensor<float>(std::move(shape), std::move(data), DType::FLOAT32,
                           Device{DeviceType::CPU, 0}, requires_grad);
 }
 

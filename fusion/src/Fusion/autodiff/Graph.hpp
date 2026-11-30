@@ -27,15 +27,17 @@ template <typename T> class Graph {
    std::vector<INode<T>> &nodes() { return nodes_; }
 
    std::vector<NodeID> &node_ids() { return node_ids_; }
-   std::vector<NodeID> node_ids() const { return node_ids_; }
+   const std::vector<NodeID> &node_ids() const { return node_ids_; }
 
    std::vector<ProducerInfo> &produced_by() { return produced_by_; }
-   std::vector<ProducerInfo> produced_by() const { return produced_by_; }
+   const std::vector<ProducerInfo> &produced_by() const {
+      return produced_by_;
+   }
 
    std::vector<std::vector<ConsumerInfo>> &consumed_by() {
       return consumed_by_;
    }
-   std::vector<std::vector<ConsumerInfo>> consumed_by() const {
+   const std::vector<std::vector<ConsumerInfo>> &consumed_by() const {
       return consumed_by_;
    }
 

@@ -231,8 +231,13 @@ TEST(ADTensorTraceTest, returned_grad_tensor_does_not_require_grad) {
 
    ADTensor<float> z = x + y;
    z.backward();
-   ADTensor<float> x_grad = x.grad().value();
-   ADTensor<float> y_grad = y.grad().value();
+   const std::optional<ADTensor<float>> x_grad_opt = x.grad();
+   const std::optional<ADTensor<float>> y_grad_opt = y.grad();
+   if (!x_grad_opt.has_value() || !y_grad_opt.has_value()) {
+      FAIL() << "expected gradients for x and y";
+   }
+   const ADTensor<float> &x_grad = *x_grad_opt;
+   const ADTensor<float> &y_grad = *y_grad_opt;
    EXPECT_FALSE(x_grad.requires_grad());
    EXPECT_FALSE(y_grad.requires_grad());
 }

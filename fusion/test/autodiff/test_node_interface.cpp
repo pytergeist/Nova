@@ -99,5 +99,7 @@ TEST(INodeTest, moved_from_node_throws_on_apply_backward) {
        DType::FLOAT32, Device{DeviceType::CPU, 0}));
    grad_out.push_back(x);
 
-   EXPECT_THROW(src.apply_backward(grad_out), std::runtime_error);
+   // Deliberately exercises the moved-from node.
+   EXPECT_THROW(src.apply_backward(grad_out), // NOLINT(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
+                std::runtime_error);
 }

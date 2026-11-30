@@ -131,8 +131,8 @@ std::vector<T> diagonal2D(const DenseTensor<T> &a,
    if (shape.size() != 2) {
       throw std::runtime_error("Diagonal2D can only be called with a 2D array");
    }
-   const int64_t rows = shape[0];
-   const int64_t cols = shape[1];
+   const auto rows = static_cast<int64_t>(shape[0]);
+   const auto cols = static_cast<int64_t>(shape[1]);
 
    const size_t expected = rows * cols;
    if (a.size() != expected) {
