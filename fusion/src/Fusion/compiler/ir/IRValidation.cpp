@@ -467,19 +467,63 @@ void validate_unary_reduction_input_mapping(
    }
 }
 
+std::size_t
+find_reduction_axis_id(const std::vector<LogicalAxis> &logical_axes) {
+   for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
+        ++logical_axis_id) {
+      if (logical_axes.at(logical_axis_id).kind == IndexKind::Reduction) {
+         return logical_axis_id;
+      }
+   }
+   return logical_axes.size();
+}
+
+void validate_reduced_output_axis(const AxisUse &axis_use,
+                                  const PhysicalAxis &physical_axis,
+                                  const LogicalAxis &logical_axis,
+                                  const std::string_view where) {
+   FUSION_CHECK_CODE(
+       physical_axis.extent == 1,
+       fuir_error(FuirError::ReductionOutputMappingMismatch,
+                  ErrorCategory::InvalidArgument),
+       ferr::message(where,
+                     ": fuir.reduction.keepdim_extent_mismatch: reduced output "
+                     "physical_axis_id ",
+                     axis_use.physical_axis_id, " has extent ",
+                     physical_axis.extent, "; expected extent 1"));
+
+   const AxisAccess expected_access =
+       logical_axis.extent > 1 ? AxisAccess::Broadcast : AxisAccess::Direct;
+
+   FUSION_CHECK_CODE(
+       axis_use.access == expected_access,
+       fuir_error(FuirError::ReductionOutputMappingMismatch,
+                  ErrorCategory::InvalidArgument),
+       ferr::message(where,
+                     ": fuir.reduction.keepdim_access_mismatch: reduced output "
+                     "physical_axis_id ",
+                     axis_use.physical_axis_id,
+                     " has the wrong access kind for logical extent ",
+                     logical_axis.extent));
+}
+
+void validate_kept_output_axis(const AxisUse &axis_use,
+                               const std::string_view where) {
+   FUSION_CHECK_CODE(
+       axis_use.access == AxisAccess::Direct,
+       fuir_error(FuirError::ReductionOutputMappingMismatch,
+                  ErrorCategory::InvalidArgument),
+       ferr::message(where,
+                     ": fuir.reduction.invalid_output_access: Reduction "
+                     "output physical_axis_id ",
+                     axis_use.physical_axis_id, " must use Direct access"));
+}
+
 void validate_unary_reduction_output_mapping(
     const std::vector<LogicalAxis> &logical_axes,
     const std::vector<PhysicalAxis> &output_axes, const OperandUse &output_use,
     const std::string_view where) {
-   std::size_t reduction_axis_id = logical_axes.size();
-
-   for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
-        ++logical_axis_id) {
-      if (logical_axes.at(logical_axis_id).kind == IndexKind::Reduction) {
-         reduction_axis_id = logical_axis_id;
-         break;
-      }
-   }
+   const std::size_t reduction_axis_id = find_reduction_axis_id(logical_axes);
 
    FUSION_CHECK_CODE(
        reduction_axis_id < logical_axes.size(),
@@ -529,46 +573,11 @@ void validate_unary_reduction_output_mapping(
                         expected_logical_axis_id));
 
       if (expected_logical_axis_id == reduction_axis_id) {
-         const PhysicalAxis &physical_axis = output_axes.at(physical_axis_id);
-         const LogicalAxis &logical_axis =
-             logical_axes.at(expected_logical_axis_id);
-
-         FUSION_CHECK_CODE(
-             physical_axis.extent == 1,
-             fuir_error(FuirError::ReductionOutputMappingMismatch,
-                        ErrorCategory::InvalidArgument),
-             ferr::message(
-                 where,
-                 ": fuir.reduction.keepdim_extent_mismatch: reduced output "
-                 "physical_axis_id ",
-                 axis_use.physical_axis_id, " has extent ",
-                 physical_axis.extent, "; expected extent 1"));
-
-         const AxisAccess expected_access = logical_axis.extent > 1
-                                                ? AxisAccess::Broadcast
-                                                : AxisAccess::Direct;
-
-         FUSION_CHECK_CODE(
-             axis_use.access == expected_access,
-             fuir_error(FuirError::ReductionOutputMappingMismatch,
-                        ErrorCategory::InvalidArgument),
-             ferr::message(
-                 where,
-                 ": fuir.reduction.keepdim_access_mismatch: reduced output "
-                 "physical_axis_id ",
-                 axis_use.physical_axis_id,
-                 " has the wrong access kind for logical extent ",
-                 logical_axis.extent));
+         validate_reduced_output_axis(
+             axis_use, output_axes.at(physical_axis_id),
+             logical_axes.at(expected_logical_axis_id), where);
       } else {
-         FUSION_CHECK_CODE(
-             axis_use.access == AxisAccess::Direct,
-             fuir_error(FuirError::ReductionOutputMappingMismatch,
-                        ErrorCategory::InvalidArgument),
-             ferr::message(where,
-                           ": fuir.reduction.invalid_output_access: Reduction "
-                           "output physical_axis_id ",
-                           axis_use.physical_axis_id,
-                           " must use Direct access"));
+         validate_kept_output_axis(axis_use, where);
       }
    }
 }
@@ -741,6 +750,102 @@ void validate_contraction_input_mappings(
 } // namespace
 } // namespace detail
 
+namespace {
+std::unordered_set<Label>
+collect_unique_output_labels(const binding::OperandLabelBinding &binding,
+                             const std::string_view where) {
+   std::unordered_set<Label> output_labels;
+   output_labels.reserve(binding.out_labels.size());
+
+   for (const Label label : binding.out_labels) {
+      FUSION_CHECK_CODE(
+          output_labels.insert(label).second,
+          fuir_error(FuirError::RepeatedOperandLabelUnsupported,
+                     ErrorCategory::Unsupported),
+          ferr::message(
+              where, ": fuir.contraction.repeated_output_label: output label ",
+              label,
+              " appears more than once; diagonal-style output bindings are "
+              "not supported"));
+   }
+
+   return output_labels;
+}
+
+void resolve_contraction_input_extents(
+    const OperandDescription &input, const std::size_t operand_id,
+    const std::vector<Label> &labels,
+    const std::unordered_set<Label> &output_labels,
+    std::unordered_map<Label, std::size_t> &resolved_extents,
+    const std::string_view where) {
+
+   FUSION_CHECK_CODE(
+       labels.size() == input.ndims(),
+       fuir_error(FuirError::BindingAxisCountMismatch,
+                  ErrorCategory::InvalidArgument),
+       ferr::message(where,
+                     ": fuir.contraction.input_axis_count_mismatch: operand ",
+                     operand_id, " has ", labels.size(), " labels but rank ",
+                     input.ndims()));
+
+   std::unordered_set<Label> labels_seen_in_input;
+   labels_seen_in_input.reserve(labels.size());
+
+   for (std::size_t axis_id = 0; axis_id < labels.size(); ++axis_id) {
+      const Label label = labels.at(axis_id);
+
+      FUSION_CHECK_CODE(
+          labels_seen_in_input.insert(label).second,
+          fuir_error(FuirError::RepeatedOperandLabelUnsupported,
+                     ErrorCategory::Unsupported),
+          ferr::message(
+              where, ": fuir.contraction.repeated_input_label: label ", label,
+              " appears more than once in operand ", operand_id,
+              "; diagonal-style bindings are not supported"));
+
+      const std::size_t physical_extent = input.shape.at(axis_id);
+
+      const auto [it, first_occurrence] =
+          resolved_extents.emplace(label, physical_extent);
+
+      if (first_occurrence) {
+         continue;
+      }
+
+      if (output_labels.contains(label)) {
+         const std::size_t resolved_extent = it->second;
+
+         FUSION_CHECK_CODE(
+             resolved_extent == physical_extent || resolved_extent == 1 ||
+                 physical_extent == 1,
+             fuir_error(FuirError::BroadcastMismatch,
+                        ErrorCategory::InvalidArgument),
+             ferr::message(
+                 where,
+                 ": fuir.contraction.output_label_extent_mismatch: output "
+                 "label ",
+                 label, " has incompatible input extents ", resolved_extent,
+                 " and ", physical_extent));
+
+         if (resolved_extent == 1) {
+            it->second = physical_extent;
+         }
+
+         continue;
+      }
+
+      FUSION_CHECK_CODE(
+          it->second == physical_extent,
+          fuir_error(FuirError::InvalidBinding, ErrorCategory::InvalidArgument),
+          ferr::message(where,
+                        ": fuir.contraction.reduction_label_extent_mismatch: "
+                        "reduction label ",
+                        label, " has incompatible extents ", it->second,
+                        " and ", physical_extent));
+   }
+}
+} // namespace
+
 void validate_contraction_extent_request(
     const std::vector<OperandDescription> &inputs,
     const binding::OperandLabelBinding &binding, const std::string_view where) {
@@ -772,20 +877,8 @@ void validate_contraction_extent_request(
            ": fuir.contraction.output_label_mismatch: operand 0 labels must "
            "exactly match out_labels"));
 
-   std::unordered_set<Label> output_labels;
-   output_labels.reserve(binding.out_labels.size());
-
-   for (const Label label : binding.out_labels) {
-      FUSION_CHECK_CODE(
-          output_labels.insert(label).second,
-          fuir_error(FuirError::RepeatedOperandLabelUnsupported,
-                     ErrorCategory::Unsupported),
-          ferr::message(
-              where, ": fuir.contraction.repeated_output_label: output label ",
-              label,
-              " appears more than once; diagonal-style output bindings are "
-              "not supported"));
-   }
+   const std::unordered_set<Label> output_labels =
+       collect_unique_output_labels(binding, where);
 
    std::size_t total_axis_count = 0;
    for (const OperandDescription &input : inputs) {
@@ -799,73 +892,8 @@ void validate_contraction_extent_request(
       const OperandDescription &input = inputs.at(input_id);
       const std::size_t operand_id = input_id + 1;
       const std::vector<Label> &labels = binding.op_axis_labels.at(operand_id);
-
-      FUSION_CHECK_CODE(
-          labels.size() == input.ndims(),
-          fuir_error(FuirError::BindingAxisCountMismatch,
-                     ErrorCategory::InvalidArgument),
-          ferr::message(
-              where, ": fuir.contraction.input_axis_count_mismatch: operand ",
-              operand_id, " has ", labels.size(), " labels but rank ",
-              input.ndims()));
-
-      std::unordered_set<Label> labels_seen_in_input;
-      labels_seen_in_input.reserve(labels.size());
-
-      for (std::size_t axis_id = 0; axis_id < labels.size(); ++axis_id) {
-         const Label label = labels.at(axis_id);
-
-         FUSION_CHECK_CODE(
-             labels_seen_in_input.insert(label).second,
-             fuir_error(FuirError::RepeatedOperandLabelUnsupported,
-                        ErrorCategory::Unsupported),
-             ferr::message(
-                 where, ": fuir.contraction.repeated_input_label: label ",
-                 label, " appears more than once in operand ", operand_id,
-                 "; diagonal-style bindings are not supported"));
-
-         const std::size_t physical_extent = input.shape.at(axis_id);
-
-         const auto [it, first_occurrence] =
-             resolved_extents.emplace(label, physical_extent);
-
-         if (first_occurrence) {
-            continue;
-         }
-
-         if (output_labels.contains(label)) {
-            const std::size_t resolved_extent = it->second;
-
-            FUSION_CHECK_CODE(
-                resolved_extent == physical_extent || resolved_extent == 1 ||
-                    physical_extent == 1,
-                fuir_error(FuirError::BroadcastMismatch,
-                           ErrorCategory::InvalidArgument),
-                ferr::message(
-                    where,
-                    ": fuir.contraction.output_label_extent_mismatch: output "
-                    "label ",
-                    label, " has incompatible input extents ", resolved_extent,
-                    " and ", physical_extent));
-
-            if (resolved_extent == 1) {
-               it->second = physical_extent;
-            }
-
-            continue;
-         }
-
-         FUSION_CHECK_CODE(
-             it->second == physical_extent,
-             fuir_error(FuirError::InvalidBinding,
-                        ErrorCategory::InvalidArgument),
-             ferr::message(
-                 where,
-                 ": fuir.contraction.reduction_label_extent_mismatch: "
-                 "reduction label ",
-                 label, " has incompatible extents ", it->second, " and ",
-                 physical_extent));
-      }
+      resolve_contraction_input_extents(input, operand_id, labels,
+                                        output_labels, resolved_extents, where);
    }
 
    for (const Label label : binding.out_labels) {
@@ -1084,6 +1112,47 @@ void validate_operand_label_binding(
    }
 }
 
+namespace {
+void validate_keepdim_reduction_output(const OperandDescription &out_desc,
+                                       const OperandDescription &in_desc,
+                                       const std::size_t axis,
+                                       const std::string_view where) {
+   const std::size_t in_nd = in_desc.ndims();
+
+   FUSION_CHECK_CODE(
+       out_desc.ndims() == in_nd,
+       fuir_error(FuirError::OperandRankMismatch,
+                  ErrorCategory::InvalidArgument),
+       ferr::message(where,
+                     ": fuir.reduction.keepdim_rank_mismatch: output rank ",
+                     out_desc.ndims(), " but input rank is ", in_nd));
+
+   FUSION_CHECK_CODE(
+       out_desc.shape.at(axis) == 1,
+       fuir_error(FuirError::BroadcastMismatch, ErrorCategory::InvalidArgument),
+       ferr::message(where,
+                     ": fuir.reduction.keepdim_axis_shape_mismatch: "
+                     "output shape at reduced axis ",
+                     axis, " must be 1, got ", out_desc.shape.at(axis)));
+
+   for (std::size_t ax = 0; ax < in_nd; ++ax) {
+      if (ax == axis) {
+         continue;
+      }
+
+      FUSION_CHECK_CODE(
+          out_desc.shape.at(ax) == in_desc.shape.at(ax),
+          fuir_error(FuirError::BroadcastMismatch,
+                     ErrorCategory::InvalidArgument),
+          ferr::message(where,
+                        ": fuir.reduction.output_shape_mismatch: output "
+                        "axis ",
+                        ax, " has dim ", out_desc.shape.at(ax),
+                        " but input dim is ", in_desc.shape.at(ax)));
+   }
+}
+} // namespace
+
 void validate_reduction_request(const std::vector<OperandDescription> &descs,
                                 const std::size_t axis, const bool keepdim,
                                 const std::string_view where) {
@@ -1117,39 +1186,7 @@ void validate_reduction_request(const std::vector<OperandDescription> &descs,
    }
 
    if (keepdim) {
-      FUSION_CHECK_CODE(
-          out_desc.ndims() == in_nd,
-          fuir_error(FuirError::OperandRankMismatch,
-                     ErrorCategory::InvalidArgument),
-          ferr::message(where,
-                        ": fuir.reduction.keepdim_rank_mismatch: output rank ",
-                        out_desc.ndims(), " but input rank is ", in_nd));
-
-      FUSION_CHECK_CODE(
-          out_desc.shape.at(axis) == 1,
-          fuir_error(FuirError::BroadcastMismatch,
-                     ErrorCategory::InvalidArgument),
-          ferr::message(where,
-                        ": fuir.reduction.keepdim_axis_shape_mismatch: "
-                        "output shape at reduced axis ",
-                        axis, " must be 1, got ", out_desc.shape.at(axis)));
-
-      for (std::size_t ax = 0; ax < in_nd; ++ax) {
-         if (ax == axis) {
-            continue;
-         }
-
-         FUSION_CHECK_CODE(
-             out_desc.shape.at(ax) == in_desc.shape.at(ax),
-             fuir_error(FuirError::BroadcastMismatch,
-                        ErrorCategory::InvalidArgument),
-             ferr::message(where,
-                           ": fuir.reduction.output_shape_mismatch: output "
-                           "axis ",
-                           ax, " has dim ", out_desc.shape.at(ax),
-                           " but input dim is ", in_desc.shape.at(ax)));
-      }
-
+      validate_keepdim_reduction_output(out_desc, in_desc, axis, where);
       return;
    }
 
