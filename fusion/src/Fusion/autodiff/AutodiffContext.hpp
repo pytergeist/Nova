@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "Fusion/common/Checks.hpp"
+#include "Fusion/common/NoDestructor.hpp"
 
 #include "GradStore.hpp"
 
@@ -11,19 +12,19 @@ template <typename T> class Engine;
 
 template <typename T> class AutodiffContext {
  public:
-   static AutodiffRunTime<T> &runtime() noexcept {
+   static AutodiffRunTime<T> &runtime() {
       // Intentionally immortal: tensors need to query gradients after
       // EngineScope exits. Do not destroy during python/cpp static teardown.
       // Previous version was stored in static memory but suffered from
-      // static destruction order fiasco. Changed to heap allocated immortal
-      // object, this means it is intentionally cleaned up by the OS on
-      // programme shutdown. Current design allows for a single type homogenous
+      // static destruction order fiasco. Now constructed in static storage
+      // via NoDestructor and never destroyed, so it is intentionally cleaned
+      // up by the OS on programme shutdown. Current design allows for a single type homogenous
       // runtime, this design will need to be expanded in the future to be an
       // immortal runtime register, that manages multiple runtimes (could then
       // use dtype promotion for mixed types). Another random thought on mixed
       // dtypes would be type erased runtimes - food for thought.
-      static auto *rt = new AutodiffRunTime<T>{};
-      return *rt;
+      static fusion::NoDestructor<AutodiffRunTime<T>> rt;
+      return rt.get();
    }
 
    static Engine<T> &get() {
