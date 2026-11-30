@@ -25,3 +25,7 @@ WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/fusion/.*'
 ExcludeHeaderFilterRegex: '.*/fusion/src/Fusion/kernels/simd/.*|.*/fusion/benchmarks/.*'
 FormatStyle: none
+CheckOptions:
+  # Aggregate-style structs (all members public) are allowed; mixed or
+  # protected data members are still flagged.
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true

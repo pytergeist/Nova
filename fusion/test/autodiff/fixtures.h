@@ -150,6 +150,12 @@ inline void EXPECT_TENSOR_EQ(const Tensor<float> &actual,
 }
 
 struct AutodiffContextReset {
+   AutodiffContextReset() = default;
+   AutodiffContextReset(const AutodiffContextReset &) = delete;
+   AutodiffContextReset &operator=(const AutodiffContextReset &) = delete;
+   AutodiffContextReset(AutodiffContextReset &&) = delete;
+   AutodiffContextReset &operator=(AutodiffContextReset &&) = delete;
+
    // TODO: this can be made a feature with setup/teardown -- cleaner
    ~AutodiffContextReset() {
       AutodiffContext<float>::clear();

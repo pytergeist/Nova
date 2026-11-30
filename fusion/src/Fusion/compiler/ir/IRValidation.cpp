@@ -508,10 +508,12 @@ void validate_unary_reduction_output_mapping(
       const std::size_t physical_axis_id =
           static_cast<std::size_t>(axis_use.physical_axis_id);
 
-      const std::size_t expected_logical_axis_id =
-          keepdim                                ? physical_axis_id
-          : physical_axis_id < reduction_axis_id ? physical_axis_id
-                                                 : physical_axis_id + 1;
+      // keepdim=false drops the reduced axis, so physical axes at or after
+      // it map to the next logical axis.
+      std::size_t expected_logical_axis_id = physical_axis_id;
+      if (!keepdim && physical_axis_id >= reduction_axis_id) {
+         expected_logical_axis_id = physical_axis_id + 1;
+      }
 
       FUSION_CHECK_CODE(
           static_cast<std::size_t>(axis_use.logical_axis_id) ==

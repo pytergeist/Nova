@@ -24,6 +24,12 @@ template <typename T> class NDTensorStorage : public ITensorStorage<T> {
 
    ~NDTensorStorage() override = default;
 
+   // Owns a non-copyable TensorBuffer and is only held via shared_ptr.
+   NDTensorStorage(const NDTensorStorage &) = delete;
+   NDTensorStorage &operator=(const NDTensorStorage &) = delete;
+   NDTensorStorage(NDTensorStorage &&) = delete;
+   NDTensorStorage &operator=(NDTensorStorage &&) = delete;
+
    explicit NDTensorStorage(std::vector<size_t> shape, std::size_t count,
                             Device device, IAllocator *allocator)
        : shape_(std::move(shape)),

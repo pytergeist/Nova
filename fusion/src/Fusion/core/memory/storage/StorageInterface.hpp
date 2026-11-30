@@ -7,10 +7,16 @@
 #include "Fusion/core/device/Device.h"
 
 #include "TensorBuffer.hpp"
-// TODO: Add rule of five to interfaxce + plus all children
 template <typename T> class ITensorStorage {
  public:
+   ITensorStorage() = default;
    virtual ~ITensorStorage() = default;
+
+   // Polymorphic interface: no copying or moving (prevents slicing).
+   ITensorStorage(const ITensorStorage &) = delete;
+   ITensorStorage &operator=(const ITensorStorage &) = delete;
+   ITensorStorage(ITensorStorage &&) = delete;
+   ITensorStorage &operator=(ITensorStorage &&) = delete;
 
    // raw data access - this allows access to either
    // mutable or immutable raw data in child class

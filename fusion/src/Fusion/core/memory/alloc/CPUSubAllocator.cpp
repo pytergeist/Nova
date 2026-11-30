@@ -24,10 +24,12 @@ void *aligned_alloc_region(Alignment alignment, std::size_t size) {
 
 void *CPUSubAllocator::allocate_region(Alignment alignment,
                                        std::size_t size_bytes) {
-   void *ptr = aligned_alloc_region(alignment, size_bytes); // NOLINT
+   void *ptr = aligned_alloc_region(alignment, size_bytes);
    return ptr;
 };
 
 void CPUSubAllocator::deallocate_region(void *ptr) {
-   std::free(ptr); // NOLINT
+   // Allocator primitive: this is the RAII layer that owns the region.
+   // NOLINTNEXTLINE(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory)
+   std::free(ptr);
 };

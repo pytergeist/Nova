@@ -29,6 +29,8 @@ class CountingAllocator final : public IAllocator {
       }
 
       active_ptrs_.erase(it);
+      // Test allocator primitive: pairs with aligned_alloc_bytes above.
+      // NOLINTNEXTLINE(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory)
       std::free(ptr);
    }
 

@@ -32,6 +32,7 @@ template <typename T> class GradStore {
    GradStore &operator=(const GradStore &) = delete;
    GradStore(GradStore &&) noexcept = delete;
    GradStore &operator=(GradStore &&) noexcept = delete;
+   ~GradStore() = default;
 
    GradSlotID allocate() {
       slots_.emplace_back(std::nullopt);

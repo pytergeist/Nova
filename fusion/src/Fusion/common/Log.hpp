@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cstdlib>
 #include <ctime>
 #include <iomanip>
@@ -14,7 +15,12 @@
 
 namespace fusionlog {
 
-enum class Level : int { kError = 0, kWarn = 1, kInfo = 2, kDebug = 3 };
+enum class Level : std::uint8_t {
+   kError = 0,
+   kWarn = 1,
+   kInfo = 2,
+   kDebug = 3
+};
 
 // Compile-time max level (higher = more logs compiled in)
 // Change default to kDebug if you want more by default.

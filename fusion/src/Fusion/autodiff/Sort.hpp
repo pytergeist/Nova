@@ -8,7 +8,6 @@
 
 template <typename T> class Sort {
  public:
-   std::vector<NodeID> sorted;
    Sort(std::size_t numNodes) : numNodes_(numNodes) {};
 
    std::vector<std::size_t>
@@ -73,6 +72,7 @@ template <typename T> class Sort {
    }
 
  private:
+   std::vector<NodeID> sorted;
    std::size_t numNodes_;
 };
 

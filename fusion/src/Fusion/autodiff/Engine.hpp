@@ -1,6 +1,7 @@
 #ifndef ENGINE_HPP
 #define ENGINE_HPP
 
+#include <algorithm>
 #include <iostream>
 #include <memory>
 #include <ranges>
@@ -24,6 +25,7 @@ template <typename T> class Engine {
 
    Engine(Engine &&) = delete;
    Engine &operator=(Engine &&) = delete;
+   ~Engine() = default;
 
    bool val_buffer_is_empty() const noexcept { return val_buff_.empty(); }
 
@@ -242,12 +244,8 @@ template <typename T> class Engine {
 
    bool
    any_input_requires_grad(const std::vector<ValueID> &vids) const noexcept {
-      for (const ValueID vid : vids) {
-         if (value_requires_grad(vid)) {
-            return true;
-         }
-      }
-      return false;
+      return std::ranges::any_of(
+          vids, [this](const ValueID vid) { return value_requires_grad(vid); });
    }
 
    const Tensor<T> &grad(ValueID vid) const {

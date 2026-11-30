@@ -1,6 +1,5 @@
 #ifndef HINTS_HPP
 #define HINTS_HPP
-#pragma once
 
 #include <cstddef>
 

@@ -22,6 +22,7 @@ template <typename T> class TensorView {
    TensorView &operator=(const TensorView &) = delete;
    TensorView(TensorView &&) noexcept = delete;
    TensorView &operator=(TensorView &&) noexcept = delete;
+   ~TensorView() = default;
 
    const std::vector<std::size_t> &shape() const noexcept { return shape_; }
 
@@ -42,9 +43,9 @@ template <typename T> class TensorView {
    T *data_ = nullptr;
    std::vector<std::size_t> shape_;
    std::vector<std::int64_t> strides_;
-   std::size_t rank_;
-   std::size_t ndims_;
-   DType dtype_;
+   std::size_t rank_{0};
+   std::size_t ndims_{0};
+   DType dtype_{DType::FLOAT32};
 };
 
 #endif // TENSOR_VIEW_H

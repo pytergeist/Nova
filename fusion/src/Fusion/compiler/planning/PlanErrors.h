@@ -7,6 +7,8 @@
 
 namespace fusion::planning {
 
+// uint16_t deliberately matches ErrorCode::detail, which stores these values.
+// NOLINTNEXTLINE(performance-enum-size)
 enum class PlanningError : std::uint16_t {
    InvalidOperand = 1,
    ShapeRankMismatch,

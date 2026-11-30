@@ -1,9 +1,10 @@
 #include "Fusion/compiler/planning/analysis/ContractionAnalysis.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <optional>
-#include <variant>
 #include <unordered_set>
+#include <variant>
 
 #include "Fusion/compiler/planning/AccessPlan.h"
 #include "Fusion/compiler/planning/TraversalPlan.h"
@@ -57,13 +58,10 @@ bool has_three_affine_operands(const ExecutionPlan &exec) {
       return false;
    }
 
-   for (const lowering::OperandAccess &operand : exec.access.operands) {
-      if (operand.access != fuir::AccessKind::Affine) {
-         return false;
-      }
-   }
-
-   return true;
+   return std::ranges::all_of(
+       exec.access.operands, [](const lowering::OperandAccess &operand) {
+          return operand.access == fuir::AccessKind::Affine;
+       });
 }
 
 bool has_valid_gemm_strides(const GemmLikeDesc &gemm) {
@@ -75,13 +73,10 @@ bool access_rank_matches_loop_rank(const ExecutionPlan &exec,
                                    const DenseTraversalPlan &traversal) {
    const std::size_t rank = traversal.loop.size();
 
-   for (const lowering::OperandAccess &operand : exec.access.operands) {
-      if (operand.affine.byte_stride_per_loop.size() != rank) {
-         return false;
-      }
-   }
-
-   return true;
+   return std::ranges::all_of(
+       exec.access.operands, [rank](const lowering::OperandAccess &operand) {
+          return operand.affine.byte_stride_per_loop.size() == rank;
+       });
 }
 
 std::optional<GemmLikeDesc>

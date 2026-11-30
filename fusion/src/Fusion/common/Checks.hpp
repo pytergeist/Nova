@@ -46,10 +46,8 @@ using has_size_and_ndims_t = std::conjunction<
     std::is_same<decltype(std::declval<const T &>().size()), std::size_t>,
     std::is_same<decltype(std::declval<const T &>().ndims()), std::size_t>>;
 
-template <class T1, class T2,
-          std::enable_if_t<has_size_and_ndims_t<T1>::value &&
-                               has_size_and_ndims_t<T2>::value,
-                           int> = 0>
+template <class T1, class T2>
+   requires(has_size_and_ndims_t<T1>::value && has_size_and_ndims_t<T2>::value)
 inline void allow_scalar_binary(
     const T1 &t1, const T2 &t2,
     std::source_location loc = std::source_location::current()) {

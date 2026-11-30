@@ -16,6 +16,8 @@ class JoinThreads {
 
    JoinThreads(const JoinThreads &) = delete;
    JoinThreads &operator=(const JoinThreads &) = delete;
+   JoinThreads(JoinThreads &&) = delete;
+   JoinThreads &operator=(JoinThreads &&) = delete;
 
  private:
    std::vector<std::thread> &threads_;
@@ -28,6 +30,8 @@ class ThreadPool {
 
    ThreadPool(const ThreadPool &) = delete;
    ThreadPool &operator=(const ThreadPool &) = delete;
+   ThreadPool(ThreadPool &&) = delete;
+   ThreadPool &operator=(ThreadPool &&) = delete;
 
    // Non-templated public API
    void submit(std::function<void()> task);

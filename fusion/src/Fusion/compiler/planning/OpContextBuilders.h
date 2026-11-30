@@ -50,10 +50,12 @@ BinaryEwiseContext make_binary_ewise_context(const DenseTensor<T> &lhs,
 
    const bool broadcast_lhs = ctx.lhs.shape != ctx.out.shape;
 
-   ctx.exec = ctx.plan.exec.hints.all_contiguous_like
-                  ? (broadcast_lhs ? BinaryExecKind::FlatContiguousBroadcastLHS
-                                   : BinaryExecKind::FlatContiguousBroadcastRHS)
-                  : BinaryExecKind::GenericStrided;
+   if (ctx.plan.exec.hints.all_contiguous_like) {
+      ctx.exec = broadcast_lhs ? BinaryExecKind::FlatContiguousBroadcastLHS
+                               : BinaryExecKind::FlatContiguousBroadcastRHS;
+   } else {
+      ctx.exec = BinaryExecKind::GenericStrided;
+   }
 
    return ctx;
 }

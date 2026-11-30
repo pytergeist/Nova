@@ -15,8 +15,6 @@
 
 namespace fusion::fuir {
 
-namespace ferr = fusion::error;
-
 namespace {
 
 std::vector<LogicalAxis>

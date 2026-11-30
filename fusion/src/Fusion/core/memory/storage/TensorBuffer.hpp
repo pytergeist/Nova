@@ -24,15 +24,11 @@ inline void *aligned_alloc_bytes(size_t alignment, size_t size) {
 
    void *p = nullptr;
    const int rc = posix_memalign(&p, alignment, size);
-   if (rc != 0 || !p) {
+   if (rc != 0 || p == nullptr) {
       throw std::bad_alloc();
    }
    return p;
 }
-
-struct AlignedFree {
-   void operator()(void *ptr) const noexcept { std::free(ptr); }
-};
 
 class TensorBuffer {
  public:
@@ -70,6 +66,7 @@ class TensorBuffer {
    TensorBuffer &operator=(const TensorBuffer &) = delete;
    TensorBuffer(TensorBuffer &&) noexcept = default;
    TensorBuffer &operator=(TensorBuffer &&) noexcept = default;
+   ~TensorBuffer() = default;
 
    void *data() noexcept { return ptr_.get(); };
    const void *data() const noexcept { return ptr_.get(); };
@@ -143,10 +140,10 @@ class TensorBuffer {
       size_t alignment{};
 
       void operator()(void *p) const noexcept {
-         if (!p) {
+         if (p == nullptr) {
             return;
          }
-         if (alloc) {
+         if (alloc != nullptr) {
             alloc->deallocate(p);
          } else {
             // Deleter is noexcept: logging may allocate/throw, so swallow.

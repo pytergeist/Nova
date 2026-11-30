@@ -105,7 +105,9 @@ void offset_pointers(const DenseIterPlanView &view, int dim, std::int64_t count,
    }
 }
 
+// Recursion over loop dimensions: depth is bounded by the tensor rank.
 template <std::size_t NumInputs, std::size_t NumOutputs, typename InnerFn>
+// NOLINTNEXTLINE(misc-no-recursion)
 void walk(int dim, int inner_dim, const DenseIterPlanView &view,
           std::array<std::byte *, NumOutputs> &outputs,
           std::array<const std::byte *, NumInputs> &inputs, InnerFn &inner) {
@@ -138,7 +140,7 @@ template <std::size_t NumInputs, std::size_t NumOutputs, typename FnInnermost>
 void for_each_outer_then_inner(const DenseIterPlanView &view,
                                std::array<std::byte *, NumOutputs> outputs,
                                std::array<const std::byte *, NumInputs> inputs,
-                               FnInnermost &&inner) {
+                               FnInnermost inner) {
    detail::validate_dense_iter_view<NumInputs, NumOutputs>(view);
 
    const int ndim = static_cast<int>(view.loop.size());

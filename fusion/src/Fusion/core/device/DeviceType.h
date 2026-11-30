@@ -5,7 +5,7 @@
 
 using DeviceIdx = std::int8_t;
 
-enum class DeviceType {
+enum class DeviceType : std::uint8_t {
    CPU = 0,
    CUDA = 1,
    METAL = 2,
