@@ -7,13 +7,13 @@
 #include "fixtures.h"
 
 TEST(AutodiffMetaTest, default_constructor_produces_empty_data) {
-   AutodiffMeta<float> meta{};
+   const AutodiffMeta<float> meta{};
    EXPECT_TRUE(meta.empty());
    EXPECT_EQ(meta.size(), 0);
 }
 
 TEST(AutodiffMetaTest, reserve_constructor_reserves_correct_capacity) {
-   AutodiffMeta<float> meta{10};
+   const AutodiffMeta<float> meta{10};
    EXPECT_EQ(meta.data.capacity(), 10);
 }
 
@@ -26,7 +26,7 @@ TEST(AutodiffMetaTest, emplace_back_copies_single_tensor_to_data) {
 }
 
 TEST(AutodiffMetaTest, push_back_copies_single_tensor_to_data) {
-   Tensor<float> t = make_test_tensor();
+   const Tensor<float> t = make_test_tensor();
    AutodiffMeta<float> meta{};
    meta.push_back(t);
    EXPECT_EQ(meta.size(), 1);
@@ -48,8 +48,8 @@ TEST(AutodiffMetaTest, emplace_back_copies_multiple_tensors_to_data_in_order) {
 }
 
 TEST(AutodiffMetaTest, push_back_copies_multiple_tensors_to_data_in_order) {
-   Tensor<float> t1 = make_test_tensor();
-   Tensor<float> t2 = make_test_tensor();
+   const Tensor<float> t1 = make_test_tensor();
+   const Tensor<float> t2 = make_test_tensor();
 
    AutodiffMeta<float> meta{};
    meta.push_back(t1);

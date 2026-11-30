@@ -25,7 +25,7 @@ TEST(ExecutionCPUUnaryEwiseTest, unary_ewise_tag_fastpath_computes_square) {
                         DType::FLOAT32, Device{DeviceType::CPU, 0});
    DenseTensor<float> out({2, 3}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::UnaryEwiseContext ctx =
+   const fusion::planning::UnaryEwiseContext ctx =
        fusion::planning::make_unary_ewise_context(a);
    ASSERT_TRUE(ctx.fastpath);
    ASSERT_EQ(ctx.fast_len, 6);

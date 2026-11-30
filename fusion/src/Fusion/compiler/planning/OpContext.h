@@ -21,7 +21,7 @@ enum class BinaryExecKind : std::uint8_t {
 constexpr std::size_t kGlobalReduceAxis = static_cast<std::size_t>(-1);
 
 struct BinaryEwiseContext {
-   std::vector<std::size_t> out_shape{};
+   std::vector<std::size_t> out_shape;
    std::size_t fast_len{0};
 
    ElementwisePlan plan{};
@@ -37,7 +37,7 @@ struct UnaryEwiseContext {
    bool fastpath{false};
    std::size_t fast_len{0};
 
-   std::vector<std::size_t> out_shape{};
+   std::vector<std::size_t> out_shape;
 
    ElementwisePlan plan{};
 
@@ -49,7 +49,7 @@ struct ReductionContext {
    bool fastpath{false};
    std::size_t fast_len{0};
 
-   std::vector<std::size_t> out_shape{};
+   std::vector<std::size_t> out_shape;
 
    ReductionPlan plan{};
 
@@ -68,7 +68,7 @@ struct ContractionContext {
    bool fastpath{false};
    std::size_t fast_len{0};
 
-   std::vector<std::size_t> out_shape{};
+   std::vector<std::size_t> out_shape;
 
    ContractionPlan plan{};
 

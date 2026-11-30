@@ -57,8 +57,8 @@ inline std::vector<float> generate_random_vector(std::vector<std::size_t> shape,
                                                  float min = 0.0,
                                                  float max = 10.0) {
    std::mt19937 engine_(seed);
-   size_t total = std::accumulate(shape.begin(), shape.end(),
-                                  static_cast<size_t>(1), std::multiplies<>());
+   const size_t total = std::accumulate(
+       shape.begin(), shape.end(), static_cast<size_t>(1), std::multiplies<>());
 
    std::vector<float> data;
    data.reserve(total);
@@ -82,7 +82,7 @@ inline Tensor<float>
 make_test_tensor(uint32_t seed = 42,
                  const std::vector<std::size_t> &shape = std::vector<size_t>{2,
                                                                              3}) {
-   DenseTensor<float> dense = make_test_raw_tensor(seed, shape);
+   const DenseTensor<float> dense = make_test_raw_tensor(seed, shape);
    return Tensor<float>::from_dense(dense);
 }
 

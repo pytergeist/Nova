@@ -25,7 +25,7 @@ std::size_t norm_axis(const std::int64_t axis, const std::size_t ndims) {
        axis < 0 ? axis + static_cast<std::int64_t>(ndims) : axis;
 
    FUSION_CHECK_CODE(
-       normalized >= 0 && normalized < static_cast<std::int64_t>(ndims),
+       normalized >= 0 && std::cmp_less(normalized, ndims),
        fuir_error(FuirError::InvalidAxis, ErrorCategory::InvalidArgument),
        ferr::message(where, ": fuir.shape.invalid_axis: axis ", axis,
                      " out of range for rank ", ndims));

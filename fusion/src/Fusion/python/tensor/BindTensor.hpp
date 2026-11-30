@@ -63,9 +63,9 @@ template <typename T> void bind_tensor(py::module_ &m, const char *name) {
        .def(py::init([](const std::vector<size_t> &shape,
                         const std::vector<T> &data, const DType dtype,
                         const Device device, bool requires_grad) {
-               size_t total = std::accumulate(shape.begin(), shape.end(),
-                                              static_cast<size_t>(1),
-                                              std::multiplies<size_t>());
+               const size_t total = std::accumulate(shape.begin(), shape.end(),
+                                                    static_cast<size_t>(1),
+                                                    std::multiplies<size_t>());
 
                if (data.size() != total) {
                   throw std::invalid_argument(
@@ -84,7 +84,7 @@ template <typename T> void bind_tensor(py::module_ &m, const char *name) {
        .def(
            "set_values",
            [](PyT &t, const std::vector<T> &vals) {
-              size_t expected = t.flat_size();
+              const size_t expected = t.flat_size();
               if (vals.size() != expected) {
                  throw std::invalid_argument(
                      "set_values: expected " + std::to_string(expected) +

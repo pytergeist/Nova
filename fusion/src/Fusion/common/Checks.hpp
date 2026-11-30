@@ -16,8 +16,9 @@ make_msg(std::string_view head, std::string_view body,
          std::source_location loc = std::source_location::current()) {
    std::ostringstream oss;
    oss << head << " @ " << loc.file_name() << ':' << loc.line();
-   if (!body.empty())
+   if (!body.empty()) {
       oss << ": " << body;
+   }
    return std::move(oss).str();
 }
 
@@ -56,7 +57,7 @@ inline void allow_scalar_binary(
    const auto sz2 = static_cast<long long>(t2.size());
    const bool is_scalar1 = (t1.ndims() == 0) || (sz1 == 1);
    const bool is_scalar2 = (t2.ndims() == 0) || (sz2 == 1);
-   if (!(is_scalar1 || is_scalar2 || (sz1 == sz2))) {
+   if (!is_scalar1 && !is_scalar2 && (sz1 != sz2)) {
       std::ostringstream oss;
       oss << "Elementwise op requires scalars or equal element counts; got "
              "size("

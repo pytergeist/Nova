@@ -26,8 +26,7 @@ template <typename T> class Tensor {
 
    Tensor() = default;
 
-   explicit Tensor(Dense dense)
-       : storage_(std::move(dense)), layout_(fusion::core::LayoutKind::Dense) {}
+   explicit Tensor(Dense dense) : storage_(std::move(dense)) {}
 
    explicit Tensor(SoA soa)
        : storage_(std::move(soa)), layout_(fusion::core::LayoutKind::SoA) {}

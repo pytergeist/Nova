@@ -8,10 +8,10 @@
 
 template <typename T, class Op> class Node {
  public:
-   using In = typename Op::In;
-   using Out = typename Op::Out;
-   using GradIn = typename Op::GradIn;
-   using GradOut = typename Op::GradOut;
+   using In = Op::In;
+   using Out = Op::Out;
+   using GradIn = Op::GradIn;
+   using GradOut = Op::GradOut;
 
    Node() = default;
    Node(Op op) : op_(std::move(op)) {};

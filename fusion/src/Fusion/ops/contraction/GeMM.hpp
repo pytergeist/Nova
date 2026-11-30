@@ -22,13 +22,15 @@ DenseTensor<T> matmul(const DenseTensor<T> &A, const DenseTensor<T> &B) {
 
    const auto &a_shape = A.shape();
    const auto &b_shape = B.shape();
-   if (a_shape.size() < 2 || b_shape.size() < 2)
+   if (a_shape.size() < 2 || b_shape.size() < 2) {
       throw std::runtime_error("matmul: expected rank >= 2");
+   }
 
    const std::size_t kA = a_shape[a_shape.size() - 1];
    const std::size_t kB = b_shape[b_shape.size() - 2];
-   if (kA != kB)
+   if (kA != kB) {
       throw std::runtime_error("matmul: inner dimension mismatch");
+   }
 
    return apply_contraction_op<T, MatMulTag, MulTag>(A, B);
 }

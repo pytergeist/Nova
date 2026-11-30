@@ -89,8 +89,9 @@ template <typename T> class AoSoATensor {
       FUSION_CHECK(b < n_blocks_, "AoSoATensor: block OOB");
       const std::size_t start = b * tile_;
       const std::size_t n = static_cast<std::size_t>(n_items_);
-      if (start >= n)
+      if (start >= n) {
          return 0;
+      }
       return std::min(tile_, n - start);
    }
 
@@ -99,7 +100,7 @@ template <typename T> class AoSoATensor {
                    "AoSoATensor::assign_component_major: size mismatch");
       for (std::size_t c = 0; c < dim_; ++c) {
          for (std::uint64_t p = 0; p < n_items_; ++p) {
-            at(c, p) = data[c * n_items_ + p];
+            at(c, p) = data[(c * n_items_) + p];
          }
       }
    }
@@ -122,7 +123,7 @@ template <typename T> class AoSoATensor {
    }
 
    std::size_t offset(std::size_t c, std::size_t b, std::size_t lane) const {
-      return ((c * n_blocks_ + b) * tile_) + lane;
+      return (((c * n_blocks_) + b) * tile_) + lane;
    }
 
    std::pair<std::size_t, std::size_t> block_lane(std::uint64_t p) const {

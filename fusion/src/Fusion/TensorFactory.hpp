@@ -25,7 +25,7 @@ std::size_t numel_from_shape(const std::vector<std::size_t> &shape) {
    FUSION_CHECK(!shape.empty(), "numel_from_shape: empty shape");
 
    return std::accumulate(shape.begin(), shape.end(), std::size_t{1},
-                          std::multiplies<std::size_t>());
+                          std::multiplies<>());
 }
 
 // -----------------------------------------------------------------------------
@@ -191,12 +191,12 @@ DenseTensor<T> ones_like_raw(const DenseTensor<T> &other) {
 // -----------------------------------------------------------------------------
 
 template <typename T> ADTensor<T> ad_zeros_like(const ADTensor<T> &other) {
-   Tensor<T> value = zeros_like(other.base());
+   const Tensor<T> value = zeros_like(other.base());
    return ADTensor<T>(std::move(value), other.requires_grad());
 }
 
 template <typename T> ADTensor<T> ad_ones_like(const ADTensor<T> &other) {
-   Tensor<T> value = ones_like(other.base());
+   const Tensor<T> value = ones_like(other.base());
    return ADTensor<T>(std::move(value), other.requires_grad());
 }
 

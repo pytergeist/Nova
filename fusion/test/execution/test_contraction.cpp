@@ -19,7 +19,7 @@ TEST(ExecutionCPUContractionTest,
        2, // b stride
        3  // len
    );
-   EXPECT_EQ(out[0], 1. + 1. * 4. + 2. * 5. + 3. * 7.);
+   EXPECT_EQ(out[0], 1. + (1. * 4.) + (2. * 5.) + (3. * 7.));
 }
 
 TEST(ExecutionCPUContractionTest,
@@ -56,7 +56,7 @@ TEST(ExecutionCPUContractionTest,
 
    DenseTensor<float> out({2, 3}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1}, // Out: [i, j]
@@ -65,7 +65,7 @@ TEST(ExecutionCPUContractionTest,
            },
        .out_labels = {0, 1},
    };
-   fusion::planning::ContractionContext ctx =
+   const fusion::planning::ContractionContext ctx =
        fusion::planning::make_contraction_context_einsum(a, b, binding);
 
    fusion::execution::cpu::contraction<float, MatMulTag, MulTag>(

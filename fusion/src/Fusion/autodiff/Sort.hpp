@@ -49,16 +49,16 @@ template <typename T> class Sort {
       }
       std::vector<NodeID> result;
       while (!q.empty()) {
-         NodeID nid = q.front();
+         const NodeID nid = q.front();
          q.pop();
          result.push_back(nid);
          auto outputs = nodes[nid].outputs();
          for (std::size_t j = 0; j < outputs.size(); ++j) {
             const std::vector<ConsumerInfo> &children = consumed_by[outputs[j]];
-            for (std::size_t k = 0; k < children.size(); ++k) {
-               in_degree[children[k].nid]--;
-               if (in_degree[children[k].nid] == 0) {
-                  q.push(children[k].nid);
+            for (auto k : children) {
+               in_degree[k.nid]--;
+               if (in_degree[k.nid] == 0) {
+                  q.push(k.nid);
                }
             }
          }

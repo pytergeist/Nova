@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 
 #include "Fusion/compiler/planning/OpContext.h"
 #include "Fusion/execution/iter/DenseIter.hpp"
@@ -38,8 +39,9 @@ template <typename T, class Kernel>
 void unary_scalar_fallback(T *out, const T *operand, const int64_t &out_step,
                            const int64_t &operand_step, const std::size_t len) {
    Kernel kernel{};
-   for (int64_t i = 0; i < len; ++i)
+   for (int64_t i = 0; std::cmp_less(i, len); ++i) {
       out[i * out_step] = kernel(operand[i * operand_step]);
+   }
 }
 
 template <typename T, class Kernel>
@@ -119,11 +121,11 @@ void unary_elementwise(T *out, const T *operand,
    const dense::iter::DenseIterPlanView view =
        dense::iter::dense_iter_view(ctx.plan);
 
-   std::array<std::byte *, 1> outputs{
+   const std::array<std::byte *, 1> outputs{
        reinterpret_cast<std::byte *>(out),
    };
 
-   std::array<const std::byte *, 1> inputs{
+   const std::array<const std::byte *, 1> inputs{
        reinterpret_cast<const std::byte *>(operand),
    };
 

@@ -7,16 +7,18 @@
 
 #include "Fusion/core/memory/alloc/FUAllocator.h"
 
+namespace {
 class FUAllocatorFuzzTest : public ::testing::Test {
  protected:
    FUAllocator alloc;
 };
+} // namespace
 
 static bool overlaps(const Chunk &a, const Chunk &b) {
-   std::byte *a_begin = static_cast<std::byte *>(a.ptr);
-   std::byte *a_end = a_begin + a.size;
-   std::byte *b_begin = static_cast<std::byte *>(b.ptr);
-   std::byte *b_end = b_begin + b.size;
+   const std::byte *a_begin = static_cast<std::byte *>(a.ptr);
+   const std::byte *a_end = a_begin + a.size;
+   const std::byte *b_begin = static_cast<std::byte *>(b.ptr);
+   const std::byte *b_end = b_begin + b.size;
 
    return (a_begin < b_end) && (b_begin < a_end);
 }
@@ -66,10 +68,11 @@ static void validate_allocator_invariants(const FUAllocator &alloc) {
       }
    }
 
-   for (std::size_t bucket_size : {1UL, 2UL, 4UL, 8UL, 16UL, 32UL, 64UL, 128UL,
-                                   256UL, 512UL, 1024UL, 2048UL, 4096UL}) {
+   for (const std::size_t bucket_size :
+        {1UL, 2UL, 4UL, 8UL, 16UL, 32UL, 64UL, 128UL, 256UL, 512UL, 1024UL,
+         2048UL, 4096UL}) {
       const std::vector<ChunkID> chunk_ids = alloc.get_free_chunks(bucket_size);
-      for (ChunkID chunk_id : chunk_ids) {
+      for (const ChunkID chunk_id : chunk_ids) {
          ASSERT_LT(static_cast<std::size_t>(chunk_id), chunks.size());
          const Chunk &chunk = chunks[chunk_id];
          EXPECT_GT(chunk.size, 0U);
@@ -95,9 +98,8 @@ TEST_F(FUAllocatorFuzzTest,
 
       if (should_allocate) {
          const std::size_t size = sizes[size_pick(rng)];
-         void *ptr = alloc.allocate(size, Alignment{64});
-         ASSERT_NE(ptr, nullptr);
-         live_ptrs.push_back(ptr);
+         live_ptrs.push_back(alloc.allocate(size, Alignment{64}));
+         ASSERT_NE(live_ptrs.back(), nullptr);
       } else {
          std::uniform_int_distribution<std::size_t> index_pick(
              0, live_ptrs.size() - 1);
@@ -129,9 +131,8 @@ TEST_F(FUAllocatorFuzzTest, random_free_order_maintains_invariants) {
    std::vector<void *> ptrs;
 
    for (int i = 0; i < 200; ++i) {
-      void *ptr = alloc.allocate(sizes[size_pick(rng)], Alignment{64});
-      ASSERT_NE(ptr, nullptr);
-      ptrs.push_back(ptr);
+      ptrs.push_back(alloc.allocate(sizes[size_pick(rng)], Alignment{64}));
+      ASSERT_NE(ptrs.back(), nullptr);
    }
 
    validate_allocator_invariants(alloc);

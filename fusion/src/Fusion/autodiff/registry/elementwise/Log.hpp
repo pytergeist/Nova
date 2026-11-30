@@ -22,7 +22,7 @@ template <typename T> struct Log {
       const autodiff::NoGradGuard _;
       const Tensor<T> &x = input.at(0);
       context.save("x", x);
-      Tensor<T> y = x.log();
+      const Tensor<T> y = x.log();
       Out out;
       out.push_back(y);
       return out;
@@ -38,7 +38,7 @@ template <typename T> struct Log {
       const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(), "Log::backward: upstream grad is empty");
       const Tensor<T> &x = context.template load<Tensor<T>>("x");
-      Tensor<T> gx = g0 / x;
+      const Tensor<T> gx = g0 / x;
       GradIn g;
       g.push_back(gx);
       return g;

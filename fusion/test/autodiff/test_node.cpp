@@ -11,10 +11,10 @@ TEST(NodeTest, binary_node_run_forward_delegates_to_op_forward) {
    Node<float, Op> node{Op{}};
 
    AutodiffMeta<float> input;
-   Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{1.0, 2.0, 3.0, 4.0, 5.0, 6.0}, DType::FLOAT32,
        Device{DeviceType::CPU, 0}));
-   Tensor<float> y = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> y = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{10.0, 20.0, 30.0, 40.0, 50.0, 60.0},
        DType::FLOAT32, Device{DeviceType::CPU, 0}));
    input.push_back(x);
@@ -23,7 +23,7 @@ TEST(NodeTest, binary_node_run_forward_delegates_to_op_forward) {
    AutodiffMeta<float> out = node.run_forward(input);
 
    ASSERT_EQ(out.size(), 1);
-   Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{11.0, 22.0, 33.0, 44.0, 55.0, 66.0},
        DType::FLOAT32, Device{DeviceType::CPU, 0}));
 
@@ -35,7 +35,7 @@ TEST(NodeTest, binary_node_run_backward_delegates_to_op_backward) {
    Node<float, Op> node{Op{}};
 
    AutodiffMeta<float> grad_out;
-   Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{1.0, 1.0, 1.0, 1.0, 1.0, 1.0}, DType::FLOAT32,
        Device{DeviceType::CPU, 0}));
    grad_out.push_back(x);
@@ -44,7 +44,7 @@ TEST(NodeTest, binary_node_run_backward_delegates_to_op_backward) {
 
    ASSERT_EQ(grad_in.size(), 2);
 
-   Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{1.0, 1.0, 1.0, 1.0, 1.0, 1.0}, DType::FLOAT32,
        Device{DeviceType::CPU, 0}));
 
@@ -57,7 +57,7 @@ TEST(NodeTest, unary_node_run_forward_delegates_to_op_forward) {
    Node<float, Op> node{Op{}};
 
    AutodiffMeta<float> input;
-   Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{1.0, 4.0, 9.0, 16.0, 25.0, 36.0},
        DType::FLOAT32, Device{DeviceType::CPU, 0}));
    input.push_back(x);
@@ -66,7 +66,7 @@ TEST(NodeTest, unary_node_run_forward_delegates_to_op_forward) {
 
    ASSERT_EQ(out.size(), 1);
 
-   Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{1.0, 2.0, 3.0, 4.0, 5.0, 6.0}, DType::FLOAT32,
        Device{DeviceType::CPU, 0}));
 
@@ -75,7 +75,7 @@ TEST(NodeTest, unary_node_run_forward_delegates_to_op_forward) {
 
 TEST(NodeTest, node_exposes_operation_name_via_static_constant) {
    using Op = Add<float>;
-   std::string_view op_name = OpTraits<Op::tag>::name;
+   const std::string_view op_name = OpTraits<Op::tag>::name;
    const std::string_view node_op_name = Node<float, Op>::KName;
    EXPECT_EQ(op_name, node_op_name);
 }

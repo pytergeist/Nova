@@ -130,7 +130,7 @@ FUAllocator::get_free_chunks(std::size_t bucket_size) const {
 }
 
 std::size_t FUAllocator::round_up_pow2(std::size_t n) {
-   static constexpr int kSizeTBits = int(sizeof(std::size_t) * 8);
+   static constexpr int kSizeTBits = static_cast<int>(sizeof(std::size_t) * 8);
    if (n <= 1) {
       return 1;
    }
@@ -318,13 +318,13 @@ ChunkID FUAllocator::leftmost_mergeable_chunk(ChunkID chunk_id) {
    ChunkID current_id = chunk_id;
 
    while (true) {
-      Chunk &chunk = get_chunk_from_id(current_id);
+      const Chunk &chunk = get_chunk_from_id(current_id);
 
       if (chunk.prev == kInvalidChunkID) {
          return current_id;
       }
 
-      Chunk &prev_chunk = get_chunk_from_id(chunk.prev);
+      const Chunk &prev_chunk = get_chunk_from_id(chunk.prev);
 
       if (prev_chunk.in_use) {
          return current_id;

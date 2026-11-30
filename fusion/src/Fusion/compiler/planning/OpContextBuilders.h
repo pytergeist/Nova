@@ -34,7 +34,8 @@ BinaryEwiseContext make_binary_ewise_context(const DenseTensor<T> &lhs,
    lhs_desc.update = fuir::UpdateKind::ReadOnly;
    rhs_desc.update = fuir::UpdateKind::ReadOnly;
 
-   ElementwisePlan input_plan = make_elementwise_plan({lhs_desc, rhs_desc});
+   const ElementwisePlan input_plan =
+       make_elementwise_plan({lhs_desc, rhs_desc});
 
    ctx.out_shape =
        fuir::shape::infer_elementwise_out_shape({lhs_desc, rhs_desc});
@@ -71,7 +72,7 @@ UnaryEwiseContext make_unary_ewise_context(const DenseTensor<T> &input) {
    fuir::OperandDescription input_desc = make_desc_from_tensor<T>(input);
    input_desc.update = fuir::UpdateKind::ReadOnly;
 
-   ElementwisePlan input_plan = make_elementwise_plan({input_desc});
+   const ElementwisePlan input_plan = make_elementwise_plan({input_desc});
 
    ctx.fastpath = false;
    ctx.out_shape = fuir::shape::infer_elementwise_out_shape({input_desc});
@@ -150,8 +151,9 @@ inline fuir::binding::OperandLabelBinding make_matmul_binding(std::size_t a_nd,
    const fuir::Label Lk = static_cast<fuir::Label>(base + batch_nd + 2);
 
    std::vector<fuir::Label> batch_labels(batch_nd);
-   for (std::size_t t = 0; t < batch_nd; ++t)
+   for (std::size_t t = 0; t < batch_nd; ++t) {
       batch_labels[t] = static_cast<fuir::Label>(base + t);
+   }
 
    std::vector<fuir::Label> a_labels = batch_labels;
    a_labels.push_back(Li);

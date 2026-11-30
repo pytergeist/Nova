@@ -6,10 +6,12 @@
 #include "Fusion/core/memory/alloc/FUAllocator.h"
 #include "Fusion/core/memory/alloc/Pool.h"
 
+namespace {
 class FUAllocatorFragmentationTest : public ::testing::Test {
  protected:
    FUAllocator alloc;
 };
+} // namespace
 
 TEST_F(FUAllocatorFragmentationTest,
        alternating_free_pattern_leaves_fragmented_free_space) {
@@ -35,7 +37,7 @@ TEST_F(FUAllocatorFragmentationTest,
 
 TEST_F(FUAllocatorFragmentationTest,
        free_order_should_not_affect_coalescing_outcome) {
-   void *seed = alloc.allocate(128, Alignment{64});
+   const void *seed = alloc.allocate(128, Alignment{64});
    ASSERT_NE(seed, nullptr);
 
    void *ptr1 = alloc.allocate(64, Alignment{64});
@@ -67,7 +69,7 @@ TEST_F(FUAllocatorFragmentationTest,
 
 TEST_F(FUAllocatorFragmentationTest,
        large_allocation_reuese_coalesced_space_without_growing_pool) {
-   void *seed = alloc.allocate(128, Alignment{64});
+   const void *seed = alloc.allocate(128, Alignment{64});
    ASSERT_NE(seed, nullptr);
 
    void *a = alloc.allocate(64, Alignment{64});
@@ -80,7 +82,7 @@ TEST_F(FUAllocatorFragmentationTest,
 
    const std::size_t chunk_count_before = alloc.chunks().size();
 
-   void *big = alloc.allocate(128, Alignment{64});
+   const void *big = alloc.allocate(128, Alignment{64});
    ASSERT_NE(big, nullptr);
 
    const std::size_t chunk_count_after = alloc.chunks().size();

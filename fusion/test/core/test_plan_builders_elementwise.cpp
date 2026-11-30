@@ -8,7 +8,7 @@
 
 TEST(TensorPlanAlignedTest,
      make_elementwise_plan_single_operand_preserves_shape) {
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -44,7 +44,7 @@ TEST(TensorPlanAlignedTest,
 
 TEST(TensorPlanAlignedTest,
      make_elementwise_plan_same_shape_preserves_output_shape) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -54,7 +54,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -64,7 +64,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -107,7 +107,7 @@ TEST(TensorPlanAlignedTest,
 
 TEST(TensorPlanAlignedTest,
      make_elementwise_plan_broadcasts_leading_dimension) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -117,7 +117,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -127,7 +127,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {1, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -166,7 +166,7 @@ TEST(TensorPlanAlignedTest,
 
 TEST(TensorPlanAlignedTest,
      make_elementwise_plan_broadcasts_trailing_dimension) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -176,7 +176,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -186,7 +186,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {2, 1},
        .strides = {1, 1},
        .itemsize = sizeof(float),
@@ -225,7 +225,7 @@ TEST(TensorPlanAlignedTest,
 
 TEST(TensorPlanAlignedTest,
      make_elementwise_plan_right_aligns_lower_rank_operand) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -235,7 +235,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -245,7 +245,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {3},
        .strides = {1},
        .itemsize = sizeof(float),
@@ -285,7 +285,7 @@ TEST(TensorPlanAlignedTest,
 
 TEST(TensorPlanAlignedTest,
      make_elementwise_plan_supports_multiple_broadcast_operands) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -295,7 +295,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -305,7 +305,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {1, 3, 1},
        .strides = {3, 1, 1},
        .itemsize = sizeof(float),
@@ -315,7 +315,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription c{
+   const fusion::fuir::OperandDescription c{
        .shape = {4},
        .strides = {1},
        .itemsize = sizeof(float),
@@ -363,7 +363,7 @@ TEST(TensorPlanAlignedTest,
 
 TEST(TensorPlanAlignedTest,
      make_elementwise_plan_scalar_like_all_ones_shape_broadcasts) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -373,7 +373,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -383,7 +383,7 @@ TEST(TensorPlanAlignedTest,
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {1, 1},
        .strides = {1, 1},
        .itemsize = sizeof(float),
@@ -396,7 +396,7 @@ TEST(TensorPlanAlignedTest,
 
    fusion::planning::ElementwisePlan plan =
        fusion::planning::make_elementwise_plan({out, a, b});
-   fusion::planning::DenseTraversalPlan dense =
+   const fusion::planning::DenseTraversalPlan dense =
        std::get<fusion::planning::DenseTraversalPlan>(plan.exec.traversal);
 
    EXPECT_EQ(plan.exec.core.out_shape, (std::vector<std::size_t>{2, 3}));
@@ -413,7 +413,7 @@ TEST(TensorPlanAlignedTest,
 }
 
 TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_mixed_itemsize) {
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -423,7 +423,7 @@ TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_mixed_itemsize) {
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(double),
@@ -439,7 +439,7 @@ TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_mixed_itemsize) {
 }
 
 TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_shape_mismatch) {
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -449,7 +449,7 @@ TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_shape_mismatch) {
        .update = fusion::fuir::UpdateKind::ReadOnly,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -466,7 +466,7 @@ TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_shape_mismatch) {
 
 TEST(TensorPlanAlignedTest,
      make_elementwise_plan_rejects_bad_tensor_description_shape_rank_mismatch) {
-   fusion::fuir::OperandDescription bad{
+   const fusion::fuir::OperandDescription bad{
        .shape = {2, 3},
        .strides = {1},
        .itemsize = sizeof(float),

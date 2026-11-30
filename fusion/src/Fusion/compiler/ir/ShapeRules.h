@@ -15,7 +15,7 @@ using LabelExtentMap = std::unordered_map<Label, std::size_t>;
 
 std::size_t norm_axis(std::int64_t ax, std::size_t ndims);
 
-std::size_t broadcast_dim(std::size_t a, std::size_t b);
+std::size_t broadcast_dim(std::size_t lhs, std::size_t rhs);
 
 LabelExtentMap
 resolve_contraction_label_extents(const std::vector<OperandDescription> &inputs,

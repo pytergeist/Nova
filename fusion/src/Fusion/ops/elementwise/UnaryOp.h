@@ -11,7 +11,7 @@ namespace fusion::ops {
 template <typename T, class OpTag>
 DenseTensor<T> apply_unary_op(const DenseTensor<T> &operand) {
    validation::validate_dense_unary_operation<T, OpTag>(operand);
-   planning::UnaryEwiseContext meta =
+   const planning::UnaryEwiseContext meta =
        planning::make_unary_ewise_context(operand);
    DenseTensor<T> out = detail::init_out_from_meta(operand, meta);
    execution::cpu::unary_elementwise<T, OpTag>(out.get_ptr(), operand.get_ptr(),

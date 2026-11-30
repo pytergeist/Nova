@@ -12,7 +12,7 @@ template <typename T, class OpTag, class ScalarTag>
 DenseTensor<T> apply_contraction_op(const DenseTensor<T> &lhs,
                                     const DenseTensor<T> &rhs) {
    validation::validate_dense_contraction_operation<T, OpTag>(lhs, rhs);
-   planning::ContractionContext ctx =
+   const planning::ContractionContext ctx =
        planning::make_matmul_context<T>(lhs, rhs);
    DenseTensor<T> out = detail::init_contraction_out_from_ctx(lhs, rhs, ctx);
    execution::cpu::contraction<T, OpTag, ScalarTag>(

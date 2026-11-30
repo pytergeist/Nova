@@ -6,14 +6,14 @@
 #include "fixtures.h"
 
 TEST(AutodiffContextTest, set_and_get_returns_engine_instance) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
    AutodiffContext<float>::set(&engine);
    EXPECT_EQ(&AutodiffContext<float>::get(), &engine);
 }
 
 TEST(AutodiffContextTest, clear_results_in_empty_context) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    Engine<float> engine1(AutodiffContext<float>::runtime().grad_store());
    Engine<float> engine2(AutodiffContext<float>::runtime().grad_store());
    AutodiffContext<float>::set(&engine1);
@@ -24,7 +24,7 @@ TEST(AutodiffContextTest, clear_results_in_empty_context) {
 
 TEST(AutodiffContextTest,
      sets_multiple_and_get_returns_latest_engine_instance) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    Engine<float> engine1(AutodiffContext<float>::runtime().grad_store());
    Engine<float> engine2(AutodiffContext<float>::runtime().grad_store());
    AutodiffContext<float>::set(&engine1);
@@ -33,7 +33,7 @@ TEST(AutodiffContextTest,
 }
 
 TEST(AutodiffContextTest, returns_correct_engine_after_multiple_set_and_pop) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    Engine<float> engine1(AutodiffContext<float>::runtime().grad_store());
    Engine<float> engine2(AutodiffContext<float>::runtime().grad_store());
    AutodiffContext<float>::set(&engine1);
@@ -43,26 +43,26 @@ TEST(AutodiffContextTest, returns_correct_engine_after_multiple_set_and_pop) {
 }
 
 TEST(AutodiffContextTest, empty_throws_runtime_error) {
-   AutodiffContextReset reset;
-   Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
+   const AutodiffContextReset reset;
+   const Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
    EXPECT_THROW(AutodiffContext<float>::get(), std::runtime_error);
 }
 
 TEST(AutodiffContextTest, has_returns_true_when_set) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
    AutodiffContext<float>::set(&engine);
    EXPECT_TRUE(AutodiffContext<float>::has());
 }
 
 TEST(AutodiffContextTest, has_returns_false_when_not_set) {
-   AutodiffContextReset reset;
-   Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
+   const AutodiffContextReset reset;
+   const Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
    EXPECT_FALSE(AutodiffContext<float>::has());
 }
 
 TEST(EngineScopeTest, engine_scope_enter_sets_engine) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
 
@@ -72,7 +72,7 @@ TEST(EngineScopeTest, engine_scope_enter_sets_engine) {
 }
 
 TEST(EngineScopeTest, engine_scope_exit_after_enter_clears_engine_state) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
 
    EngineScope<float> scope{};
    scope.enter();
@@ -88,7 +88,7 @@ TEST(EngineScopeTest, engine_scope_exit_after_enter_clears_engine_state) {
 }
 
 TEST(EngineScopeTest, engine_scope_destructor_clears_engine_state_after_enter) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
 
    {
       EngineScope<float> scope{};
@@ -104,7 +104,7 @@ TEST(EngineScopeTest, engine_scope_destructor_clears_engine_state_after_enter) {
 
 TEST(EngineScopeTest,
      multiple_engine_scope_exit_after_enter_clears_engine_state) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
 
    EngineScope<float> scope1{};
    scope1.enter();
@@ -114,11 +114,11 @@ TEST(EngineScopeTest,
    EXPECT_TRUE(scope1.active());
    EXPECT_TRUE(AutodiffContext<float>::has());
 
-   Engine<float> &engine1 = AutodiffContext<float>::get();
+   const Engine<float> &engine1 = AutodiffContext<float>::get();
 
    scope1.exit();
 
-   Engine<float> &engine2 = AutodiffContext<float>::get();
+   const Engine<float> &engine2 = AutodiffContext<float>::get();
 
    EXPECT_TRUE(scope2.active());
    EXPECT_NE(&engine1, &engine2);

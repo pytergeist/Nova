@@ -44,7 +44,7 @@ DenseSegmentView<NumInputs, NumOutputs> construct_inner_segment(
     const std::array<const std::byte *, NumInputs> &inputs) {
    FUSION_CHECK(inner_dim >= 0, "Inner dimension must be non-negative");
 
-   FUSION_CHECK(inner_dim < static_cast<int>(view.loop.size()),
+   FUSION_CHECK(std::cmp_less(inner_dim, view.loop.size()),
                 "Inner dimension is out of range");
 
    DenseSegmentView<NumInputs, NumOutputs> segment{};

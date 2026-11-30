@@ -8,10 +8,12 @@
 
 #include "Fusion/common/Log.hpp"
 
+namespace {
 class FUAllocatorSplitMergeTest : public ::testing::Test {
  protected:
    FUAllocator alloc;
 };
+} // namespace
 
 static const Chunk *find_chunk_by_ptr(const FUAllocator &alloc, void *ptr) {
    for (const auto &chunk : alloc.chunks()) {
@@ -24,10 +26,10 @@ static const Chunk *find_chunk_by_ptr(const FUAllocator &alloc, void *ptr) {
 
 TEST_F(FUAllocatorSplitMergeTest,
        allocation_splits_chunk_when_remainder_is_large_enough) {
-   void *ptr1 = alloc.allocate(128, Alignment{64});
+   const void *ptr1 = alloc.allocate(128, Alignment{64});
    ASSERT_NE(ptr1, nullptr);
 
-   void *ptr2 = alloc.allocate(64, Alignment{64});
+   const void *ptr2 = alloc.allocate(64, Alignment{64});
    ASSERT_NE(ptr2, nullptr);
 
    int live_chunk_count = 0;
@@ -46,7 +48,7 @@ TEST_F(FUAllocatorSplitMergeTest,
 
 TEST_F(FUAllocatorSplitMergeTest,
        allocation_does_not_split_when_remainder_too_small) {
-   void *ptr1 = alloc.allocate(16, Alignment{64});
+   const void *ptr1 = alloc.allocate(16, Alignment{64});
    ASSERT_NE(ptr1, nullptr);
 
    int nonzero_chunks = 0;
@@ -61,7 +63,7 @@ TEST_F(FUAllocatorSplitMergeTest,
 
 TEST_F(FUAllocatorSplitMergeTest,
        freeing_chunk_can_merge_with_next_free_chunk) {
-   void *p1 = alloc.allocate(128, Alignment{64});
+   const void *p1 = alloc.allocate(128, Alignment{64});
    ASSERT_NE(p1, nullptr);
 
    void *p2 = alloc.allocate(64, Alignment{64});
@@ -81,7 +83,7 @@ TEST_F(FUAllocatorSplitMergeTest,
 
 TEST_F(FUAllocatorSplitMergeTest,
        freeing_chunk_can_merge_with_previous_free_chunk) {
-   void *ptr1 = alloc.allocate(128, Alignment{64});
+   const void *ptr1 = alloc.allocate(128, Alignment{64});
    ASSERT_NE(ptr1, nullptr);
 
    void *ptr2 = alloc.allocate(64, Alignment{64});
@@ -112,7 +114,7 @@ TEST_F(FUAllocatorSplitMergeTest,
 
 TEST_F(FUAllocatorSplitMergeTest,
        previous_merged_chunk_appears_in_larger_bucket) {
-   void *ptr1 = alloc.allocate(128, Alignment{64});
+   const void *ptr1 = alloc.allocate(128, Alignment{64});
    ASSERT_NE(ptr1, nullptr);
 
    void *ptr2 = alloc.allocate(64, Alignment{64});
@@ -124,14 +126,14 @@ TEST_F(FUAllocatorSplitMergeTest,
    alloc.deallocate(ptr2);
    alloc.deallocate(ptr3);
 
-   std::vector<ChunkID> free_chunks_128 = alloc.get_free_chunks(128);
-   std::vector<ChunkID> free_chunks_64 = alloc.get_free_chunks(64);
+   const std::vector<ChunkID> free_chunks_128 = alloc.get_free_chunks(128);
+   const std::vector<ChunkID> free_chunks_64 = alloc.get_free_chunks(64);
    EXPECT_FALSE(free_chunks_128.empty());
    EXPECT_TRUE(free_chunks_64.empty());
 }
 
 TEST_F(FUAllocatorSplitMergeTest, next_merged_chunk_appears_in_larger_bucket) {
-   void *ptr1 = alloc.allocate(128, Alignment{64});
+   const void *ptr1 = alloc.allocate(128, Alignment{64});
    ASSERT_NE(ptr1, nullptr);
 
    void *ptr2 = alloc.allocate(64, Alignment{64});
@@ -139,8 +141,8 @@ TEST_F(FUAllocatorSplitMergeTest, next_merged_chunk_appears_in_larger_bucket) {
 
    alloc.deallocate(ptr2);
 
-   std::vector<ChunkID> free_chunks_128 = alloc.get_free_chunks(128);
-   std::vector<ChunkID> free_chunks_64 = alloc.get_free_chunks(64);
+   const std::vector<ChunkID> free_chunks_128 = alloc.get_free_chunks(128);
+   const std::vector<ChunkID> free_chunks_64 = alloc.get_free_chunks(64);
    EXPECT_FALSE(free_chunks_128.empty());
    EXPECT_TRUE(free_chunks_64.empty());
 }
@@ -149,7 +151,7 @@ TEST_F(FUAllocatorSplitMergeTest,
        adjacent_freed_chunk_should_coalesce_regardless_of_free_order) {
    // TODO: seed allocation curr needed due to strict rounding and fitting in
    // allocator layer
-   void *seed = alloc.allocate(128, Alignment{64});
+   const void *seed = alloc.allocate(128, Alignment{64});
    ASSERT_NE(seed, nullptr);
 
    void *ptr1 = alloc.allocate(64, Alignment{64});
@@ -182,7 +184,7 @@ TEST_F(FUAllocatorSplitMergeTest,
        adjacent_freed_chunks_should_coalesce_in_reverse_order) {
    // TODO: seed allocation curr needed due to strict rounding and fitting in
    // allocator layer
-   void *seed = alloc.allocate(128, Alignment{64});
+   const void *seed = alloc.allocate(128, Alignment{64});
    ASSERT_NE(seed, nullptr);
 
    void *ptr1 = alloc.allocate(64, Alignment{64});

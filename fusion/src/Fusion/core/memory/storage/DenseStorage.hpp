@@ -40,8 +40,8 @@ template <typename T> class NDTensorStorage : public ITensorStorage<T> {
 
    std::size_t get_storage_size(std::vector<size_t> &shape) {
       std::size_t size = 1;
-      for (std::size_t i = 0; i < shape.size(); i++) {
-         size *= shape[i];
+      for (const unsigned long i : shape) {
+         size *= i;
       }
       return size;
    }

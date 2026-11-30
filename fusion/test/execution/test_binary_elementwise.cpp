@@ -31,7 +31,7 @@ TEST(ExecutionCPUBinaryEwiseTest,
                         DType::FLOAT32, Device{DeviceType::CPU, 0});
    DenseTensor<float> out({2, 3}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::BinaryEwiseContext ctx =
+   const fusion::planning::BinaryEwiseContext ctx =
        fusion::planning::make_binary_ewise_context(a, b);
    EXPECT_EQ(ctx.exec, fusion::planning::BinaryExecKind::FlatContiguous);
    EXPECT_EQ(ctx.fast_len, 6);
@@ -55,7 +55,7 @@ TEST(ExecutionCPUBinaryEwiseTest,
                         Device{DeviceType::CPU, 0});
    DenseTensor<float> out({2, 3}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::BinaryEwiseContext ctx =
+   const fusion::planning::BinaryEwiseContext ctx =
        fusion::planning::make_binary_ewise_context(a, b);
    ASSERT_EQ(ctx.exec,
              fusion::planning::BinaryExecKind::FlatContiguousBroadcastRHS);

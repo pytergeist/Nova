@@ -53,7 +53,7 @@ TEST(TensorBufferTest, copy_from_copies_values_into_buffer) {
    CountingAllocator alloc;
    TensorBuffer buffer =
        TensorBuffer::allocate_elements_with<float>(&alloc, 4, Alignment{64});
-   std::vector<int> src{1, 2, 3, 4};
+   const std::vector<int> src{1, 2, 3, 4};
    buffer.copy_from(src);
 
    const int *ptr = buffer.data<int>();
@@ -69,10 +69,10 @@ TEST(TensorBufferTest, copy_from_with_offset_copies_to_correct_location) {
    TensorBuffer buffer =
        TensorBuffer::allocate_elements_with<int>(&alloc, 5, Alignment{64});
 
-   std::vector<int> initial{10, 20, 30, 40, 50};
+   const std::vector<int> initial{10, 20, 30, 40, 50};
    buffer.copy_from(initial);
 
-   std::vector<int> patch{111, 222};
+   const std::vector<int> patch{111, 222};
    buffer.copy_from(patch, 2);
 
    const int *ptr = buffer.data<int>();
@@ -89,7 +89,7 @@ TEST(TensorBufferTest, copy_from_throws_when_destination_too_small) {
    TensorBuffer buffer =
        TensorBuffer::allocate_elements_with<int>(&alloc, 4, Alignment{64});
 
-   std::vector<int> initial{1, 2, 3, 4, 5};
+   const std::vector<int> initial{1, 2, 3, 4, 5};
 
    EXPECT_THROW(buffer.copy_from(initial), std::out_of_range);
 }
@@ -99,7 +99,7 @@ TEST(TensorBufferTest, copy_from_throws_when_source_is_empty) {
    TensorBuffer buffer =
        TensorBuffer::allocate_elements_with<int>(&alloc, 2, Alignment{64});
 
-   std::vector<int> src{};
+   const std::vector<int> src{};
 
    EXPECT_THROW(buffer.copy_from(src), std::out_of_range);
 }
@@ -108,7 +108,7 @@ TEST(TensorBufferTest, data_ptr_respects_element_offset) {
    CountingAllocator alloc;
    TensorBuffer buffer =
        TensorBuffer::allocate_elements_with<int>(&alloc, 4, Alignment{64});
-   std::vector<int> src{1, 2, 3, 4};
+   const std::vector<int> src{1, 2, 3, 4};
    buffer.copy_from(src);
    const int *base = buffer.data_ptr<int>(0);
    const int *offset = buffer.data_ptr<int>(2);
@@ -124,7 +124,7 @@ TEST(TensorBufferTest, begin_and_end_spans_whole_buffer) {
    CountingAllocator alloc;
    TensorBuffer buffer =
        TensorBuffer::allocate_elements_with<int>(&alloc, 3, Alignment{64});
-   std::vector<int> src{1, 2, 3};
+   const std::vector<int> src{1, 2, 3};
    buffer.copy_from(src);
 
    const int *begin = buffer.begin<int>();
@@ -139,7 +139,7 @@ TEST(TensorBufferTest, begin_and_end_spans_whole_buffer) {
 
 TEST(TensorBufferTest, destructor_returns_memory_to_allocator) {
    CountingAllocator alloc;
-   void *raw_ptr = nullptr;
+   const void *raw_ptr = nullptr;
 
    {
       TensorBuffer buffer =
@@ -158,7 +158,7 @@ TEST(TensorBufferTest, destructor_returns_memory_to_allocator) {
 TEST(TensorBufferTest,
      move_construction_transfers_ownership_without_double_free) {
    CountingAllocator alloc;
-   void *raw_ptr = nullptr;
+   const void *raw_ptr = nullptr;
    {
       TensorBuffer buffer =
           TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
@@ -176,7 +176,7 @@ TEST(TensorBufferTest,
 TEST(TensorBufferTest,
      move_assignment_transfers_ownership_without_double_free) {
    CountingAllocator alloc;
-   void *raw_ptr = nullptr;
+   const void *raw_ptr = nullptr;
    {
       TensorBuffer buffer =
           TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
@@ -200,14 +200,14 @@ TEST(TensorBufferTest, swap_exchanges_contents_and_sizes) {
    TensorBuffer b =
        TensorBuffer::allocate_elements_with<int>(&alloc, 4, Alignment{64});
 
-   std::vector<int> va{1, 2};
-   std::vector<int> vb{1, 2, 3, 4};
+   const std::vector<int> va{1, 2};
+   const std::vector<int> vb{1, 2, 3, 4};
 
    a.copy_from(va);
    b.copy_from(vb);
 
-   void *a_ptr_before = a.data();
-   void *b_ptr_before = b.data();
+   const void *a_ptr_before = a.data();
+   const void *b_ptr_before = b.data();
 
    a.swap(b);
 
@@ -233,9 +233,12 @@ TEST(TensorBufferTest, swap_exchanges_contents_and_sizes) {
 TEST(TensorBufferTest, multiple_buffers_each_release_exactly_once) {
    CountingAllocator alloc;
    {
-      TensorBuffer a = TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
-      TensorBuffer b = TensorBuffer::allocate_with(&alloc, 64, Alignment{64});
-      TensorBuffer c = TensorBuffer::allocate_with(&alloc, 256, Alignment{64});
+      const TensorBuffer a =
+          TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
+      const TensorBuffer b =
+          TensorBuffer::allocate_with(&alloc, 64, Alignment{64});
+      const TensorBuffer c =
+          TensorBuffer::allocate_with(&alloc, 256, Alignment{64});
       EXPECT_EQ(alloc.allocate_calls(), 3);
       EXPECT_EQ(alloc.deallocate_calls(), 0);
       EXPECT_EQ(alloc.active_allocations(), 3);

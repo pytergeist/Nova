@@ -23,12 +23,11 @@ template <> struct ContractionKernelFor<MatMulTag, MulTag> {
 };
 
 template <class OpTag, class ScalarTag>
-using contraction_kernel_for_t =
-    typename ContractionKernelFor<OpTag, ScalarTag>::type;
+using contraction_kernel_for_t = ContractionKernelFor<OpTag, ScalarTag>::type;
 
 template <class OpTag, class ScalarTag>
 using contraction_scalar_kernel_for_t =
-    typename ContractionKernelFor<OpTag, ScalarTag>::scalar_type;
+    ContractionKernelFor<OpTag, ScalarTag>::scalar_type;
 
 template <typename T, class ScalarKernel>
 void contraction_scalar_fallback(T *out, const T *lhs, const T *rhs,
@@ -92,11 +91,11 @@ void contraction(T *out, const T *lhs, const T *rhs,
    const dense::iter::DenseIterPlanView view =
        dense::iter::dense_iter_view(ctx.plan);
 
-   std::array<std::byte *, 1> outputs{
+   const std::array<std::byte *, 1> outputs{
        reinterpret_cast<std::byte *>(out),
    };
 
-   std::array<const std::byte *, 2> inputs{
+   const std::array<const std::byte *, 2> inputs{
        reinterpret_cast<const std::byte *>(lhs),
        reinterpret_cast<const std::byte *>(rhs),
    };

@@ -13,7 +13,7 @@ make_elementwise_plan(const std::vector<fuir::OperandDescription> &descs);
 
 ReductionPlan
 make_reduction_plan(const std::vector<fuir::OperandDescription> &desc,
-                    const std::size_t axis, const bool keepdim);
+                    std::size_t axis, bool keepdim);
 
 ContractionPlan make_binary_contraction_plan_from_binding(
     const std::vector<fuir::OperandDescription> &descs,

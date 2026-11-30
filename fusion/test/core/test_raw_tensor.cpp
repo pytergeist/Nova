@@ -7,7 +7,7 @@
 // TODO: create a make_tensor helper
 
 TEST(RawTensorTest, default_constructed_tensor_is_uninitialised) {
-   DenseTensor<float> t;
+   const DenseTensor<float> t;
 
    EXPECT_FALSE(t.is_initialised());
    EXPECT_TRUE(t.empty());
@@ -25,8 +25,8 @@ TEST(RawTensorTest, construct_from_shape_and_data_initialises_storage) {
 }
 
 TEST(RawTensorTest, construct_from_shape_and_data_preserves_shape_and_strides) {
-   DenseTensor<float> t({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const DenseTensor<float> t({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
    EXPECT_EQ(t.shape(), (std::vector<std::size_t>{2, 3}));
    EXPECT_EQ(t.strides(), (std::vector<std::int64_t>{3, 1}));
@@ -81,16 +81,16 @@ TEST(RawTensorTest, construct_rejects_non_cpu_device) {
 }
 
 TEST(RawTensorTest, dtype_size_matches_dtype) {
-   DenseTensor<float> t({2}, std::vector<float>{1, 2}, DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
+   const DenseTensor<float> t({2}, std::vector<float>{1, 2}, DType::FLOAT32,
+                              Device{DeviceType::CPU, 0});
 
    EXPECT_EQ(t.dtype(), DType::FLOAT32);
    EXPECT_EQ(t.dtype_size(), sizeof(float));
 }
 
 TEST(RawTensorTest, size_and_flat_size_match_number_of_elements) {
-   DenseTensor<float> t({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const DenseTensor<float> t({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
    EXPECT_EQ(t.size(), 6);
    EXPECT_EQ(t.flat_size(), 6);
@@ -138,8 +138,8 @@ TEST(RawTensorTest, view_returns_matching_metadata_and_pointer) {
 }
 
 TEST(RawTensorTest, copy_construction_preserves_contents) {
-   DenseTensor<float> a({2, 2}, std::vector<float>{1, 2, 3, 4}, DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
+   const DenseTensor<float> a({2, 2}, std::vector<float>{1, 2, 3, 4},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
    // The copy is the subject under test.
    const DenseTensor<float> b(a); // NOLINT(performance-unnecessary-copy-initialization)
@@ -154,7 +154,7 @@ TEST(RawTensorTest, move_construction_preserves_contents) {
    DenseTensor<float> a({2, 2}, std::vector<float>{1, 2, 3, 4}, DType::FLOAT32,
                         Device{DeviceType::CPU, 0});
 
-   DenseTensor<float> b(std::move(a));
+   const DenseTensor<float> b(std::move(a));
 
    EXPECT_TRUE(b.is_initialised());
    EXPECT_EQ(b.shape(), (std::vector<std::size_t>{2, 2}));
@@ -164,8 +164,8 @@ TEST(RawTensorTest, move_construction_preserves_contents) {
 }
 
 TEST(RawTensorTest, constructed_tensor_has_single_ownership_of_storage) {
-   DenseTensor<float> a({2, 2}, std::vector<float>{1, 2, 3, 4}, DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
+   const DenseTensor<float> a({2, 2}, std::vector<float>{1, 2, 3, 4},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
    EXPECT_EQ(a.storage_use_count(), 1);
 }
@@ -174,7 +174,7 @@ TEST(RawTensorTest, move_construction_transfers_single_ownership_of_storage) {
    DenseTensor<float> a({2, 2}, std::vector<float>{1, 2, 3, 4}, DType::FLOAT32,
                         Device{DeviceType::CPU, 0});
 
-   DenseTensor<float> b(std::move(a));
+   const DenseTensor<float> b(std::move(a));
    EXPECT_EQ(b.storage_use_count(), 1);
    // Deliberately inspects the moved-from state.
    EXPECT_EQ(a.storage_use_count(), 0); // NOLINT(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
@@ -195,7 +195,7 @@ TEST(RawTensorTest, tensor_view_does_not_increment_use_count) {
    DenseTensor<float> a({2, 2}, std::vector<float>{1, 2, 3, 4}, DType::FLOAT32,
                         Device{DeviceType::CPU, 0});
 
-   TensorView<float> b = a.view();
+   const TensorView<float> b = a.view();
 
    EXPECT_EQ(a.storage_use_count(), 1);
 }

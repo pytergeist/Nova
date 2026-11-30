@@ -27,7 +27,7 @@ template <typename T> struct SwapAxes {
       FUSION_CHECK(p.axis1 != p.axis2, "SwapAxes: axes must be different");
       context.save("axis1", p.axis1);
       context.save("axis2", p.axis2);
-      Tensor<T> y = x.swapaxes(p.axis1, p.axis2);
+      const Tensor<T> y = x.swapaxes(p.axis1, p.axis2);
       Out out;
       out.push_back(y);
       return out;
@@ -39,12 +39,12 @@ template <typename T> struct SwapAxes {
       }
       FUSION_CHECK(grad_out.size() == 1,
                    "SwapAxes::backward expects 1 upstream grad");
-      int a1 = context.template load<int>("axis1");
-      int a2 = context.template load<int>("axis2");
+      const int a1 = context.template load<int>("axis1");
+      const int a2 = context.template load<int>("axis2");
       const autodiff::NoGradGuard _;
       const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(), "SwapAxes::backward: upstream grad is empty");
-      Tensor<T> gx = g0.swapaxes(a1, a2);
+      const Tensor<T> gx = g0.swapaxes(a1, a2);
       GradIn g;
       g.push_back(gx);
       return g;

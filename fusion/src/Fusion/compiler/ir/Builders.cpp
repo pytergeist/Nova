@@ -16,7 +16,6 @@
 namespace fusion::fuir {
 
 namespace ferr = fusion::error;
-using ferr::ErrorCategory;
 
 namespace {
 
@@ -152,7 +151,7 @@ std::vector<OperandUse> build_unary_reduction_operand_uses(
       axes_use.reserve(operand_axes.size());
 
       for (const PhysicalAxis &physical_axis : operand_axes) {
-         LogicalAxisId logical_axis_id;
+         LogicalAxisId logical_axis_id = 0;
 
          if (op == 0 && !keepdim) {
             logical_axis_id = static_cast<LogicalAxisId>(
@@ -236,9 +235,7 @@ std::vector<OperandUse> build_contraction_operand_uses(
       std::vector<AxisUse> axes_use;
       axes_use.reserve(operand_axes.size());
 
-      for (std::size_t ax = 0; ax < operand_axes.size(); ++ax) {
-         const PhysicalAxis &physical_axis = operand_axes[ax];
-
+      for (auto physical_axis : operand_axes) {
          const Label label = operand_labels.at(physical_axis.axis_id);
 
          const LogicalAxisId logical_axis_id =
@@ -286,7 +283,7 @@ build_elementwise_ir_right_aligned(const std::vector<OperandDescription> &descs,
    ir.num_operands = descs.size();
    ir.itemsize = descs.front().itemsize;
 
-   std::size_t max_rank = max_operand_rank(descs);
+   const std::size_t max_rank = max_operand_rank(descs);
 
    std::vector<LogicalAxis> const logical_axes =
        build_elementwise_logical_axes(descs, max_rank);

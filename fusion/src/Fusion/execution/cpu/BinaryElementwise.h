@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 
 #include "Fusion/compiler/planning/OpContext.h"
 #include "Fusion/execution/iter/DenseIter.hpp"
@@ -48,15 +49,14 @@ template <> struct BinaryKernelFor<GreaterEqualTag> {
    using type = GreaterThanEqualSIMD;
 };
 
-template <class OpTag>
-using binary_kernel_for_t = typename BinaryKernelFor<OpTag>::type;
+template <class OpTag> using binary_kernel_for_t = BinaryKernelFor<OpTag>::type;
 
 template <typename T, class Kernel>
 void binary_scalar_fallback(T *out, const T *lhs, const T *rhs,
                             const int64_t &out_step, const int64_t &lhs_step,
                             const int64_t &rhs_step, const std::size_t len) {
    Kernel kernel{};
-   for (std::int64_t i = 0; i < len; ++i) {
+   for (std::int64_t i = 0; std::cmp_less(i, len); ++i) {
       out[i * out_step] = kernel(lhs[i * lhs_step], rhs[i * rhs_step]);
    }
 }
@@ -152,11 +152,11 @@ void binary_elementwise(T *out, const T *lhs, const T *rhs,
    const dense::iter::DenseIterPlanView view =
        dense::iter::dense_iter_view(ctx.plan);
 
-   std::array<std::byte *, 1> outputs{
+   const std::array<std::byte *, 1> outputs{
        reinterpret_cast<std::byte *>(out),
    };
 
-   std::array<const std::byte *, 2> inputs{
+   const std::array<const std::byte *, 2> inputs{
        reinterpret_cast<const std::byte *>(lhs),
        reinterpret_cast<const std::byte *>(rhs),
    };

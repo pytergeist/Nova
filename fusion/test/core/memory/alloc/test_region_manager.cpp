@@ -51,7 +51,7 @@ TEST(RegionManagerTest,
    std::vector<std::byte> buffer(128);
    rm.add_allocated_region(buffer.data(), buffer.size(), Alignment{64});
 
-   Region &region = rm.find_region_for_ptr(buffer.data());
+   const Region &region = rm.find_region_for_ptr(buffer.data());
 
    EXPECT_EQ(region.ptr, buffer.data());
 }
@@ -64,7 +64,7 @@ TEST(RegionManagerTest,
 
    void *inner_ptr = buffer.data() + 32;
 
-   Region &region = rm.find_region_for_ptr(inner_ptr);
+   const Region &region = rm.find_region_for_ptr(inner_ptr);
 
    EXPECT_EQ(region.ptr, buffer.data());
 }
@@ -99,7 +99,7 @@ TEST(RegionManagerTest,
    rm.add_allocated_region(buffer2.data(), buffer2.size(), Alignment{64});
 
    void *ptr1 = buffer1.data() + 10;
-   Region &region1 = rm.find_region_for_ptr(ptr1);
+   const Region &region1 = rm.find_region_for_ptr(ptr1);
 
    EXPECT_EQ(region1.ptr, buffer1.data());
    EXPECT_EQ(region1.size, 32);

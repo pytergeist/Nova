@@ -4,15 +4,17 @@
 
 #include "Fusion/autodiff/Dispatch.hpp"
 
+namespace {
 struct TestParam {
    int p;
    bool operator==(const TestParam &) const = default;
 };
+} // namespace
 
 TEST(AutodiffDispatchTest,
      construct_meta_binary_produces_meta_with_two_tensors) {
-   ADTensor<float> t1 = make_test_tensor(true);
-   ADTensor<float> t2 = make_test_tensor(true);
+   const ADTensor<float> t1 = make_test_tensor(true);
+   const ADTensor<float> t2 = make_test_tensor(true);
 
    AutodiffMeta<float> meta = autodiff::construct_meta<float>(t1, t2);
 
@@ -30,7 +32,7 @@ TEST(AutodiffDispatchTest,
 
 TEST(AutodiffDispatchTest,
      construct_meta_unary_produces_meta_with_single_tensor) {
-   ADTensor<float> t = make_test_tensor(true);
+   const ADTensor<float> t = make_test_tensor(true);
 
    AutodiffMeta<float> meta = autodiff::construct_meta<float>(t);
 
@@ -45,7 +47,7 @@ TEST(AutodiffDispatchTest,
 TEST(
     AutodiffDispatchTest,
     construct_meta_unary_with_param_produces_meta_with_single_tensor_and_param) {
-   ADTensor<float> t = make_test_tensor(true);
+   const ADTensor<float> t = make_test_tensor(true);
 
    const TestParam p{1};
 

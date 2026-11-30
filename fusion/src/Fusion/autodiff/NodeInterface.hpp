@@ -123,10 +123,10 @@ template <typename T> class INode {
    };
    template <class Op> struct NodeModel final : NodeConcept {
 
-      using In = typename Op::In;
-      using Out = typename Op::Out;
-      using GradIn = typename Op::GradIn;
-      using GradOut = typename Op::GradOut;
+      using In = Op::In;
+      using Out = Op::Out;
+      using GradIn = Op::GradIn;
+      using GradOut = Op::GradOut;
 
       std::vector<ValueID> inputs;
       std::vector<ValueID> outputs;

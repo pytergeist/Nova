@@ -37,7 +37,7 @@ template <> struct ReductionKernelFor<MeanTag> {
 };
 
 template <class OpTag>
-using reduction_kernel_for_t = typename ReductionKernelFor<OpTag>::type;
+using reduction_kernel_for_t = ReductionKernelFor<OpTag>::type;
 
 template <typename T, class Kernel>
 void reduction_scalar_fallback(T *out, const T *operand,
@@ -107,7 +107,7 @@ template <typename T, class OpTag>
 void reduction(T *out, const T *operand, std::size_t out_size,
                const planning::ReductionContext &ctx) {
    using Reduction = detail::ReductionKernelFor<OpTag>;
-   using Kernel = typename Reduction::type;
+   using Kernel = Reduction::type;
    using Segment = dense::iter::DenseSegmentView<1, 1>;
 
    const auto execute_segment = [](const Segment &segment) {
@@ -126,11 +126,11 @@ void reduction(T *out, const T *operand, std::size_t out_size,
    const dense::iter::DenseIterPlanView view =
        dense::iter::dense_iter_view(ctx.plan);
 
-   std::array<std::byte *, 1> outputs{
+   const std::array<std::byte *, 1> outputs{
        reinterpret_cast<std::byte *>(out),
    };
 
-   std::array<const std::byte *, 1> inputs{
+   const std::array<const std::byte *, 1> inputs{
        reinterpret_cast<const std::byte *>(operand),
    };
 

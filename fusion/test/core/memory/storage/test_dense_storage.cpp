@@ -8,7 +8,7 @@
 
 TEST(DenseStorageTest, construct_from_count_allocates_requested_elements) {
    CountingAllocator alloc;
-   std::vector<std::size_t> shape{2, 3};
+   const std::vector<std::size_t> shape{2, 3};
    NDTensorStorage<float> storage(shape, 6, Device{DeviceType::CPU, 0}, &alloc);
 
    EXPECT_NE(storage.data_ptr(), nullptr);
@@ -21,27 +21,27 @@ TEST(DenseStorageTest, construct_from_count_allocates_requested_elements) {
 
 TEST(DenseStorageTest, size_returns_element_count) {
    CountingAllocator alloc;
-   std::vector<std::size_t> shape{4};
-   std::vector<float> values{2, 3, 5, 7};
-   NDTensorStorage<float> storage(shape, values, Device{DeviceType::CPU, 0},
-                                  &alloc);
+   const std::vector<std::size_t> shape{4};
+   const std::vector<float> values{2, 3, 5, 7};
+   const NDTensorStorage<float> storage(shape, values,
+                                        Device{DeviceType::CPU, 0}, &alloc);
    EXPECT_EQ(storage.size(), values.size());
 }
 
 TEST(DenseStorageTest, device_returns_constructor_device) {
    CountingAllocator alloc;
-   std::vector<std::size_t> shape{4};
-   std::vector<float> values{2, 3, 5, 7};
-   Device device{DeviceType::CPU, 0};
-   NDTensorStorage<float> storage(shape, values, device, &alloc);
+   const std::vector<std::size_t> shape{4};
+   const std::vector<float> values{2, 3, 5, 7};
+   const Device device{DeviceType::CPU, 0};
+   const NDTensorStorage<float> storage(shape, values, device, &alloc);
    EXPECT_EQ(storage.device(), device);
 }
 
 TEST(DenseStorageTest, data_accessor_returns_underlying_buffer) {
    CountingAllocator alloc;
-   std::vector<std::size_t> shape{4};
-   std::vector<float> values{2, 3, 5, 7};
-   Device device{DeviceType::CPU, 0};
+   const std::vector<std::size_t> shape{4};
+   const std::vector<float> values{2, 3, 5, 7};
+   const Device device{DeviceType::CPU, 0};
    NDTensorStorage<float> storage(shape, values, device, &alloc);
 
    TensorBuffer &buffer = storage.data();
@@ -53,9 +53,9 @@ TEST(DenseStorageTest, data_accessor_returns_underlying_buffer) {
 
 TEST(DenseStorageTest, const_data_ptr_returns_typed_pointer) {
    CountingAllocator alloc;
-   std::vector<std::size_t> shape{4};
+   const std::vector<std::size_t> shape{4};
    std::vector<float> values{2, 3, 5, 7};
-   Device device{DeviceType::CPU, 0};
+   const Device device{DeviceType::CPU, 0};
    NDTensorStorage<float> storage(shape, values, device, &alloc);
 
    const float *ptr = storage.data_ptr();
@@ -69,10 +69,10 @@ TEST(DenseStorageTest, const_data_ptr_returns_typed_pointer) {
 TEST(DenseStorageTest, destructor_returns_memory_to_allocator) {
    CountingAllocator alloc;
    {
-      std::vector<std::size_t> shape{4};
-      std::vector<float> values{2, 3, 5, 7};
-      Device device{DeviceType::CPU, 0};
-      NDTensorStorage<float> storage(shape, values, device, &alloc);
+      const std::vector<std::size_t> shape{4};
+      const std::vector<float> values{2, 3, 5, 7};
+      const Device device{DeviceType::CPU, 0};
+      const NDTensorStorage<float> storage(shape, values, device, &alloc);
 
       EXPECT_EQ(alloc.allocate_calls(), 1);
       EXPECT_EQ(alloc.deallocate_calls(), 0);

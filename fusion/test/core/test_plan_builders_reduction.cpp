@@ -8,7 +8,7 @@
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_keepdim_false_reduces_middle_axis) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -19,7 +19,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -30,7 +30,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::planning::ReductionPlan plan =
+   const fusion::planning::ReductionPlan plan =
        fusion::planning::make_reduction_plan({out, in}, 1, false);
 
    EXPECT_EQ(plan.exec.core.num_operands, 2);
@@ -43,7 +43,7 @@ TEST(TensorPlanReductionTest,
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_keepdim_true_reduces_middle_axis) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 1, 4},
        .strides = {4, 1, 1},
        .itemsize = sizeof(float),
@@ -54,7 +54,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -65,7 +65,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::planning::ReductionPlan plan =
+   const fusion::planning::ReductionPlan plan =
        fusion::planning::make_reduction_plan({out, in}, 1, true);
 
    EXPECT_EQ(plan.exec.core.num_operands, 2);
@@ -78,7 +78,7 @@ TEST(TensorPlanReductionTest,
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_keepdim_true_rejects_bad_out_shape) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 4},
        .strides = {4, 1, 1},
        .itemsize = sizeof(float),
@@ -89,7 +89,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -105,7 +105,7 @@ TEST(TensorPlanReductionTest,
 }
 
 TEST(TensorPlanReductionTest, make_reduction_plan_normalises_negative_axis) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -116,7 +116,7 @@ TEST(TensorPlanReductionTest, make_reduction_plan_normalises_negative_axis) {
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -127,8 +127,9 @@ TEST(TensorPlanReductionTest, make_reduction_plan_normalises_negative_axis) {
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::planning::ReductionPlan plan = fusion::planning::make_reduction_plan(
-       {out, in}, static_cast<std::size_t>(-1), false);
+   const fusion::planning::ReductionPlan plan =
+       fusion::planning::make_reduction_plan(
+           {out, in}, static_cast<std::size_t>(-1), false);
 
    EXPECT_EQ(plan.reduction_axis, 2);
    EXPECT_EQ(plan.exec.core.out_shape, (std::vector<std::size_t>{2, 3}));
@@ -136,7 +137,7 @@ TEST(TensorPlanReductionTest, make_reduction_plan_normalises_negative_axis) {
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_builds_independent_loops_then_reduction_loop) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -147,7 +148,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -176,7 +177,7 @@ TEST(TensorPlanReductionTest,
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_sets_stride_bytes_for_keepdim_false) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -187,7 +188,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -200,7 +201,7 @@ TEST(TensorPlanReductionTest,
 
    fusion::planning::ReductionPlan plan =
        fusion::planning::make_reduction_plan({out, in}, 1, false);
-   fusion::planning::DenseTraversalPlan dense =
+   const fusion::planning::DenseTraversalPlan dense =
        std::get<fusion::planning::DenseTraversalPlan>(plan.exec.traversal);
    ASSERT_EQ(dense.loop.size(), 3);
    ASSERT_EQ(plan.exec.access.operands.size(), 2);
@@ -216,7 +217,7 @@ TEST(TensorPlanReductionTest,
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_sets_stride_bytes_for_keepdim_true) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 1, 4},
        .strides = {4, 4, 1},
        .itemsize = sizeof(float),
@@ -227,7 +228,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -240,7 +241,7 @@ TEST(TensorPlanReductionTest,
 
    fusion::planning::ReductionPlan plan =
        fusion::planning::make_reduction_plan({out, in}, 1, true);
-   fusion::planning::DenseTraversalPlan dense =
+   const fusion::planning::DenseTraversalPlan dense =
        std::get<fusion::planning::DenseTraversalPlan>(plan.exec.traversal);
    ASSERT_EQ(dense.loop.size(), 3);
    ASSERT_EQ(plan.exec.access.operands.size(), 2);
@@ -255,7 +256,7 @@ TEST(TensorPlanReductionTest,
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_reducing_first_axis_without_keepdim_is_valid) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {3, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -266,7 +267,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -294,7 +295,7 @@ TEST(TensorPlanReductionTest,
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_reducing_last_axis_without_keepdim_is_valid) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -305,7 +306,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -336,7 +337,7 @@ TEST(TensorPlanReductionTest, make_reduction_plan_rejects_empty_descs) {
 }
 
 TEST(TensorPlanReductionTest, make_reduction_plan_rejects_axis_out_of_range) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -347,7 +348,7 @@ TEST(TensorPlanReductionTest, make_reduction_plan_rejects_axis_out_of_range) {
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -364,7 +365,7 @@ TEST(TensorPlanReductionTest, make_reduction_plan_rejects_axis_out_of_range) {
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_rejects_keepdim_false_with_wrong_output_rank) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 1, 4},
        .strides = {4, 4, 1},
        .itemsize = sizeof(float),
@@ -375,7 +376,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -392,7 +393,7 @@ TEST(TensorPlanReductionTest,
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_rejects_keepdim_true_with_wrong_output_rank) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -403,7 +404,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -421,7 +422,7 @@ TEST(TensorPlanReductionTest,
 TEST(
     TensorPlanReductionTest,
     make_reduction_plan_rejects_keepdim_true_when_reduced_axis_not_one_in_output) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -432,7 +433,7 @@ TEST(
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -448,7 +449,7 @@ TEST(
 }
 
 TEST(TensorPlanReductionTest, make_reduction_plan_rejects_mixed_itemsize) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -459,7 +460,7 @@ TEST(TensorPlanReductionTest, make_reduction_plan_rejects_mixed_itemsize) {
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in{
+   const fusion::fuir::OperandDescription in{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(double),
@@ -476,7 +477,7 @@ TEST(TensorPlanReductionTest, make_reduction_plan_rejects_mixed_itemsize) {
 
 TEST(TensorPlanReductionTest,
      make_reduction_plan_rejects_input_rank_mismatch_across_inputs) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -487,7 +488,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in0{
+   const fusion::fuir::OperandDescription in0{
        .shape = {2, 3, 4},
        .strides = {12, 4, 1},
        .itemsize = sizeof(float),
@@ -498,7 +499,7 @@ TEST(TensorPlanReductionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription in1{
+   const fusion::fuir::OperandDescription in1{
        .shape = {3, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),

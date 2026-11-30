@@ -23,7 +23,7 @@ template <typename T> struct Sum {
       const ReductionParam &p =
           std::any_cast<const ReductionParam &>(input.op_param);
       context.save("x", x);
-      Tensor<T> y = x.sum(p.reduction_axis, p.keepdim);
+      const Tensor<T> y = x.sum(p.reduction_axis, p.keepdim);
       Out out;
       out.push_back(y);
       return out;

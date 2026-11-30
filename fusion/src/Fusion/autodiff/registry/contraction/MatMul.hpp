@@ -35,7 +35,7 @@ template <typename T> struct MatMul {
       const std::size_t K_x = x.shape().back();
       const std::size_t K_y = y.shape()[y.rank() - 2];
       FUSION_CHECK(K_x == K_y, "MatMul: inner dims mismatch");
-      Tensor<T> z = x.matmul(y);
+      const Tensor<T> z = x.matmul(y);
       Out out;
       out.push_back(z);
       return out;
@@ -51,10 +51,10 @@ template <typename T> struct MatMul {
       const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(), "MatMul::backward: upstream grad is empty");
       FUSION_CHECK(x.rank() >= 2 && y.rank() >= 2, "MatMul: rank must be >= 2");
-      Tensor<T> yT = transpose_last2<T>(y);
-      Tensor<T> xT = transpose_last2<T>(x);
-      Tensor<T> gx = g0.matmul(yT);
-      Tensor<T> gy = xT.matmul(g0);
+      const Tensor<T> yT = transpose_last2<T>(y);
+      const Tensor<T> xT = transpose_last2<T>(x);
+      const Tensor<T> gx = g0.matmul(yT);
+      const Tensor<T> gy = xT.matmul(g0);
       GradIn g;
       g.push_back(gx);
       g.push_back(gy);

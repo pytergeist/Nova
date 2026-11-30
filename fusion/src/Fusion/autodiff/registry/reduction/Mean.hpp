@@ -23,7 +23,7 @@ template <typename T> struct Mean {
       context.save("x", x);
       const ReductionParam &p =
           std::any_cast<const ReductionParam &>(input.op_param);
-      Tensor<T> y = x.mean(p.reduction_axis, p.keepdim);
+      const Tensor<T> y = x.mean(p.reduction_axis, p.keepdim);
       Out out;
       out.push_back(x);
       return out;
@@ -46,7 +46,7 @@ template <typename T> struct Mean {
 
          gx = g0;
       }
-      Tensor<T> gy = gx * (1.0 / x.size());
+      const Tensor<T> gy = gx * (1.0 / x.size());
       GradIn g;
       g.push_back(gy);
       return g;

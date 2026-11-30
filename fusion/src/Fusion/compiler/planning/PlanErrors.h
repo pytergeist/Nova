@@ -35,9 +35,9 @@ constexpr error::ErrorCode
 planning_error(const PlanningError detail,
                const error::ErrorCategory category) noexcept {
    return error::ErrorCode{
-       error::ErrorDomain::Planning,
-       category,
-       static_cast<std::uint16_t>(detail),
+       .domain = error::ErrorDomain::Planning,
+       .category = category,
+       .detail = static_cast<std::uint16_t>(detail),
    };
 }
 

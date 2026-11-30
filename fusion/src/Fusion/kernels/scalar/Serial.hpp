@@ -17,7 +17,7 @@ void transpose(const DenseTensor<T> &t1, const std::vector<size_t> &shape,
                std::vector<T> &res) {
    for (std::size_t i = 0; i < shape[0]; i++) {
       for (std::size_t j = 0; j < shape[1]; j++) {
-         res[j * shape[0] + i] = t1[i * shape[1] + j];
+         res[(j * shape[0]) + i] = t1[(i * shape[1]) + j];
       }
    }
 }
@@ -36,8 +36,9 @@ get_contiguous_strides(const std::vector<size_t> &shape) {
 
 inline std::size_t normalise_axis(int axis, size_t ndim) {
    const int nd = static_cast<int>(ndim);
-   if (axis < -nd || axis >= nd)
+   if (axis < -nd || axis >= nd) {
       throw std::runtime_error("input axis out of range");
+   }
    return static_cast<size_t>(axis < 0 ? nd + axis : axis);
 }
 
@@ -50,8 +51,8 @@ inline std::vector<size_t> linear_to_coord(size_t idx, size_t stride1,
    // for L = 7, s1 = 4, s2 = 1, dim1 = 3, dim2 = 4
    // i_0 = [7//4] % 3 = 1
    // i_1 = [7//1] % 4 = 3
-   size_t c0 = static_cast<size_t>(std::floor(idx / stride1)) % dim1;
-   size_t c1 = static_cast<size_t>(std::floor(idx / stride2)) % dim2;
+   const size_t c0 = static_cast<size_t>(std::floor(idx / stride1)) % dim1;
+   const size_t c1 = static_cast<size_t>(std::floor(idx / stride2)) % dim2;
    std::vector<size_t> dst{c0, c1};
    return dst;
 }
@@ -71,8 +72,9 @@ inline std::vector<size_t> unravel_idx(size_t idx,
 inline std::size_t ravel_idx(const std::vector<size_t> &coord,
                              const std::vector<size_t> &strides) {
    size_t idx = 0;
-   for (size_t k = 0; k < coord.size(); k++)
+   for (size_t k = 0; k < coord.size(); k++) {
       idx += coord[k] * strides[k];
+   }
    return idx;
 }
 
@@ -84,8 +86,8 @@ inline std::size_t coord_to_linear(std::vector<size_t> &coords,
    // L = i * s_i + j * s_j
    // for c(i, j) = (1, 3) and s(i, j) = (4, 1)
    // L = 1 * 4 + 3 * 1 = 7]
-   size_t Lidx =
-       strides[axis1] * coords[axis1] + strides[axis2] * coords[axis2];
+   const size_t Lidx =
+       (strides[axis1] * coords[axis1]) + (strides[axis2] * coords[axis2]);
    return Lidx;
 }
 
@@ -110,9 +112,8 @@ std::vector<T> swapaxes(const DenseTensor<T> &a,
    std::swap(new_shape[axis1], new_shape[axis2]);
    const std::vector<size_t> new_strides = get_contiguous_strides(new_shape);
 
-   const size_t size =
-       std::accumulate(shape.begin(), shape.end(), static_cast<size_t>(1),
-                       std::multiplies<size_t>());
+   const size_t size = std::accumulate(
+       shape.begin(), shape.end(), static_cast<size_t>(1), std::multiplies<>());
 
    std::vector<T> out(size);
    for (size_t i = 0; i < size; ++i) {
@@ -143,7 +144,7 @@ std::vector<T> diagonal2D(const DenseTensor<T> &a,
    std::vector<T> out(n);
 
    for (size_t i = 0; i < n; i++) {
-      out[i] = a[i * static_cast<size_t>(cols) + i];
+      out[i] = a[(i * static_cast<size_t>(cols)) + i];
    }
    return out;
 }

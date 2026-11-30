@@ -23,7 +23,7 @@ inline void *aligned_alloc_bytes(size_t alignment, size_t size) {
    }
 
    void *p = nullptr;
-   int rc = posix_memalign(&p, alignment, size);
+   const int rc = posix_memalign(&p, alignment, size);
    if (rc != 0 || !p) {
       throw std::bad_alloc();
    }
@@ -40,8 +40,9 @@ class TensorBuffer {
 
    static TensorBuffer allocate_with(IAllocator *alloc, std::size_t size_bytes,
                                      Alignment alignment = Alignment{64}) {
-      if (size_bytes == 0)
+      if (size_bytes == 0) {
          return {};
+      }
       FUSION_CHECK(alloc != nullptr, "allocate_with: allocator is null");
       void *p = alloc->allocate(size_bytes, alignment);
       return TensorBuffer(p, size_bytes, alignment, alloc);
@@ -106,14 +107,16 @@ class TensorBuffer {
 
    template <typename T>
    void copy_from(const std::vector<T> &src, std::size_t dst_elem_offset = 0) {
-      if (size_bytes() == 0 || src.empty())
+      if (size_bytes() == 0 || src.empty()) {
          throw std::out_of_range("copy_from: dst buffer or src is empty");
+      }
 
       const std::size_t needed_bytes =
           (dst_elem_offset + src.size()) * sizeof(T);
-      if (needed_bytes > size_bytes())
+      if (needed_bytes > size_bytes()) {
          throw std::out_of_range(
              "copy_from: dst buffer too small for copy (with offset)");
+      }
 
       std::memcpy(data_ptr<T>(dst_elem_offset), src.data(),
                   src.size() * sizeof(T));
@@ -140,8 +143,9 @@ class TensorBuffer {
       size_t alignment{};
 
       void operator()(void *p) const noexcept {
-         if (!p)
+         if (!p) {
             return;
+         }
          if (alloc) {
             alloc->deallocate(p);
          } else {
@@ -159,8 +163,9 @@ class TensorBuffer {
    IAllocator *allocator_{nullptr};
 
    TensorBuffer(void *raw, size_t size, size_t alignment, IAllocator *alloc)
-       : ptr_(raw, Deleter{alloc, size, alignment}), size_(size),
-         alignment_(alignment) {};
+       : ptr_(raw,
+              Deleter{.alloc = alloc, .size = size, .alignment = alignment}),
+         size_(size), alignment_(alignment) {};
 };
 
 #endif // TENSOR_BUFFER_H

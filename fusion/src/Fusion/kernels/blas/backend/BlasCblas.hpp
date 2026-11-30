@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <type_traits>
 
-#if defined(__APPLE__)
+#ifdef __APPLE__
 #ifndef ACCELERATE_NEW_LAPACK
 #define ACCELERATE_NEW_LAPACK 1
 #endif
@@ -26,14 +26,17 @@ inline void batched_gemm_rowmajor_nn(const float *baseA, const float *baseB,
                                      float *baseC, int m, int n, int k,
                                      std::size_t batch, float alpha,
                                      float beta) {
-   const std::size_t Asz = std::size_t(m) * std::size_t(k);
-   const std::size_t Bsz = std::size_t(k) * std::size_t(n);
-   const std::size_t Csz = std::size_t(m) * std::size_t(n);
+   const std::size_t Asz =
+       static_cast<std::size_t>(m) * static_cast<std::size_t>(k);
+   const std::size_t Bsz =
+       static_cast<std::size_t>(k) * static_cast<std::size_t>(n);
+   const std::size_t Csz =
+       static_cast<std::size_t>(m) * static_cast<std::size_t>(n);
 
    for (std::size_t b = 0; b < batch; ++b) {
-      const float *A = baseA + b * Asz;
-      const float *B = baseB + b * Bsz;
-      float *C = baseC + b * Csz;
+      const float *A = baseA + (b * Asz);
+      const float *B = baseB + (b * Bsz);
+      float *C = baseC + (b * Csz);
       gemm_rowmajor_nn(A, B, C, m, n, k, alpha, beta);
    }
 }

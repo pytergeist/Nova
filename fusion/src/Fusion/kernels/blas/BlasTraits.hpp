@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <type_traits>
+#include <utility>
 
 #include "Fusion/compiler/planning/PlanBuilders.h"
 #include "Fusion/kernels/blas/BlasTags.hpp"
@@ -13,10 +14,14 @@ namespace fusion::blas {
 template <class Tag, typename T> struct blas_traits {
    static constexpr bool available = false;
 
-   static bool can_execute(const planning::GemmLikeDesc &) { return false; }
+   static bool can_execute(const planning::GemmLikeDesc & /*unused*/) {
+      return false;
+   }
 
-   static void execute(const T *, const T *, T *,
-                       const planning::GemmLikeDesc &, T, T) {
+   static void execute(const T * /*unused*/, const T * /*unused*/,
+                       T * /*unused*/,
+                       const planning::GemmLikeDesc & /*unused*/, T /*unused*/,
+                       T /*unused*/) {
       // no-op default; should never be called when available==false
    }
 };
@@ -27,8 +32,9 @@ template <typename T> struct blas_traits<BatchedGemmBLAS, T> {
    static constexpr bool available = std::is_same_v<T, float>;
 
    static bool can_execute(const planning::GemmLikeDesc &g) {
-      if constexpr (!available)
+      if constexpr (!available) {
          return false;
+      }
 
       const bool no_trans = (!g.a_transpose && !g.b_transpose);
 
@@ -38,13 +44,13 @@ template <typename T> struct blas_traits<BatchedGemmBLAS, T> {
       //   A[M,K]: cs=1, rs=K
       //   B[K,N]: cs=1, rs=N
       const bool out_rowmajor_contig =
-          (g.out_cs == 1) && (g.out_rs == static_cast<std::int64_t>(g.N));
+          (g.out_cs == 1) && (std::cmp_equal(g.out_rs, g.N));
 
       const bool a_rowmajor_contig =
-          (g.a_cs == 1) && (g.a_rs == static_cast<std::int64_t>(g.K));
+          (g.a_cs == 1) && (std::cmp_equal(g.a_rs, g.K));
 
       const bool b_rowmajor_contig =
-          (g.b_cs == 1) && (g.b_rs == static_cast<std::int64_t>(g.N));
+          (g.b_cs == 1) && (std::cmp_equal(g.b_rs, g.N));
 
       const bool ok = no_trans && out_rowmajor_contig && a_rowmajor_contig &&
                       b_rowmajor_contig;

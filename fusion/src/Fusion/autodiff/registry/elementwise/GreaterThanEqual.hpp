@@ -26,7 +26,7 @@ template <typename T> struct GreaterThanEqual {
       context.save("y", y);
       FUSION_CHECK(x.size() == y.size(),
                    "GreaterThanEqual: input size mismatch");
-      Tensor<T> z = x >= y;
+      const Tensor<T> z = x >= y;
       Out out;
       out.push_back(z);
       return out;
@@ -45,8 +45,8 @@ template <typename T> struct GreaterThanEqual {
       const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(),
                    "GreaterThan::backward: upstream grad is empty");
-      Tensor<T> gx = zeros_like(x);
-      Tensor<T> gy = zeros_like(y);
+      const Tensor<T> gx = zeros_like(x);
+      const Tensor<T> gy = zeros_like(y);
       GradIn g;
       g.push_back(gx);
       g.push_back(gy);

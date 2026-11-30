@@ -12,8 +12,8 @@
 namespace fusion::dense::iter {
 struct DenseIterPlanView {
    std::size_t num_operands{};
-   std::span<const lowering::LoopDim> loop{};
-   std::span<const lowering::OperandAccess> operands{};
+   std::span<const lowering::LoopDim> loop;
+   std::span<const lowering::OperandAccess> operands;
 };
 
 template <typename IterPlan>

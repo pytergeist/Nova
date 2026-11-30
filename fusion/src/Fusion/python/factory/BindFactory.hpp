@@ -16,7 +16,7 @@ namespace py = pybind11;
 // and adds functions fill, zeros, ones, etc. under fusion.random
 
 template <typename T> void bind_factory(py::module_ &m, const char *name) {
-   std::string doc =
+   const std::string doc =
        std::string("factory functions for Tensor<") + typeid(T).name() + ">";
 
    auto submod = m.def_submodule(name, doc.c_str());

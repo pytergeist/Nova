@@ -26,18 +26,18 @@ TEST(DenseIterTest, for_each_outer_then_inner_with_zero_dim_calls_inner_once) {
       std::span<const fusion::lowering::OperandAccess> operands;
    };
 
-   fusion::dense::iter::DenseIterPlanView view =
+   const fusion::dense::iter::DenseIterPlanView view =
        fusion::dense::iter::dense_iter_view(plan);
 
    float out = 0.0;
    float a = 1.0;
    float b = 1.0;
 
-   std::array<std::byte *, 1> outputs{
+   const std::array<std::byte *, 1> outputs{
        reinterpret_cast<std::byte *>(&out),
    };
 
-   std::array<const std::byte *, 2> inputs{
+   const std::array<const std::byte *, 2> inputs{
        reinterpret_cast<const std::byte *>(&a),
        reinterpret_cast<const std::byte *>(&b),
    };
@@ -76,7 +76,7 @@ TEST(DenseIterTest, for_each_outer_then_inner_2_dim_calls_inner_per_outer_row) {
    };
 
    plan.exec.access.operands.resize(3);
-   fusion::dense::iter::DenseIterPlanView view =
+   const fusion::dense::iter::DenseIterPlanView view =
        fusion::dense::iter::dense_iter_view(plan);
 
    for (auto &access : plan.exec.access.operands) {
@@ -88,21 +88,21 @@ TEST(DenseIterTest, for_each_outer_then_inner_2_dim_calls_inner_per_outer_row) {
    }
 
    TensorBuffer out;
-   out.allocate_elements_with<float>(&default_allocator(), 6);
+   TensorBuffer::allocate_elements_with<float>(&default_allocator(), 6);
    TensorBuffer a;
-   a.allocate_elements_with<float>(&default_allocator(), 6);
+   TensorBuffer::allocate_elements_with<float>(&default_allocator(), 6);
    TensorBuffer b;
-   b.allocate_elements_with<float>(&default_allocator(), 6);
+   TensorBuffer::allocate_elements_with<float>(&default_allocator(), 6);
 
    float *outp = out.data<float>();
-   float *ap = a.data<float>();
-   float *bp = b.data<float>();
+   const float *ap = a.data<float>();
+   const float *bp = b.data<float>();
 
-   std::array<std::byte *, 1> outputs{
+   const std::array<std::byte *, 1> outputs{
        reinterpret_cast<std::byte *>(&outp),
    };
 
-   std::array<const std::byte *, 2> inputs{
+   const std::array<const std::byte *, 2> inputs{
        reinterpret_cast<const std::byte *>(&ap),
        reinterpret_cast<const std::byte *>(&bp),
    };

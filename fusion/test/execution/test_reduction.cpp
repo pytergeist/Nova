@@ -30,7 +30,7 @@ TEST(ExecutionCPUReductionTest,
                         DType::FLOAT32, Device{DeviceType::CPU, 0});
    DenseTensor<float> out({1}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::ReductionContext ctx =
+   const fusion::planning::ReductionContext ctx =
        fusion::planning::make_reduction_context(
            a, fusion::planning::kGlobalReduceAxis, false);
    ASSERT_TRUE(ctx.fastpath);
@@ -56,7 +56,7 @@ TEST(ExecutionCPUReductionTest,
                         DType::FLOAT32, Device{DeviceType::CPU, 0});
    DenseTensor<float> out({2}, DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::ReductionContext ctx =
+   const fusion::planning::ReductionContext ctx =
        fusion::planning::make_reduction_context(a, 1, false);
    ASSERT_FALSE(ctx.fastpath);
    ASSERT_EQ(ctx.out_shape, (std::vector<std::size_t>{2}));

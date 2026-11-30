@@ -14,13 +14,13 @@ template <typename T> class ThreadSafeQueue {
    ThreadSafeQueue() = default;
 
    void push(const T &value) {
-      std::lock_guard<std::mutex> lock(mutex_);
+      std::scoped_lock lock(mutex_);
       queue_.push(value);
       condition_.notify_one();
    }
 
    void push(T &&value) {
-      std::lock_guard<std::mutex> lock(mutex_);
+      const std::scoped_lock lock(mutex_);
       queue_.push(std::move(value));
       condition_.notify_one();
    }
@@ -34,7 +34,7 @@ template <typename T> class ThreadSafeQueue {
    }
 
    bool try_pop(T &value) {
-      std::unique_lock<std::mutex> lock(mutex_);
+      const std::unique_lock<std::mutex> lock(mutex_);
       if (queue_.empty()) {
          return false;
       }
@@ -55,7 +55,7 @@ template <typename T> class ThreadSafeQueue {
    }
 
    bool empty() const {
-      std::lock_guard<std::mutex> lock(mutex_);
+      std::scoped_lock lock(mutex_);
       return queue_.empty();
    }
 };

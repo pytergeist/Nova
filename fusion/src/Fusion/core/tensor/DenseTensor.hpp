@@ -54,7 +54,7 @@ template <typename T> class DenseTensor {
        : shape_(std::move(shape)), dtype_(dtype), device_(device) {
       FUSION_CHECK(device.is_cpu(), "Unsupported device type");
       FUSION_CHECK(!shape_.empty(), "Tensor: empty shape");
-      std::size_t sz = set_contiguous_strides();
+      const std::size_t sz = set_contiguous_strides();
       FUSION_CHECK(data.size() == sz, "Tensor: data size != product(shape)");
       auto *alloc = allocator ? allocator : &default_allocator();
       storage_ = make_storage_with_data(shape_, data, device_, alloc);
@@ -65,7 +65,7 @@ template <typename T> class DenseTensor {
        : shape_(std::move(shape)), dtype_(dtype), device_(device) {
       FUSION_CHECK(device.is_cpu(), "Unsupported device type");
       FUSION_CHECK(!shape_.empty(), "Tensor: empty shape");
-      std::size_t sz = set_contiguous_strides();
+      const std::size_t sz = set_contiguous_strides();
       auto *alloc = allocator ? allocator : &default_allocator();
       storage_ = make_storage(shape_, sz, device_, alloc);
    }
@@ -278,7 +278,7 @@ template <typename T> class DenseTensor {
                os << ", ";
             }
          }
-         os << ")" << std::endl;
+         os << ")" << '\n';
       } else {
          os << "Tensor(unsupported storage type)";
       }
@@ -300,8 +300,8 @@ template <typename T> class DenseTensor {
 
  protected:
    std::shared_ptr<ITensorStorage<T>> storage_;
-   std::vector<std::size_t> shape_{};
-   std::vector<std::int64_t> strides_{};
+   std::vector<std::size_t> shape_;
+   std::vector<std::int64_t> strides_;
    bool is_view_{false};
    std::size_t storage_offset_elems_{0};
    DType dtype_;
@@ -320,11 +320,11 @@ template <typename T> class DenseTensor {
       if (device.is_cpu()) {
          return std::make_shared<NDTensorStorage<T>>(shape, count, device,
                                                      alloc);
-      } else if (device.is_gpu() || device.is_cuda()) {
-         throw std::runtime_error("GPU is not supported yes");
-      } else {
-         throw std::runtime_error("Unsupported device");
       }
+      if (device.is_gpu() || device.is_cuda()) {
+         throw std::runtime_error("GPU is not supported yes");
+      }
+      throw std::runtime_error("Unsupported device");
    }
 
    std::shared_ptr<ITensorStorage<T>>

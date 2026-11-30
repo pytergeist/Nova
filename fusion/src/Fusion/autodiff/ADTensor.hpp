@@ -33,8 +33,8 @@ template <typename T> class ADTensor {
 
    ADTensor() : base_(), requires_grad_(false) {}
 
-   explicit ADTensor(const Base &base, bool requires_grad = false)
-       : base_(base), requires_grad_(requires_grad) {}
+   explicit ADTensor(Base base, bool requires_grad = false)
+       : base_(std::move(base)), requires_grad_(requires_grad) {}
 
    explicit ADTensor(std::vector<std::size_t> shape, std::vector<T> data,
                      DType dtype, Device device, bool requires_grad = false,
@@ -104,7 +104,7 @@ template <typename T> class ADTensor {
 
    void backward() {
       Engine<T> &eng = AutodiffContext<T>::get();
-      ValueID vid = ensure_vid();
+      const ValueID vid = ensure_vid();
       eng.backward(vid);
    }
 
@@ -117,48 +117,48 @@ template <typename T> class ADTensor {
       if (!store.has(grad_slot_id_)) {
          return std::nullopt;
       }
-      Tensor<T> grad = store.get(grad_slot_id_);
+      const Tensor<T> grad = store.get(grad_slot_id_);
       return ADTensor<T>(grad, false);
    }
 
    ADTensor operator+(const T scalar) const {
-      ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
+      const ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
       return apply_binary_op<Add<T>>(
           other, [](const Base &x, const Base &y) { return x + y; });
    }
 
    ADTensor operator-(const T scalar) const {
-      ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
+      const ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
       return apply_binary_op<Subtract<T>>(
           other, [](const Base &x, const Base &y) { return x - y; });
    }
 
    ADTensor operator/(const T scalar) const {
-      ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
+      const ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
       return apply_binary_op<Divide<T>>(
           other, [](const Base &x, const Base &y) { return x / y; });
    }
 
    ADTensor operator*(const T scalar) const {
-      ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
+      const ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
       return apply_binary_op<Multiply<T>>(
           other, [](const Base &x, const Base &y) { return x * y; });
    }
 
    ADTensor operator>=(const T scalar) const {
-      ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
+      const ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
       return apply_binary_op<GreaterThanEqual<T>>(
           other, [](const Base &x, const Base &y) { return x >= y; });
    }
 
    ADTensor maximum(const T scalar) const {
-      ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
+      const ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
       return apply_binary_op<Maximum<T>>(
           other, [](const Base &x, const Base &y) { return x.maximum(y); });
    }
 
    ADTensor pow(const T scalar) const {
-      ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
+      const ADTensor other = ad_scalar_t(scalar, base_.dtype(), base_.device());
       return apply_binary_op<Pow<T>>(
           other, [](const Base &x, const Base &y) { return x.pow(y); });
    }
@@ -226,7 +226,7 @@ template <typename T> class ADTensor {
    }
 
    ADTensor sum(const std::size_t axis, const bool keepdim) const {
-      ReductionParam rp{.reduction_axis = axis, .keepdim = keepdim};
+      const ReductionParam rp{.reduction_axis = axis, .keepdim = keepdim};
       return apply_unary_op<Sum<T>, ReductionParam>(
           rp, [](const Base &x, const ReductionParam &p) {
              return x.sum(p.reduction_axis, p.keepdim);
@@ -234,7 +234,7 @@ template <typename T> class ADTensor {
    }
 
    ADTensor mean(const std::size_t axis, const bool keepdim) const {
-      ReductionParam rp{.reduction_axis = axis, .keepdim = keepdim};
+      const ReductionParam rp{.reduction_axis = axis, .keepdim = keepdim};
       return apply_unary_op<Mean<T>, ReductionParam>(
           rp, [](const Base &x, const ReductionParam &p) {
              return x.mean(p.reduction_axis, p.keepdim);
@@ -243,7 +243,7 @@ template <typename T> class ADTensor {
 
    ADTensor swapaxes(int axis1, int axis2) const {
       using SwapAxesOp = SwapAxes<T>;
-      SwapAxesParam sp{.axis1 = axis1, .axis2 = axis2};
+      const SwapAxesParam sp{.axis1 = axis1, .axis2 = axis2};
       return apply_unary_op<SwapAxesOp, SwapAxesParam>(
           sp, [](const Base &x, const SwapAxesParam &p) {
              return x.swapaxes(p.axis1, p.axis2);
@@ -293,9 +293,9 @@ template <typename T> class ADTensor {
              const Base &xb = x.base();
              const Base &yb = y.base();
 
-             Base out = ff(xb, yb);
+             const Base out = ff(xb, yb);
 
-             bool req_grad = grad_flow(x, y) && autodiff::grad_enabled();
+             const bool req_grad = grad_flow(x, y) && autodiff::grad_enabled();
              return ADTensor(std::move(out), req_grad);
           });
    }
@@ -306,8 +306,8 @@ template <typename T> class ADTensor {
       F ff = std::forward<F>(f);
       return autodiff::unary<T, Op>(self, [&](const ADTensor &x) {
          const Base &xb = x.base();
-         Base out = ff(xb);
-         bool req_grad = x.requires_grad() && autodiff::grad_enabled();
+         const Base out = ff(xb);
+         const bool req_grad = x.requires_grad() && autodiff::grad_enabled();
          return ADTensor(std::move(out), req_grad);
       });
    }
@@ -320,8 +320,9 @@ template <typename T> class ADTensor {
       return autodiff::unary<T, Op, Param>(
           self, p, [&](const ADTensor &x, const Param &param) {
              const Base &xb = x.base();
-             Base out = ff(xb, param);
-             bool req_grad = x.requires_grad() && autodiff::grad_enabled();
+             const Base out = ff(xb, param);
+             const bool req_grad =
+                 x.requires_grad() && autodiff::grad_enabled();
              return ADTensor(std::move(out), req_grad);
           });
    }
