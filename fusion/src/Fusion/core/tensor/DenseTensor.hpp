@@ -126,7 +126,10 @@ template <typename T> class DenseTensor {
    std::size_t storage_offset() const noexcept { return storage_offset_elems_; }
 
    T operator[](int idx) const {
-      return storage_->data().template data_as<const T>()[idx];
+      // Hot per-element access; at() is the bounds-checked variant.
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+      return storage_->data()
+          .template as_span<const T>()[static_cast<std::size_t>(idx)];
    }
 
    // Bounds-checked counterpart of operator[].

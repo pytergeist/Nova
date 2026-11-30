@@ -15,6 +15,8 @@
 #include <thread>
 #include <utility>
 
+#include "Fusion/common/StreamArg.hpp"
+
 namespace fusionlog {
 
 enum class Level : std::uint8_t {
@@ -108,7 +110,7 @@ inline void log_line(Level L, const char *file, int line, Args &&...args) {
        << " (tid=" << tid.str() << ") ";
 
    // Variadic message
-   (void)std::initializer_list<int>{((oss << std::forward<Args>(args)), 0)...};
+   (oss << ... << ::fusion::detail::streamable(std::forward<Args>(args)));
 
    // Emit
    const std::scoped_lock lk(log_mutex());

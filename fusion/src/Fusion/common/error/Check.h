@@ -5,6 +5,7 @@
 #include <string>
 #include <utility>
 
+#include "Fusion/common/StreamArg.hpp"
 #include "Fusion/common/error/Error.h"
 #include "Fusion/common/error/ErrorCode.h"
 
@@ -19,7 +20,7 @@ namespace detail {
 
 template <typename... Args> std::string make_message(Args &&...args) {
    std::ostringstream oss;
-   (oss << ... << std::forward<Args>(args));
+   (oss << ... << ::fusion::detail::streamable(std::forward<Args>(args)));
    return oss.str();
 }
 

@@ -43,10 +43,14 @@ void contraction_scalar_fallback(T *out, const T *lhs, const T *rhs,
                                  std::int64_t len) {
    ScalarKernel kernel{};
 
+   // Hot strided loop: strides may be 0 (broadcast) or negative, so this
+   // stays raw pointer indexing; extents come from the validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
    for (std::int64_t i = 0; i < len; ++i) {
       out[i * strides.out] +=
           kernel(lhs[i * strides.lhs], rhs[i * strides.rhs]);
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 template <typename T, class ScalarKernel>

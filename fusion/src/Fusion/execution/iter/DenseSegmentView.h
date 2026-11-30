@@ -55,7 +55,7 @@ struct DenseSegmentView {
    [[nodiscard]] constexpr bool empty() const noexcept { return len <= 0; }
 
    // Hot per-element path: indices are bounded by the loop / validated plan.
-   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,cppcoreguidelines-pro-bounds-constant-array-index,cppcoreguidelines-pro-bounds-pointer-arithmetic)
    template <typename T>
    [[nodiscard]] T *output(std::size_t index) const noexcept {
       return fusion::from_bytes<T>(outputs[index]);
@@ -73,7 +73,7 @@ struct DenseSegmentView {
    constexpr ByteStride input_stride(std::size_t index) const noexcept {
       return input_byte_stride[index];
    }
-   // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+   // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,cppcoreguidelines-pro-bounds-constant-array-index,cppcoreguidelines-pro-bounds-pointer-arithmetic)
 };
 
 } // namespace fusion::dense::iter

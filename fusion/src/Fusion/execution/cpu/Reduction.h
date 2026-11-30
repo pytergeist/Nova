@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 
 #include "Fusion/common/ByteCast.hpp"
 #include "Fusion/compiler/planning/OpContext.h"
@@ -52,9 +53,13 @@ void reduction_scalar_fallback(T *out, const T *operand,
                                std::int64_t len) {
    Kernel kernel{};
 
+   // Hot strided loop: strides may be 0 (broadcast) or negative, so this
+   // stays raw pointer indexing; extents come from the validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
    for (std::int64_t i = 0; i < len; ++i) {
       out[i * strides.out] += kernel(operand[i * strides.operand]);
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 template <typename T, class Kernel>
@@ -146,8 +151,8 @@ void reduction(T *out, const T *operand, std::size_t out_size,
    dense::iter::for_each_outer_then_inner<1, 1>(view, outputs, inputs,
                                                 execute_segment);
 
-   for (std::size_t i = 0; i < out_size; ++i) {
-      out[i] = Reduction::template finalise<T>(out[i], ctx.reduce_len);
+   for (T &value : std::span<T>(out, out_size)) {
+      value = Reduction::template finalise<T>(value, ctx.reduce_len);
    }
 }
 

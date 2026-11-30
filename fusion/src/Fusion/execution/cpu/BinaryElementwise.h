@@ -57,9 +57,13 @@ void binary_scalar_fallback(T *out, const T *lhs, const T *rhs,
                             const int64_t &out_step, const int64_t &lhs_step,
                             const int64_t &rhs_step, const std::size_t len) {
    Kernel kernel{};
+   // Hot strided loop: strides may be 0 (broadcast) or negative, so this
+   // stays raw pointer indexing; extents come from the validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
    for (std::int64_t i = 0; std::cmp_less(i, len); ++i) {
       out[i * out_step] = kernel(lhs[i * lhs_step], rhs[i * rhs_step]);
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 template <typename T, class Kernel>
