@@ -39,14 +39,20 @@ template <> struct ReductionKernelFor<MeanTag> {
 template <class OpTag>
 using reduction_kernel_for_t = ReductionKernelFor<OpTag>::type;
 
+// Element strides of a unary reduction segment.
+struct ReductionStrides {
+   std::int64_t out;
+   std::int64_t operand;
+};
+
 template <typename T, class Kernel>
 void reduction_scalar_fallback(T *out, const T *operand,
-                               std::int64_t out_stride,
-                               std::int64_t operand_stride, std::int64_t len) {
+                               const ReductionStrides strides,
+                               std::int64_t len) {
    Kernel kernel{};
 
    for (std::int64_t i = 0; i < len; ++i) {
-      out[i * out_stride] += kernel(operand[i * operand_stride]);
+      out[i * strides.out] += kernel(operand[i * strides.operand]);
    }
 }
 
@@ -77,8 +83,10 @@ void execute_reduction_segment(
    }
 
    reduction_scalar_fallback<T, Kernel>(
-       out, operand, out_stride.template element_stride<T>(),
-       operand_stride.template element_stride<T>(), segment.len);
+       out, operand,
+       {.out = out_stride.template element_stride<T>(),
+        .operand = operand_stride.template element_stride<T>()},
+       segment.len);
 }
 
 template <typename T>

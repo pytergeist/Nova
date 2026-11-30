@@ -29,15 +29,22 @@ template <class OpTag, class ScalarTag>
 using contraction_scalar_kernel_for_t =
     ContractionKernelFor<OpTag, ScalarTag>::scalar_type;
 
+// Element strides of a binary contraction segment.
+struct ContractionStrides {
+   std::int64_t out;
+   std::int64_t lhs;
+   std::int64_t rhs;
+};
+
 template <typename T, class ScalarKernel>
 void contraction_scalar_fallback(T *out, const T *lhs, const T *rhs,
-                                 std::int64_t out_stride,
-                                 std::int64_t lhs_stride,
-                                 std::int64_t rhs_stride, std::int64_t len) {
+                                 const ContractionStrides strides,
+                                 std::int64_t len) {
    ScalarKernel kernel{};
 
    for (std::int64_t i = 0; i < len; ++i) {
-      out[i * out_stride] += kernel(lhs[i * lhs_stride], rhs[i * rhs_stride]);
+      out[i * strides.out] +=
+          kernel(lhs[i * strides.lhs], rhs[i * strides.rhs]);
    }
 }
 
@@ -62,7 +69,8 @@ void execute_contraction_segment(
        segment.input_stride(1).template element_stride<T>();
 
    contraction_scalar_fallback<T, ScalarKernel>(
-       out, lhs, rhs, out_stride, lhs_stride, rhs_stride, segment.len);
+       out, lhs, rhs, {.out = out_stride, .lhs = lhs_stride, .rhs = rhs_stride},
+       segment.len);
 }
 
 } // namespace detail

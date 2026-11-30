@@ -10,7 +10,7 @@ TEST(ExecutionCPUReductionTest,
    const float a[] = {1., 2., 3., 4., 5.};
    float out[] = {1.};
    fusion::execution::cpu::detail::reduction_scalar_fallback<float, SumSIMD>(
-       out, a, 0, 1, 6);
+       out, a, {.out = 0, .operand = 1}, 5);
 
    EXPECT_FLOAT_EQ(out[0], 16.);
 }
@@ -19,7 +19,7 @@ TEST(ExecutionCPUReductionTest, tag_fallback_reduction_respects_strides) {
    const float a[] = {1., 2., 3., 4., 5.};
    float out[] = {1.};
    fusion::execution::cpu::detail::reduction_scalar_fallback<float, SumSIMD>(
-       out, a, 0, 2, 3);
+       out, a, {.out = 0, .operand = 2}, 3);
 
    EXPECT_FLOAT_EQ(out[0], 10.);
 }

@@ -37,17 +37,33 @@ get_contiguous_strides(const std::vector<size_t> &shape) {
    return strides;
 }
 
-inline std::size_t normalise_axis(int axis, size_t ndim) {
-   const int nd = static_cast<int>(ndim);
-   if (axis < -nd || axis >= nd) {
+// A possibly-negative axis index together with the rank it indexes into.
+struct AxisInRank {
+   int axis;
+   std::size_t ndim;
+};
+
+inline std::size_t normalise_axis(const AxisInRank a) {
+   const int nd = static_cast<int>(a.ndim);
+   if (a.axis < -nd || a.axis >= nd) {
       throw std::runtime_error("input axis out of range");
    }
-   return static_cast<size_t>(axis < 0 ? nd + axis : axis);
+   return static_cast<size_t>(a.axis < 0 ? nd + a.axis : a.axis);
 }
 
-inline std::vector<size_t> linear_to_coord(size_t idx, size_t stride1,
-                                           size_t stride2, size_t dim1,
-                                           size_t dim2) {
+struct Linear2DLayout {
+   size_t stride1;
+   size_t stride2;
+   size_t dim1;
+   size_t dim2;
+};
+
+inline std::vector<size_t> linear_to_coord(size_t idx,
+                                           const Linear2DLayout layout) {
+   const size_t stride1 = layout.stride1;
+   const size_t stride2 = layout.stride2;
+   const size_t dim1 = layout.dim1;
+   const size_t dim2 = layout.dim2;
    // Convert linear coordinate to 2d matrix coordinate based on
    // strides, dims and linear index:
    // i_k = [L//s_k] % N_k
@@ -109,8 +125,8 @@ std::vector<T> swapaxes(const DenseTensor<T> &a,
       return std::vector<T>(a.begin(), a.end());
    }
 
-   const size_t axis1 = normalise_axis(a1, nd);
-   const size_t axis2 = normalise_axis(a2, nd);
+   const size_t axis1 = normalise_axis({.axis = a1, .ndim = nd});
+   const size_t axis2 = normalise_axis({.axis = a2, .ndim = nd});
 
    if (axis1 == axis2) {
       return std::vector<T>(a.begin(), a.end());

@@ -17,10 +17,16 @@ namespace ferr = fusion::error;
 using ferr::ErrorCategory;
 
 namespace {
+struct AxisStrideQuery {
+   fuir::LogicalAxisId logical_axis_id;
+   std::size_t itemsize;
+};
+
 std::int64_t stride_bytes_for_logical_axis(const fuir::OperandDescription &desc,
                                            const fuir::OperandUse &operand_use,
-                                           const fuir::LogicalAxisId logical_axis_id,
-                                           const std::size_t itemsize) {
+                                           const AxisStrideQuery query) {
+   const fuir::LogicalAxisId logical_axis_id = query.logical_axis_id;
+   const std::size_t itemsize = query.itemsize;
 
    constexpr std::string_view where = "stride_bytes_for_logical_axis";
 
@@ -139,9 +145,9 @@ lower_operand_access(const fuir::IndexSpaceIR &ir,
       for (std::size_t pos = 0; pos < loop_order.size(); ++pos) {
          const fuir::LogicalAxisId logical_index_id = loop_order.at(pos);
 
-         af.byte_stride_per_loop.at(pos) =
-             stride_bytes_for_logical_axis(descs.at(op), ir.operand_use.at(op),
-                                           logical_index_id, ir.itemsize);
+         af.byte_stride_per_loop.at(pos) = stride_bytes_for_logical_axis(
+             descs.at(op), ir.operand_use.at(op),
+             {.logical_axis_id = logical_index_id, .itemsize = ir.itemsize});
       }
 
       oa.affine = std::move(af);

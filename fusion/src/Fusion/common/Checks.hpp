@@ -11,13 +11,18 @@
 namespace fusion::detail {
 
 // Emit a uniform error message.
+struct MsgParts {
+   std::string_view head;
+   std::string_view body;
+};
+
 inline std::string
-make_msg(std::string_view head, std::string_view body,
+make_msg(const MsgParts parts,
          std::source_location loc = std::source_location::current()) {
    std::ostringstream oss;
-   oss << head << " @ " << loc.file_name() << ':' << loc.line();
-   if (!body.empty()) {
-      oss << ": " << body;
+   oss << parts.head << " @ " << loc.file_name() << ':' << loc.line();
+   if (!parts.body.empty()) {
+      oss << ": " << parts.body;
    }
    return std::move(oss).str();
 }
@@ -25,7 +30,8 @@ make_msg(std::string_view head, std::string_view body,
 inline void check(bool cond, std::string_view msg = {},
                   std::source_location loc = std::source_location::current()) {
    if (!cond) {
-      throw std::runtime_error(make_msg("FUSION_CHECK failed", msg, loc));
+      throw std::runtime_error(
+          make_msg({.head = "FUSION_CHECK failed", .body = msg}, loc));
    }
 }
 
@@ -42,8 +48,8 @@ bounds_check(const Index index, const Size extent,
    if (idx < 0 || idx >= size) {
       std::ostringstream oss;
       oss << "Index " << idx << " out of bounds for size " << size;
-      throw std::out_of_range(
-          make_msg("FUSION_BOUNDS_CHECK failed", oss.str(), loc));
+      throw std::out_of_range(make_msg(
+          {.head = "FUSION_BOUNDS_CHECK failed", .body = oss.str()}, loc));
    }
 }
 
@@ -67,8 +73,9 @@ inline void allow_scalar_binary(
       oss << "Elementwise op requires scalars or equal element counts; got "
              "size("
           << sz1 << ") vs size(" << sz2 << ")";
-      throw std::runtime_error(
-          make_msg("FUSION_ALLOW_SCALAR_BINARY failed", oss.str(), loc));
+      throw std::runtime_error(make_msg(
+          {.head = "FUSION_ALLOW_SCALAR_BINARY failed", .body = oss.str()},
+          loc));
    }
 }
 

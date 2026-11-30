@@ -14,10 +14,10 @@ TEST(ExecutionCPUContractionTest,
    fusion::execution::cpu::detail::contraction_scalar_fallback<float,
                                                                MultiplySIMD>(
        out, a, b,
-       0, // accumulate into single output element
-       2, // a stride
-       2, // b stride
-       3  // len
+       {.out = 0, // accumulate into single output element
+        .lhs = 2,
+        .rhs = 2},
+       3 // len
    );
    EXPECT_EQ(out[0], 1. + (1. * 4.) + (2. * 5.) + (3. * 7.));
 }

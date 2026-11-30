@@ -44,8 +44,10 @@ DenseTensor<T> swapaxes(const DenseTensor<T> &x, const int axis1,
       return DenseTensor<T>(out_shape, std::vector<T>(x.begin(), x.end()),
                             x.dtype(), x.device());
    }
-   const std::size_t naxis1 = serial::normalise_axis(axis1, nd);
-   const std::size_t naxis2 = serial::normalise_axis(axis2, nd);
+   const std::size_t naxis1 =
+       serial::normalise_axis({.axis = axis1, .ndim = nd});
+   const std::size_t naxis2 =
+       serial::normalise_axis({.axis = axis2, .ndim = nd});
    if (naxis1 == naxis2) {
       return DenseTensor<T>(out_shape, std::vector<T>(x.begin(), x.end()),
                             x.dtype(), x.device());

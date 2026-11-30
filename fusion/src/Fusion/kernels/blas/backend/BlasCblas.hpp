@@ -24,10 +24,13 @@ inline void gemm_rowmajor_nn(const float *A, const float *B, float *C, int m,
                B, n, beta, C, n);
 }
 
+// (m, n, k) mirror the cblas_sgemm argument order this wraps.
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
 inline void batched_gemm_rowmajor_nn(const float *baseA, const float *baseB,
                                      float *baseC, int m, int n, int k,
                                      std::size_t batch, float alpha,
                                      float beta) {
+   // NOLINTEND(bugprone-easily-swappable-parameters)
    const std::size_t Asz =
        static_cast<std::size_t>(m) * static_cast<std::size_t>(k);
    const std::size_t Bsz =

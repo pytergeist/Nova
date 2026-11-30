@@ -52,10 +52,14 @@ class GraphTest : public ::testing::Test {
    GraphHarness<T> h;
 };
 
+struct ValueRange {
+   float min = 0.0F;
+   float max = 10.0F;
+};
+
 inline std::vector<float> generate_random_vector(std::vector<std::size_t> shape,
                                                  std::uint32_t seed,
-                                                 float min = 0.0,
-                                                 float max = 10.0) {
+                                                 const ValueRange range = {}) {
    std::mt19937 engine_(seed);
    const size_t total = std::accumulate(
        shape.begin(), shape.end(), static_cast<size_t>(1), std::multiplies<>());
@@ -63,7 +67,7 @@ inline std::vector<float> generate_random_vector(std::vector<std::size_t> shape,
    std::vector<float> data;
    data.reserve(total);
 
-   std::uniform_real_distribution<float> dist(min, max);
+   std::uniform_real_distribution<float> dist(range.min, range.max);
    for (size_t i = 0; i < total; ++i) {
       data.push_back(dist(engine_));
    }
@@ -94,9 +98,16 @@ make_test_tensor(bool requires_grad, uint32_t seed = 42,
                           Device{DeviceType::CPU, 0}, requires_grad);
 }
 
-inline AutodiffMeta<float> make_test_meta_forward_result(bool requires_grad,
-                                                         int num_tensors,
-                                                         uint32_t seed) {
+struct MetaSpec {
+   bool requires_grad;
+   int num_tensors;
+   uint32_t seed;
+};
+
+inline AutodiffMeta<float> make_test_meta_forward_result(const MetaSpec spec) {
+   const bool requires_grad = spec.requires_grad;
+   const int num_tensors = spec.num_tensors;
+   uint32_t seed = spec.seed;
    AutodiffMeta<float> meta;
    for (int i = 0; i < num_tensors; ++i) {
       meta.push_back(make_test_tensor(requires_grad, seed).base());
@@ -263,12 +274,14 @@ template <typename T, std::uint32_t SEED = 42> struct PopTestUnaryOp {
    using GradOut = AutodiffMeta<T>;
 
    Out forward(Context<T> & /*context*/, const In & /*input*/) {
-      Out out = make_test_meta_forward_result(false, 1, seed);
+      Out out = make_test_meta_forward_result(
+          {.requires_grad = false, .num_tensors = 1, .seed = seed});
       return out;
    }
 
    GradIn backward(Context<T> & /*context*/, GradOut & /*grad_out*/) {
-      GradIn g = make_test_meta_forward_result(false, 1, seed);
+      GradIn g = make_test_meta_forward_result(
+          {.requires_grad = false, .num_tensors = 1, .seed = seed});
       return g;
    }
 };
@@ -282,12 +295,14 @@ template <typename T, std::uint32_t SEED = 42> struct PopTestBinaryOp {
    using GradOut = AutodiffMeta<T>;
 
    Out forward(Context<T> & /*context*/, const In & /*input*/) {
-      Out out = make_test_meta_forward_result(false, 1, seed);
+      Out out = make_test_meta_forward_result(
+          {.requires_grad = false, .num_tensors = 1, .seed = seed});
       return out;
    }
 
    GradIn backward(Context<T> & /*context*/, GradOut & /*grad_out*/) {
-      GradIn g = make_test_meta_forward_result(false, 2, seed);
+      GradIn g = make_test_meta_forward_result(
+          {.requires_grad = false, .num_tensors = 2, .seed = seed});
       return g;
    }
 };
@@ -301,12 +316,14 @@ template <typename T, std::uint32_t SEED = 42> struct PopTestSplitOp {
    using GradOut = AutodiffMeta<T>;
 
    Out forward(Context<T> & /*context*/, const In & /*input*/) {
-      Out out = make_test_meta_forward_result(false, 2, seed);
+      Out out = make_test_meta_forward_result(
+          {.requires_grad = false, .num_tensors = 2, .seed = seed});
       return out;
    }
 
    GradIn backward(Context<T> & /*context*/, GradOut & /*grad_out*/) {
-      GradIn g = make_test_meta_forward_result(false, 2, seed);
+      GradIn g = make_test_meta_forward_result(
+          {.requires_grad = false, .num_tensors = 2, .seed = seed});
       return g;
    }
 };

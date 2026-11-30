@@ -118,7 +118,8 @@ template <typename T> class DenseTensor {
    TensorView<T>
    view() { // TODO: need to eventually pass into metadata for views
       return TensorView<T>(storage_->data().template data<T>(), this->shape(),
-                           this->strides(), this->rank(), this->ndims());
+                           this->strides(),
+                           {.rank = this->rank(), .ndims = this->ndims()});
    }
 
    bool is_view() const noexcept { return is_view_; }

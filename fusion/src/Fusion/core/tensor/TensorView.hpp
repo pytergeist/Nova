@@ -12,11 +12,16 @@
 
 template <typename T> class TensorView {
  public:
+   struct Dims {
+      std::size_t rank;
+      std::size_t ndims;
+   };
+
    TensorView() = default;
    TensorView(T *data, std::vector<size_t> shape, std::vector<int64_t> strides,
-              std::size_t rank, std::size_t ndims, DType dtype = DType::FLOAT32)
-       : data_(data), shape_(std::move(shape)), strides_(std::move(strides)), rank_(rank),
-         ndims_(ndims), dtype_(dtype) {};
+              const Dims dims, DType dtype = DType::FLOAT32)
+       : data_(data), shape_(std::move(shape)), strides_(std::move(strides)),
+         rank_(dims.rank), ndims_(dims.ndims), dtype_(dtype) {};
 
    TensorView(const TensorView &) = delete;
    TensorView &operator=(const TensorView &) = delete;
