@@ -12,11 +12,11 @@ class FUAllocatorBucketTest : public ::testing::Test {
  protected:
    FUAllocator alloc;
 };
-} // namespace
 
-static bool contains_id(const std::vector<ChunkID> &ids, ChunkID id) {
+bool contains_id(const std::vector<ChunkID> &ids, ChunkID id) {
    return std::ranges::find(ids, id) != ids.end();
 }
+} // namespace
 
 TEST_F(FUAllocatorBucketTest, freed_chunk_is_inserted_into_matching_bucket) {
    void *ptr = alloc.allocate(64, Alignment{64});

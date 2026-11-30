@@ -13,9 +13,8 @@ class FUAllocatorSplitMergeTest : public ::testing::Test {
  protected:
    FUAllocator alloc;
 };
-} // namespace
 
-static const Chunk *find_chunk_by_ptr(const FUAllocator &alloc, void *ptr) {
+const Chunk *find_chunk_by_ptr(const FUAllocator &alloc, void *ptr) {
    for (const auto &chunk : alloc.chunks()) {
       if (chunk.ptr == ptr && chunk.size > 0) {
          return &chunk;
@@ -23,6 +22,7 @@ static const Chunk *find_chunk_by_ptr(const FUAllocator &alloc, void *ptr) {
    }
    return nullptr;
 }
+} // namespace
 
 TEST_F(FUAllocatorSplitMergeTest,
        allocation_splits_chunk_when_remainder_is_large_enough) {

@@ -1,8 +1,8 @@
 
 #include "CPUSubAllocator.h"
 
-static inline void *aligned_alloc_region(Alignment alignment,
-                                         std::size_t size) {
+namespace {
+void *aligned_alloc_region(Alignment alignment, std::size_t size) {
    if (alignment < alignof(void *) || (alignment & (alignment - 1)) != 0) {
       throw std::invalid_argument(
           "alignment must be a power of two and >= alignof(void*)");
@@ -19,7 +19,8 @@ static inline void *aligned_alloc_region(Alignment alignment,
    ptr = std::aligned_alloc(alignment, size);
    return ptr;
 #endif
-};
+}
+} // namespace
 
 void *CPUSubAllocator::allocate_region(Alignment alignment,
                                        std::size_t size_bytes) {

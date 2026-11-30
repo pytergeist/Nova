@@ -17,9 +17,9 @@ using ferr::ErrorCategory;
 using PhysicalAxesByOperand = std::vector<std::vector<PhysicalAxis>>;
 
 namespace detail {
-static void
-validate_physical_axis_operand_ids(const PhysicalAxesByOperand &physical_axes,
-                                   std::string_view where) {
+namespace {
+void validate_physical_axis_operand_ids(
+    const PhysicalAxesByOperand &physical_axes, std::string_view where) {
    for (std::size_t op = 0; op < physical_axes.size(); ++op) {
       const std::vector<PhysicalAxis> &axes_by_operand = physical_axes[op];
       for (const PhysicalAxis &physical_ax : axes_by_operand) {
@@ -37,9 +37,8 @@ validate_physical_axis_operand_ids(const PhysicalAxesByOperand &physical_axes,
    }
 }
 
-static void
-validate_physical_axis_ids(const PhysicalAxesByOperand &physical_axes,
-                           std::string_view where) {
+void validate_physical_axis_ids(const PhysicalAxesByOperand &physical_axes,
+                                std::string_view where) {
    for (std::size_t op = 0; op < physical_axes.size(); ++op) {
       const std::vector<PhysicalAxis> &axes_by_operand = physical_axes[op];
       for (std::size_t axis_id = 0; axis_id < axes_by_operand.size();
@@ -59,9 +58,8 @@ validate_physical_axis_ids(const PhysicalAxesByOperand &physical_axes,
    }
 }
 
-static void
-validate_physical_axis_extents(const PhysicalAxesByOperand &physical_axes,
-                               std::string_view where) {
+void validate_physical_axis_extents(const PhysicalAxesByOperand &physical_axes,
+                                    std::string_view where) {
    for (const std::vector<PhysicalAxis> &axes_by_operand : physical_axes) {
       for (const PhysicalAxis &physical_ax : axes_by_operand) {
          FUSION_CHECK_CODE(
@@ -77,7 +75,7 @@ validate_physical_axis_extents(const PhysicalAxesByOperand &physical_axes,
    }
 }
 
-static void validate_axis_use_physical_axis_references(
+void validate_axis_use_physical_axis_references(
     const std::vector<OperandUse> &operand_uses,
     const PhysicalAxesByOperand &physical_axes, std::string_view where) {
    // TODO: left below check into helper
@@ -113,7 +111,7 @@ static void validate_axis_use_physical_axis_references(
    }
 }
 
-static void validate_axis_use_logical_axis_references(
+void validate_axis_use_logical_axis_references(
     const std::vector<OperandUse> &operand_uses,
     const std::vector<LogicalAxis> &logical_axes, std::string_view where) {
    for (const OperandUse &operand_use : operand_uses) {
@@ -133,7 +131,7 @@ static void validate_axis_use_logical_axis_references(
    }
 }
 
-static void validate_unique_logical_axis_labels(
+void validate_unique_logical_axis_labels(
     const std::vector<LogicalAxis> &logical_axes,
     const std::string_view where) {
    std::unordered_map<Label, LogicalAxisId> first_axis_by_label;
@@ -158,9 +156,8 @@ static void validate_unique_logical_axis_labels(
    }
 }
 
-static void
-validate_unique_physical_axis_uses(const std::vector<OperandUse> &operand_uses,
-                                   std::string_view where) {
+void validate_unique_physical_axis_uses(
+    const std::vector<OperandUse> &operand_uses, std::string_view where) {
    for (const OperandUse &operand_use : operand_uses) {
       std::unordered_set<PhysicalAxisId> axes_set_per_operand;
       axes_set_per_operand.reserve(operand_use.axis_use.size());
@@ -180,11 +177,10 @@ validate_unique_physical_axis_uses(const std::vector<OperandUse> &operand_uses,
    }
 }
 
-static void
-validate_direct_axis_uses(const std::vector<OperandUse> &operand_uses,
-                          const PhysicalAxesByOperand &physical_axes,
-                          const std::vector<LogicalAxis> &logical_axes,
-                          std::string_view where) {
+void validate_direct_axis_uses(const std::vector<OperandUse> &operand_uses,
+                               const PhysicalAxesByOperand &physical_axes,
+                               const std::vector<LogicalAxis> &logical_axes,
+                               std::string_view where) {
    for (const OperandUse &operand_use : operand_uses) {
       for (const AxisUse &axis_use : operand_use.axis_use) {
          if (axis_use.access != AxisAccess::Direct) {
@@ -213,11 +209,10 @@ validate_direct_axis_uses(const std::vector<OperandUse> &operand_uses,
    }
 }
 
-static void
-validate_broadcast_axis_uses(const std::vector<OperandUse> &operand_uses,
-                             const PhysicalAxesByOperand &physical_axes,
-                             const std::vector<LogicalAxis> &logical_axes,
-                             std::string_view where) {
+void validate_broadcast_axis_uses(const std::vector<OperandUse> &operand_uses,
+                                  const PhysicalAxesByOperand &physical_axes,
+                                  const std::vector<LogicalAxis> &logical_axes,
+                                  std::string_view where) {
    for (const OperandUse &operand_use : operand_uses) {
       for (const AxisUse &axis_use : operand_use.axis_use) {
          if (axis_use.access != AxisAccess::Broadcast) {
@@ -248,9 +243,8 @@ validate_broadcast_axis_uses(const std::vector<OperandUse> &operand_uses,
    }
 }
 
-static void
-validate_no_indexed_axis_uses(const std::vector<OperandUse> &operand_uses,
-                              std::string_view where) {
+void validate_no_indexed_axis_uses(const std::vector<OperandUse> &operand_uses,
+                                   std::string_view where) {
    for (const OperandUse &operand_use : operand_uses) {
       for (const AxisUse &axis_use : operand_use.axis_use) {
          FUSION_CHECK_UNSUPPORTED(
@@ -267,7 +261,7 @@ validate_no_indexed_axis_uses(const std::vector<OperandUse> &operand_uses,
    }
 }
 
-static void validate_logical_axis_participation(
+void validate_logical_axis_participation(
     const std::vector<LogicalAxis> &logical_axes,
     const std::vector<OperandUse> &operand_uses, std::string_view where) {
    std::vector<bool> has_participating_axis(logical_axes.size(), false);
@@ -293,10 +287,9 @@ static void validate_logical_axis_participation(
    }
 }
 
-static void
-validate_operand_use_operand_ids(const std::vector<OperandUse> &operand_uses,
-                                 std::size_t num_operands,
-                                 std::string_view where) {
+void validate_operand_use_operand_ids(
+    const std::vector<OperandUse> &operand_uses, std::size_t num_operands,
+    std::string_view where) {
    FUSION_CHECK_CODE(
        operand_uses.size() == num_operands,
        fuir_error(FuirError::InvalidOperandUseId,
@@ -321,7 +314,7 @@ validate_operand_use_operand_ids(const std::vector<OperandUse> &operand_uses,
    }
 }
 
-static void validate_physical_axis_collection_count(
+void validate_physical_axis_collection_count(
     const PhysicalAxesByOperand &physical_axes, const std::size_t num_operands,
     const std::string_view where) {
    FUSION_CHECK_CODE(
@@ -334,9 +327,8 @@ static void validate_physical_axis_collection_count(
                      physical_axes.size()));
 }
 
-static void
-validate_logical_axis_extents(const std::vector<LogicalAxis> &logical_axes,
-                              const std::string_view where) {
+void validate_logical_axis_extents(const std::vector<LogicalAxis> &logical_axes,
+                                   const std::string_view where) {
    for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
         ++logical_axis_id) {
       const LogicalAxis &logical_axis = logical_axes[logical_axis_id];
@@ -352,7 +344,7 @@ validate_logical_axis_extents(const std::vector<LogicalAxis> &logical_axes,
    }
 }
 
-static void validate_complete_physical_axis_uses(
+void validate_complete_physical_axis_uses(
     const std::vector<OperandUse> &operand_uses,
     const PhysicalAxesByOperand &physical_axes, const std::string_view where) {
    for (const OperandUse &operand_use : operand_uses) {
@@ -375,9 +367,8 @@ static void validate_complete_physical_axis_uses(
    }
 }
 
-static void
-validate_unique_logical_axis_uses(const std::vector<OperandUse> &operand_uses,
-                                  const std::string_view where) {
+void validate_unique_logical_axis_uses(
+    const std::vector<OperandUse> &operand_uses, const std::string_view where) {
    for (const OperandUse &operand_use : operand_uses) {
       std::unordered_set<LogicalAxisId> logical_axis_ids;
       logical_axis_ids.reserve(operand_use.axis_use.size());
@@ -399,9 +390,8 @@ validate_unique_logical_axis_uses(const std::vector<OperandUse> &operand_uses,
    }
 }
 
-static void
-validate_unary_reduction_operand_count(const IndexSpaceIR &ir,
-                                       const std::string_view where) {
+void validate_unary_reduction_operand_count(const IndexSpaceIR &ir,
+                                            const std::string_view where) {
    FUSION_CHECK_CODE(
        ir.num_operands == 2,
        fuir_error(FuirError::UnaryReductionOperandCountMismatch,
@@ -413,7 +403,7 @@ validate_unary_reduction_operand_count(const IndexSpaceIR &ir,
                      ir.num_operands));
 }
 
-static void validate_single_reduction_logical_axis(
+void validate_single_reduction_logical_axis(
     const std::vector<LogicalAxis> &logical_axes,
     const std::string_view where) {
    std::size_t reduction_axis_count = 0;
@@ -435,7 +425,7 @@ static void validate_single_reduction_logical_axis(
            reduction_axis_count));
 }
 
-static void validate_unary_reduction_input_mapping(
+void validate_unary_reduction_input_mapping(
     const std::vector<LogicalAxis> &logical_axes,
     const std::vector<PhysicalAxis> &input_axes, const OperandUse &input_use,
     const std::string_view where) {
@@ -477,7 +467,7 @@ static void validate_unary_reduction_input_mapping(
    }
 }
 
-static void validate_unary_reduction_output_mapping(
+void validate_unary_reduction_output_mapping(
     const std::vector<LogicalAxis> &logical_axes,
     const std::vector<PhysicalAxis> &output_axes, const OperandUse &output_use,
     const std::string_view where) {
@@ -581,7 +571,7 @@ static void validate_unary_reduction_output_mapping(
    }
 }
 
-static void validate_elementwise_logical_axes_independent(
+void validate_elementwise_logical_axes_independent(
     const std::vector<LogicalAxis> &logical_axes,
     const std::string_view where) {
    for (std::size_t logical_axis_id = 0; logical_axis_id < logical_axes.size();
@@ -599,8 +589,8 @@ static void validate_elementwise_logical_axes_independent(
    }
 }
 
-static void validate_contraction_operand_count(const std::size_t num_operands,
-                                               const std::string_view where) {
+void validate_contraction_operand_count(const std::size_t num_operands,
+                                        const std::string_view where) {
    FUSION_CHECK_CODE(
        num_operands >= 3,
        fuir_error(FuirError::ContractionOperandCountMismatch,
@@ -613,7 +603,7 @@ static void validate_contraction_operand_count(const std::size_t num_operands,
            num_operands));
 }
 
-static void validate_contraction_output_mapping(
+void validate_contraction_output_mapping(
     const std::vector<LogicalAxis> &logical_axes, const OperandUse &output_use,
     std::string_view where) {
    std::vector<bool> output_uses_logical_axis(logical_axes.size());
@@ -675,7 +665,7 @@ static void validate_contraction_output_mapping(
    }
 }
 
-static void validate_contraction_input_mappings(
+void validate_contraction_input_mappings(
     const std::vector<LogicalAxis> &logical_axes,
     const std::vector<OperandUse> &operand_uses, const std::string_view where) {
    std::vector<bool> input_uses_logical_axis(logical_axes.size(), false);
@@ -746,6 +736,7 @@ static void validate_contraction_input_mappings(
                         " is not mapped by any contraction input operand"));
    }
 }
+} // namespace
 } // namespace detail
 
 void validate_contraction_extent_request(

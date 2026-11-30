@@ -12,9 +12,8 @@ class FUAllocatorFuzzTest : public ::testing::Test {
  protected:
    FUAllocator alloc;
 };
-} // namespace
 
-static bool overlaps(const Chunk &a, const Chunk &b) {
+bool overlaps(const Chunk &a, const Chunk &b) {
    const std::byte *a_begin = static_cast<std::byte *>(a.ptr);
    const std::byte *a_end = a_begin + a.size;
    const std::byte *b_begin = static_cast<std::byte *>(b.ptr);
@@ -23,7 +22,7 @@ static bool overlaps(const Chunk &a, const Chunk &b) {
    return (a_begin < b_end) && (b_begin < a_end);
 }
 
-static void validate_allocator_invariants(const FUAllocator &alloc) {
+void validate_allocator_invariants(const FUAllocator &alloc) {
    const std::vector<Chunk> chunks = alloc.chunks();
 
    for (const Chunk &chunk : chunks) {
@@ -80,6 +79,7 @@ static void validate_allocator_invariants(const FUAllocator &alloc) {
       }
    }
 }
+} // namespace
 
 TEST_F(FUAllocatorFuzzTest,
        random_allocate_free_seqwuence_maintains_invariants) {
