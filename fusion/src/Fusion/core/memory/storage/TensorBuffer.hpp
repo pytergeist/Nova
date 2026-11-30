@@ -6,9 +6,11 @@
 #include <cstring>
 #include <memory>
 #include <new>
+#include <span>
 #include <stdexcept>
 #include <vector>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/common/Log.hpp"
 #include "Fusion/common/error/Check.h"
 
@@ -51,15 +53,21 @@ class TensorBuffer {
       return allocate_with(alloc, count * sizeof(T), alignment);
    }
 
+   // The whole allocation as bytes.
+   std::span<std::byte> bytes() noexcept {
+      return {static_cast<std::byte *>(ptr_.get()), size_};
+   }
+   std::span<const std::byte> bytes() const noexcept {
+      return {static_cast<const std::byte *>(ptr_.get()), size_};
+   }
+
    template <typename T> T *data_as(std::size_t byte_off = 0) noexcept {
-      return reinterpret_cast<T *>(static_cast<std::byte *>(ptr_.get()) +
-                                   byte_off);
+      return fusion::from_bytes<T>(bytes().subspan(byte_off).data());
    }
 
    template <typename T>
    const T *data_as(std::size_t byte_off = 0) const noexcept {
-      return reinterpret_cast<const T *>(
-          static_cast<const std::byte *>(ptr_.get()) + byte_off);
+      return fusion::from_bytes<T>(bytes().subspan(byte_off).data());
    }
 
    TensorBuffer(const TensorBuffer &) = delete;
@@ -71,12 +79,18 @@ class TensorBuffer {
    void *data() noexcept { return ptr_.get(); };
    const void *data() const noexcept { return ptr_.get(); };
 
-   template <typename T> T *data() noexcept {
-      return reinterpret_cast<T *>(static_cast<std::byte *>(ptr_.get()));
-   }
+   template <typename T> T *data() noexcept { return data_as<T>(0); }
 
    template <typename T> const T *data() const noexcept {
-      return reinterpret_cast<const T *>(static_cast<std::byte *>(ptr_.get()));
+      return data_as<const T>(0);
+   }
+
+   // Typed view over the whole buffer (size_bytes() / sizeof(T) elements).
+   template <typename T> std::span<T> as_span() noexcept {
+      return {data<T>(), size<T>()};
+   }
+   template <typename T> std::span<const T> as_span() const noexcept {
+      return {data<T>(), size<T>()};
    }
 
    template <typename T> T *data_ptr(std::size_t elem_off = 0) noexcept {
@@ -126,11 +140,11 @@ class TensorBuffer {
    }
 
    template <typename T> T *end() noexcept {
-      return data_ptr<T>(0) + size<T>();
+      return std::to_address(as_span<T>().end());
    }
 
    template <typename T> const T *end() const noexcept {
-      return data_as<const T>(0) + size<T>();
+      return std::to_address(as_span<T>().end());
    }
 
  private:

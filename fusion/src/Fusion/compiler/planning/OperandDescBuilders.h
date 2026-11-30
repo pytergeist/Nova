@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <vector>
 
 #include "Fusion/compiler/ir/IR.h"
@@ -36,9 +37,8 @@ make_desc_from_shape(const std::vector<std::size_t> &shape,
    desc.shape.assign(shape.begin(), shape.end());
 
    if (strides_elems != nullptr) {
-      desc.strides.assign(strides_elems,
-                          strides_elems +
-                              static_cast<std::ptrdiff_t>(shape.size()));
+      const std::span<const std::int64_t> strides(strides_elems, shape.size());
+      desc.strides.assign(strides.begin(), strides.end());
    } else {
       desc.strides = contig_elem_strides(shape);
    }

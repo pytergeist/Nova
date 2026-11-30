@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <utility>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/compiler/planning/OpContext.h"
 #include "Fusion/execution/iter/DenseIter.hpp"
 #include "Fusion/execution/iter/DenseSegmentView.h"
@@ -114,11 +115,11 @@ make_contiguous_binary_segment(T *out, const T *lhs, const T *rhs,
 
    dense::iter::DenseSegmentView<2, 1> segment{};
 
-   std::get<0>(segment.outputs) = reinterpret_cast<std::byte *>(out);
+   std::get<0>(segment.outputs) = fusion::as_bytes(out);
 
-   std::get<0>(segment.inputs) = reinterpret_cast<const std::byte *>(lhs);
+   std::get<0>(segment.inputs) = fusion::as_bytes(lhs);
 
-   std::get<1>(segment.inputs) = reinterpret_cast<const std::byte *>(rhs);
+   std::get<1>(segment.inputs) = fusion::as_bytes(rhs);
 
    std::get<0>(segment.output_byte_stride) = contiguous;
    std::get<0>(segment.input_byte_stride) = contiguous;
@@ -153,12 +154,12 @@ void binary_elementwise(T *out, const T *lhs, const T *rhs,
        dense::iter::dense_iter_view(ctx.plan);
 
    const std::array<std::byte *, 1> outputs{
-       reinterpret_cast<std::byte *>(out),
+       fusion::as_bytes(out),
    };
 
    const std::array<const std::byte *, 2> inputs{
-       reinterpret_cast<const std::byte *>(lhs),
-       reinterpret_cast<const std::byte *>(rhs),
+       fusion::as_bytes(lhs),
+       fusion::as_bytes(rhs),
    };
 
    dense::iter::for_each_outer_then_inner<2, 1>(view, outputs, inputs,

@@ -2,6 +2,7 @@
 #define FUSION_CPU_BLAS_CBLAS_HPP
 
 #include <cstddef>
+#include <span>
 #include <type_traits>
 
 #ifdef __APPLE__
@@ -38,10 +39,14 @@ inline void batched_gemm_rowmajor_nn(const float *baseA, const float *baseB,
    const std::size_t Csz =
        static_cast<std::size_t>(m) * static_cast<std::size_t>(n);
 
+   const std::span<const float> all_a(baseA, batch * Asz);
+   const std::span<const float> all_b(baseB, batch * Bsz);
+   const std::span<float> all_c(baseC, batch * Csz);
+
    for (std::size_t b = 0; b < batch; ++b) {
-      const float *A = baseA + (b * Asz);
-      const float *B = baseB + (b * Bsz);
-      float *C = baseC + (b * Csz);
+      const float *A = all_a.subspan(b * Asz, Asz).data();
+      const float *B = all_b.subspan(b * Bsz, Bsz).data();
+      float *C = all_c.subspan(b * Csz, Csz).data();
       gemm_rowmajor_nn(A, B, C, m, n, k, alpha, beta);
    }
 }

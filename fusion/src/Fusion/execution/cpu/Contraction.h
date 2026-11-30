@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/compiler/planning/OpContext.h"
 #include "Fusion/execution/iter/DenseIter.hpp"
 #include "Fusion/kernels/blas/BlasTraits.hpp"
@@ -100,12 +101,12 @@ void contraction(T *out, const T *lhs, const T *rhs,
        dense::iter::dense_iter_view(ctx.plan);
 
    const std::array<std::byte *, 1> outputs{
-       reinterpret_cast<std::byte *>(out),
+       fusion::as_bytes(out),
    };
 
    const std::array<const std::byte *, 2> inputs{
-       reinterpret_cast<const std::byte *>(lhs),
-       reinterpret_cast<const std::byte *>(rhs),
+       fusion::as_bytes(lhs),
+       fusion::as_bytes(rhs),
    };
 
    dense::iter::for_each_outer_then_inner<2, 1>(

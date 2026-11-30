@@ -79,7 +79,9 @@ template <typename T> class ADTensor {
 
    bool has_vid() const noexcept { return vid_ >= 0; }
 
-   ValueID ensure_vid() {
+   // Lazily registers this tensor with the active engine; the ids are a
+   // cache, so this is logically const.
+   ValueID ensure_vid() const {
       Engine<T> &eng = AutodiffContext<T>::get();
 
       if (vid_ >= 0) {
@@ -275,8 +277,8 @@ template <typename T> class ADTensor {
 
  private:
    Tensor<T> base_;
-   ValueID vid_{-1};
-   GradSlotID grad_slot_id_{-1};
+   mutable ValueID vid_{-1};
+   mutable GradSlotID grad_slot_id_{-1};
    bool requires_grad_;
 
    static bool grad_flow(const ADTensor &x, const ADTensor &y) {

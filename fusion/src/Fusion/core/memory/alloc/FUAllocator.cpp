@@ -1,5 +1,9 @@
 #include "FUAllocator.h"
 
+#include <cstddef>
+#include <memory>
+#include <span>
+
 void RegionManager::add_allocated_region(void *ptr, std::size_t region_size,
                                          Alignment alignment) {
    regions_.emplace_back(Region{.ptr = ptr,
@@ -10,14 +14,18 @@ void RegionManager::add_allocated_region(void *ptr, std::size_t region_size,
    counter_++;
 }
 
+namespace {
+// One-past-the-end address of a [base, base + size) byte range.
+const std::byte *end_of(const std::byte *base, std::size_t size) {
+   return std::to_address(std::span<const std::byte>(base, size).end());
+}
+} // namespace
+
 Region &RegionManager::find_region_for_ptr(void *ptr) {
    auto *addr = static_cast<std::byte *>(ptr);
    for (auto &region : regions_) {
       auto *base = static_cast<std::byte *>(region.ptr);
-      auto *end =
-          base +
-          region
-              .size; // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+      const std::byte *end = end_of(base, region.size);
       if (addr >= base && addr < end) {
          return region;
       }
@@ -292,8 +300,7 @@ void FUAllocator::erase_chunk_from_bucket(Chunk &chunk) {
 ChunkID FUAllocator::merge_chunks(Chunk &lchunk, Chunk &rchunk) {
    const std::byte *lbase = static_cast<std::byte *>(lchunk.ptr);
    const std::byte *rbase = static_cast<std::byte *>(rchunk.ptr);
-   if (lbase + lchunk.size ==
-       rbase) { // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+   if (end_of(lbase, lchunk.size) == rbase) {
       region_manager_.erase_chunk(rchunk.ptr);
       erase_chunk_from_bucket(rchunk);
       erase_chunk_from_bucket(lchunk);
@@ -333,7 +340,7 @@ ChunkID FUAllocator::leftmost_mergeable_chunk(ChunkID chunk_id) {
       const std::byte *prev_base = static_cast<std::byte *>(prev_chunk.ptr);
       const std::byte *curr_base = static_cast<std::byte *>(chunk.ptr);
 
-      if (prev_base + prev_chunk.size != curr_base) {
+      if (end_of(prev_base, prev_chunk.size) != curr_base) {
          return current_id;
       }
 

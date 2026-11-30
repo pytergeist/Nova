@@ -36,7 +36,7 @@ DenseTensor<T> init_reduction_out_from_ctx(const DenseTensor<T> &x,
 
    DenseTensor<T> out = init_out_from_meta(x, m);
 
-   std::fill(out.get_ptr(), out.get_ptr() + out.flat_size(), identity);
+   std::fill_n(out.get_ptr(), out.flat_size(), identity);
 
    return out;
 }
@@ -49,7 +49,7 @@ init_contraction_out_from_ctx(const DenseTensor<T> &x,
 
    DenseTensor<T> out = init_out_from_meta(x, ctx);
 
-   std::fill(out.get_ptr(), out.get_ptr() + out.flat_size(), identity);
+   std::fill_n(out.get_ptr(), out.flat_size(), identity);
 
    return out;
 }

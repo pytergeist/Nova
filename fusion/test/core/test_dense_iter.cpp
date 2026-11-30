@@ -4,9 +4,10 @@
 #include <cstdint>
 #include <vector>
 
-#include "Fusion/execution/iter/DenseIter.hpp"
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/compiler/planning/OpContextBuilders.h"
 #include "Fusion/core/tensor/DenseTensor.hpp"
+#include "Fusion/execution/iter/DenseIter.hpp"
 
 TEST(DenseIterTest, for_each_outer_then_inner_with_zero_dim_calls_inner_once) {
 
@@ -34,12 +35,12 @@ TEST(DenseIterTest, for_each_outer_then_inner_with_zero_dim_calls_inner_once) {
    float b = 1.0;
 
    const std::array<std::byte *, 1> outputs{
-       reinterpret_cast<std::byte *>(&out),
+       fusion::as_bytes(&out),
    };
 
    const std::array<const std::byte *, 2> inputs{
-       reinterpret_cast<const std::byte *>(&a),
-       reinterpret_cast<const std::byte *>(&b),
+       fusion::as_bytes(&a),
+       fusion::as_bytes(&b),
    };
 
    int calls = 0;
@@ -49,9 +50,9 @@ TEST(DenseIterTest, for_each_outer_then_inner_with_zero_dim_calls_inner_once) {
        [&](const fusion::dense::iter::DenseSegmentView<2, 1> &segment) {
           ++calls;
           EXPECT_EQ(segment.len, 1);
-          EXPECT_EQ(segment.outputs.at(0), reinterpret_cast<std::byte *>(&out));
-          EXPECT_EQ(segment.inputs.at(0), reinterpret_cast<std::byte *>(&a));
-          EXPECT_EQ(segment.inputs.at(1), reinterpret_cast<std::byte *>(&b));
+          EXPECT_EQ(segment.outputs.at(0), fusion::as_bytes(&out));
+          EXPECT_EQ(segment.inputs.at(0), fusion::as_bytes(&a));
+          EXPECT_EQ(segment.inputs.at(1), fusion::as_bytes(&b));
           EXPECT_EQ(segment.output_byte_stride.at(0).stride, 0);
           EXPECT_EQ(segment.input_byte_stride.at(0).stride, 0);
           EXPECT_EQ(segment.input_byte_stride.at(1).stride, 0);
@@ -99,12 +100,12 @@ TEST(DenseIterTest, for_each_outer_then_inner_2_dim_calls_inner_per_outer_row) {
    const float *bp = b.data<float>();
 
    const std::array<std::byte *, 1> outputs{
-       reinterpret_cast<std::byte *>(&outp),
+       fusion::as_bytes(&outp),
    };
 
    const std::array<const std::byte *, 2> inputs{
-       reinterpret_cast<const std::byte *>(&ap),
-       reinterpret_cast<const std::byte *>(&bp),
+       fusion::as_bytes(&ap),
+       fusion::as_bytes(&bp),
    };
    int calls = 0;
 

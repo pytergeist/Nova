@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/compiler/planning/OpContext.h"
 #include "Fusion/execution/iter/DenseIter.hpp"
 #include "Fusion/kernels/simd/SimdTraits.hpp"
@@ -94,9 +95,9 @@ template <typename T>
 make_contiguous_reduction_segment(T *out, const T *operand, std::size_t len) {
    dense::iter::DenseSegmentView<1, 1> segment{};
 
-   std::get<0>(segment.outputs) = reinterpret_cast<std::byte *>(out);
+   std::get<0>(segment.outputs) = fusion::as_bytes(out);
 
-   std::get<0>(segment.inputs) = reinterpret_cast<const std::byte *>(operand);
+   std::get<0>(segment.inputs) = fusion::as_bytes(operand);
 
    // The full input is reduced into one output value.
    std::get<0>(segment.output_byte_stride) = dense::iter::to_byte_stride(0);
@@ -135,11 +136,11 @@ void reduction(T *out, const T *operand, std::size_t out_size,
        dense::iter::dense_iter_view(ctx.plan);
 
    const std::array<std::byte *, 1> outputs{
-       reinterpret_cast<std::byte *>(out),
+       fusion::as_bytes(out),
    };
 
    const std::array<const std::byte *, 1> inputs{
-       reinterpret_cast<const std::byte *>(operand),
+       fusion::as_bytes(operand),
    };
 
    dense::iter::for_each_outer_then_inner<1, 1>(view, outputs, inputs,
