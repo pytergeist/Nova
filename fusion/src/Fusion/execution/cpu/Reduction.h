@@ -4,7 +4,9 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/compiler/planning/OpContext.h"
 #include "Fusion/execution/iter/DenseIter.hpp"
 #include "Fusion/kernels/simd/SimdTraits.hpp"
@@ -37,17 +39,27 @@ template <> struct ReductionKernelFor<MeanTag> {
 };
 
 template <class OpTag>
-using reduction_kernel_for_t = typename ReductionKernelFor<OpTag>::type;
+using reduction_kernel_for_t = ReductionKernelFor<OpTag>::type;
+
+// Element strides of a unary reduction segment.
+struct ReductionStrides {
+   std::int64_t out;
+   std::int64_t operand;
+};
 
 template <typename T, class Kernel>
 void reduction_scalar_fallback(T *out, const T *operand,
-                               std::int64_t out_stride,
-                               std::int64_t operand_stride, std::int64_t len) {
+                               const ReductionStrides strides,
+                               std::int64_t len) {
    Kernel kernel{};
 
+   // Hot strided loop: strides may be 0 (broadcast) or negative, so this
+   // stays raw pointer indexing; extents come from the validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
    for (std::int64_t i = 0; i < len; ++i) {
-      out[i * out_stride] += kernel(operand[i * operand_stride]);
+      out[i * strides.out] += kernel(operand[i * strides.operand]);
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 template <typename T, class Kernel>
@@ -77,8 +89,10 @@ void execute_reduction_segment(
    }
 
    reduction_scalar_fallback<T, Kernel>(
-       out, operand, out_stride.template element_stride<T>(),
-       operand_stride.template element_stride<T>(), segment.len);
+       out, operand,
+       {.out = out_stride.template element_stride<T>(),
+        .operand = operand_stride.template element_stride<T>()},
+       segment.len);
 }
 
 template <typename T>
@@ -86,14 +100,14 @@ template <typename T>
 make_contiguous_reduction_segment(T *out, const T *operand, std::size_t len) {
    dense::iter::DenseSegmentView<1, 1> segment{};
 
-   segment.outputs[0] = reinterpret_cast<std::byte *>(out);
+   std::get<0>(segment.outputs) = fusion::as_bytes(out);
 
-   segment.inputs[0] = reinterpret_cast<const std::byte *>(operand);
+   std::get<0>(segment.inputs) = fusion::as_bytes(operand);
 
    // The full input is reduced into one output value.
-   segment.output_byte_stride[0] = dense::iter::to_byte_stride(0);
+   std::get<0>(segment.output_byte_stride) = dense::iter::to_byte_stride(0);
 
-   segment.input_byte_stride[0] =
+   std::get<0>(segment.input_byte_stride) =
        dense::iter::to_byte_stride(static_cast<std::int64_t>(sizeof(T)));
 
    segment.len = static_cast<std::int64_t>(len);
@@ -107,7 +121,7 @@ template <typename T, class OpTag>
 void reduction(T *out, const T *operand, std::size_t out_size,
                const planning::ReductionContext &ctx) {
    using Reduction = detail::ReductionKernelFor<OpTag>;
-   using Kernel = typename Reduction::type;
+   using Kernel = Reduction::type;
    using Segment = dense::iter::DenseSegmentView<1, 1>;
 
    const auto execute_segment = [](const Segment &segment) {
@@ -126,19 +140,19 @@ void reduction(T *out, const T *operand, std::size_t out_size,
    const dense::iter::DenseIterPlanView view =
        dense::iter::dense_iter_view(ctx.plan);
 
-   std::array<std::byte *, 1> outputs{
-       reinterpret_cast<std::byte *>(out),
+   const std::array<std::byte *, 1> outputs{
+       fusion::as_bytes(out),
    };
 
-   std::array<const std::byte *, 1> inputs{
-       reinterpret_cast<const std::byte *>(operand),
+   const std::array<const std::byte *, 1> inputs{
+       fusion::as_bytes(operand),
    };
 
    dense::iter::for_each_outer_then_inner<1, 1>(view, outputs, inputs,
                                                 execute_segment);
 
-   for (std::size_t i = 0; i < out_size; ++i) {
-      out[i] = Reduction::template finalise<T>(out[i], ctx.reduce_len);
+   for (T &value : std::span<T>(out, out_size)) {
+      value = Reduction::template finalise<T>(value, ctx.reduce_len);
    }
 }
 

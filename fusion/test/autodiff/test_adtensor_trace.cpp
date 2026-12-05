@@ -8,15 +8,15 @@
 // TODO: Abstract tensor creation into helper
 
 TEST(ADTensorTraceTest, ensure_vid_without_active_context_throws) {
-   AutodiffContextReset reset;
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const AutodiffContextReset reset;
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
 
    EXPECT_FALSE(AutodiffContext<float>::has());
    EXPECT_THROW(x.ensure_vid(), std::runtime_error);
 }
 
 TEST(ADTensorTraceTest, ensure_vid_inside_active_context_registers_value) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
    ADTensor<float> x = test_builders::ad_square_inputs(true);
@@ -28,7 +28,7 @@ TEST(ADTensorTraceTest, ensure_vid_inside_active_context_registers_value) {
 
 TEST(ADTensorTraceTest,
      ensure_vid_called_twice_in_same_context_returns_same_vid) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
    ADTensor<float> x = test_builders::ad_square_inputs(true);
@@ -41,7 +41,7 @@ TEST(ADTensorTraceTest,
 }
 
 TEST(ADTensorTraceTest, ensure_vid_inside_active_context_sets_has_vid_true) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
    ADTensor<float> x = test_builders::ad_square_inputs(true);
@@ -52,7 +52,7 @@ TEST(ADTensorTraceTest, ensure_vid_inside_active_context_sets_has_vid_true) {
 }
 
 TEST(ADTensorTraceTest, backward_on_leaf_tensor_exposes_seed_gradient) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
    ADTensor<float> x = test_builders::ad_square_inputs(true);
@@ -66,12 +66,12 @@ TEST(ADTensorTraceTest, backward_on_leaf_tensor_exposes_seed_gradient) {
 TEST(
     ADTensorTraceTest,
     unary_op_on_grad_tensor_inside_active_context_produces_grad_requiring_result) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
 
-   ADTensor<float> y = x.sqrt();
+   const ADTensor<float> y = x.sqrt();
    EXPECT_TRUE(AutodiffContext<float>::has());
    EXPECT_TRUE(x.has_vid());
    EXPECT_TRUE(y.has_vid());
@@ -79,10 +79,10 @@ TEST(
 }
 
 TEST(ADTensorTraceTest, traced_unary_result_can_be_backwarded_to_leaf) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
 
    ADTensor<float> y = x.sqrt();
    y.backward();
@@ -94,12 +94,12 @@ TEST(ADTensorTraceTest, traced_unary_result_can_be_backwarded_to_leaf) {
 TEST(
     ADTensorTraceTest,
     reduction_op_on_grad_tensor_inside_active_context_produces_grad_requiring_result) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
 
-   ADTensor<float> y = x.sum(1, false);
+   const ADTensor<float> y = x.sum(1, false);
    EXPECT_TRUE(AutodiffContext<float>::has());
    EXPECT_TRUE(x.has_vid());
    EXPECT_TRUE(y.has_vid());
@@ -107,10 +107,10 @@ TEST(
 }
 
 TEST(ADTensorTraceTest, traced_reduction_result_can_be_backwarded_to_leaf) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
 
    ADTensor<float> y = x.sum(1, false);
    y.backward();
@@ -122,13 +122,13 @@ TEST(ADTensorTraceTest, traced_reduction_result_can_be_backwarded_to_leaf) {
 TEST(
     ADTensorTraceTest,
     binary_op_when_both_inputs_require_grad_inside_active_context_produces_grad_requiring_result) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
-   ADTensor<float> y = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> y = test_builders::ad_square_inputs(true);
 
-   ADTensor<float> z = x + y;
+   const ADTensor<float> z = x + y;
    EXPECT_TRUE(AutodiffContext<float>::has());
    EXPECT_TRUE(x.has_vid());
    EXPECT_TRUE(y.has_vid());
@@ -139,13 +139,13 @@ TEST(
 TEST(
     ADTensorTraceTest,
     binary_op_when_lhs_input_requires_grad_inside_active_context_produces_grad_requiring_result) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
-   ADTensor<float> y = test_builders::ad_square_inputs(false);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> y = test_builders::ad_square_inputs(false);
 
-   ADTensor<float> z = x + y;
+   const ADTensor<float> z = x + y;
    EXPECT_TRUE(AutodiffContext<float>::has());
    EXPECT_TRUE(x.has_vid());
    EXPECT_TRUE(y.has_vid());
@@ -156,13 +156,13 @@ TEST(
 TEST(
     ADTensorTraceTest,
     binary_op_when_rhs_input_requires_grad_inside_active_context_produces_grad_requiring_result) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(false);
-   ADTensor<float> y = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(false);
+   const ADTensor<float> y = test_builders::ad_square_inputs(true);
 
-   ADTensor<float> z = x + y;
+   const ADTensor<float> z = x + y;
    EXPECT_TRUE(AutodiffContext<float>::has());
    EXPECT_TRUE(x.has_vid());
    EXPECT_TRUE(y.has_vid());
@@ -172,19 +172,19 @@ TEST(
 
 TEST(ADTensorTraceTest,
      backward_on_untracked_tensor_without_active_context_throws) {
-   AutodiffContextReset reset;
-   ADTensor<float> x = test_builders::ad_square_inputs(false);
-   ADTensor<float> y = test_builders::ad_square_inputs(false);
+   const AutodiffContextReset reset;
+   const ADTensor<float> x = test_builders::ad_square_inputs(false);
+   const ADTensor<float> y = test_builders::ad_square_inputs(false);
 
    ADTensor<float> z = x + y;
    EXPECT_THROW(z.backward(), std::runtime_error);
 }
 
 TEST(ADTensorTraceTest, backward_on_traced_unary_result_populates_leaf_grad) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
 
    ADTensor<float> y = x.sqrt();
    y.backward();
@@ -195,11 +195,11 @@ TEST(ADTensorTraceTest, backward_on_traced_unary_result_populates_leaf_grad) {
 
 TEST(ADTensorTraceTest,
      backward_on_traced_binary_result_populates_all_leaf_grads) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
-   ADTensor<float> y = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> y = test_builders::ad_square_inputs(true);
 
    ADTensor<float> z = x + y;
    z.backward();
@@ -211,38 +211,43 @@ TEST(ADTensorTraceTest,
 }
 
 TEST(ADTensorTraceTest, grad_returns_nullopt_before_backward) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
-   ADTensor<float> y = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> y = test_builders::ad_square_inputs(true);
 
-   ADTensor<float> z = x + y;
+   const ADTensor<float> z = x + y;
    EXPECT_FALSE(x.grad().has_value());
    EXPECT_FALSE(y.grad().has_value());
 }
 
 TEST(ADTensorTraceTest, returned_grad_tensor_does_not_require_grad) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
-   ADTensor<float> y = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> y = test_builders::ad_square_inputs(true);
 
    ADTensor<float> z = x + y;
    z.backward();
-   ADTensor<float> x_grad = x.grad().value();
-   ADTensor<float> y_grad = y.grad().value();
+   const std::optional<ADTensor<float>> x_grad_opt = x.grad();
+   const std::optional<ADTensor<float>> y_grad_opt = y.grad();
+   if (!x_grad_opt.has_value() || !y_grad_opt.has_value()) {
+      FAIL() << "expected gradients for x and y";
+   }
+   const ADTensor<float> &x_grad = *x_grad_opt;
+   const ADTensor<float> &y_grad = *y_grad_opt;
    EXPECT_FALSE(x_grad.requires_grad());
    EXPECT_FALSE(y_grad.requires_grad());
 }
 
 TEST(ADTensorTraceTest, grad_persists_after_engine_scope_exit) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
-   ADTensor<float> y = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> y = test_builders::ad_square_inputs(true);
 
    ADTensor<float> z = x + y;
    z.backward();
@@ -255,11 +260,11 @@ TEST(ADTensorTraceTest, grad_persists_after_engine_scope_exit) {
 
 TEST(ADTensorTraceTest,
      backward_on_mixed_grad_binary_result_populates_only_grad_requiring_leaf) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
-   ADTensor<float> y = test_builders::ad_square_inputs(false);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> y = test_builders::ad_square_inputs(false);
 
    ADTensor<float> z = x + y;
    z.backward();
@@ -270,11 +275,11 @@ TEST(ADTensorTraceTest,
 TEST(
     ADTensorTraceTest,
     intermediate_tensor_grad_is_not_exposed_when_only_leaf_export_is_supported) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
    EngineScope<float> scope{};
    scope.enter();
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
-   ADTensor<float> y = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> y = test_builders::ad_square_inputs(true);
 
    ADTensor<float> z = x + y;
    z.backward();
@@ -285,9 +290,9 @@ TEST(
 
 TEST(ADTensorTraceTest,
      tensor_can_be_retracked_in_new_context_after_old_context_exits) {
-   AutodiffContextReset reset;
+   const AutodiffContextReset reset;
 
-   ADTensor<float> x = test_builders::ad_square_inputs(true);
+   const ADTensor<float> x = test_builders::ad_square_inputs(true);
 
    ValueID first_vid{-1};
    {
@@ -305,7 +310,7 @@ TEST(ADTensorTraceTest,
       EngineScope<float> scope{};
       scope.enter();
 
-      ValueID second_vid = x.ensure_vid();
+      const ValueID second_vid = x.ensure_vid();
       EXPECT_TRUE(x.has_vid());
       EXPECT_EQ(second_vid, ValueID{0});
       EXPECT_NE(&scope.eng(), nullptr);

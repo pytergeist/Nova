@@ -7,6 +7,8 @@
 
 namespace fusion::planning {
 
+// uint16_t deliberately matches ErrorCode::detail, which stores these values.
+// NOLINTNEXTLINE(performance-enum-size)
 enum class PlanningError : std::uint16_t {
    InvalidOperand = 1,
    ShapeRankMismatch,
@@ -35,9 +37,9 @@ constexpr error::ErrorCode
 planning_error(const PlanningError detail,
                const error::ErrorCategory category) noexcept {
    return error::ErrorCode{
-       error::ErrorDomain::Planning,
-       category,
-       static_cast<std::uint16_t>(detail),
+       .domain = error::ErrorDomain::Planning,
+       .category = category,
+       .detail = static_cast<std::uint16_t>(detail),
    };
 }
 

@@ -132,7 +132,7 @@ class FUAllocator final : public IAllocator {
    static void delete_chunk(Chunk &chunk);
    void erase_chunk_from_bucket(Chunk &chunk);
 
-   ChunkID merge_chunks(Chunk &left, Chunk &right);
+   ChunkID merge_chunks(Chunk &lchunk, Chunk &rchunk);
    ChunkID free_and_maybe_coalesce(ChunkID chunk_id);
    ChunkID leftmost_mergeable_chunk(ChunkID chunk_id);
 

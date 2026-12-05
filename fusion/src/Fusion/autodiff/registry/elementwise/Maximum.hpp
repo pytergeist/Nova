@@ -4,11 +4,11 @@
 #include <string_view>
 #include <vector>
 
-#include "Fusion/TensorFactory.hpp"
 #include "Fusion/autodiff/AutodiffMeta.hpp"
 #include "Fusion/autodiff/AutodiffMode.hpp"
 #include "Fusion/autodiff/registry/Operation.hpp"
 #include "Fusion/common/Checks.hpp"
+#include "Fusion/core/tensor/CoreFactory.hpp"
 
 template <typename T> struct Maximum {
    using tag = MaximumTag;
@@ -24,8 +24,8 @@ template <typename T> struct Maximum {
       const Tensor<T> &y = input.at(1);
       context.save("x", x);
       context.save("y", y);
-      FUSION_ALLOW_SCALAR_BINARY(x, y);
-      Tensor<T> z = x.maximum(y);
+      ::fusion::allow_scalar_binary(x, y);
+      const Tensor<T> z = x.maximum(y);
       Out out;
       out.push_back(z);
       return out;
@@ -42,8 +42,8 @@ template <typename T> struct Maximum {
       const Tensor<T> &y = context.template load<Tensor<T>>("y");
       const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(), "Maximum::backward: upstream grad is empty");
-      Tensor<T> gx = g0 * (x >= y);
-      Tensor<T> gy = g0 * (y > x);
+      const Tensor<T> gx = g0 * (x >= y);
+      const Tensor<T> gy = g0 * (y > x);
       GradIn g;
       g.push_back(gx);
       g.push_back(gy);

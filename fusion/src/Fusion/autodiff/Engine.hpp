@@ -1,13 +1,15 @@
 #ifndef ENGINE_HPP
 #define ENGINE_HPP
 
+#include <algorithm>
 #include <iostream>
 #include <memory>
+#include <ranges>
 #include <stdexcept>
 #include <unordered_map>
 
-#include "Fusion/TensorFactory.hpp"
 #include "Fusion/common/Checks.hpp"
+#include "Fusion/core/tensor/CoreFactory.hpp"
 
 #include "ADTypes.h"
 #include "AutodiffMeta.hpp"
@@ -23,6 +25,7 @@ template <typename T> class Engine {
 
    Engine(Engine &&) = delete;
    Engine &operator=(Engine &&) = delete;
+   ~Engine() = default;
 
    bool val_buffer_is_empty() const noexcept { return val_buff_.empty(); }
 
@@ -31,10 +34,10 @@ template <typename T> class Engine {
    template <class Op>
    std::vector<ValueID> apply_multi(AutodiffMeta<T> &payload,
                                     std::vector<ValueID> &vids) {
-      NodeID nid = create_node_and_bind_inputs<Op>(payload, vids);
+      const NodeID nid = create_node_and_bind_inputs<Op>(payload, vids);
 
       INode<T> &node = graph_.get_node(nid);
-      AutodiffMeta<T> out = run_forward(node, payload);
+      const AutodiffMeta<T> out = run_forward(node, payload);
 
       FUSION_CHECK(!out.empty(),
                    "Engine::apply: forward produced empty outputs");
@@ -64,27 +67,27 @@ template <typename T> class Engine {
       FUSION_CHECK(has_value(seed_vid),
                    "backward() seed ValueID does not refer to a valid value");
       FUSION_CHECK(
-          requires_grad_buff_[seed_vid],
+          requires_grad_buff_.at(seed_vid),
           "backward() Invalid call on tensor marked as requires_grad = False");
       prepare_grad_buffers();
 
       std::vector<NodeID> order = topo_sort_for_backward();
-      AutodiffMeta<T> seed = init_seed_grad(seed_vid);
+      const AutodiffMeta<T> seed = init_seed_grad(seed_vid);
 
       static_cast<void>(seed);
 
-      for (auto it = order.rbegin(); it != order.rend(); ++it) {
-         INode<T> &n = graph_.get_node(NodeID{it->idx});
+      for (auto &it : std::views::reverse(order)) {
+         INode<T> &n = graph_.get_node(NodeID{it.idx});
          FUSION_CHECK(n.has_outputs(), "node has no outputs in backward()");
          AutodiffMeta<T> grad_in;
          for (size_t i = 0; i < n.num_outputs(); ++i) {
-            ValueID out_vid = n.get_output(i);
+            const ValueID out_vid = n.get_output(i);
             validate_forward_value_exists(n, out_vid);
             ensure_output_grad_slot(out_vid);
-            grad_in.push_back(grad_buff_[out_vid]);
+            grad_in.push_back(grad_buff_.at(out_vid));
          }
 
-         AutodiffMeta<T> grad_out = safe_apply_backward(n, grad_in);
+         const AutodiffMeta<T> grad_out = safe_apply_backward(n, grad_in);
 
          FUSION_CHECK(grad_out.size() == n.num_inputs(),
                       "backward arity mismatch");
@@ -102,7 +105,7 @@ template <typename T> class Engine {
 
    void export_leaf_grads() {
       for (auto [vid, binding] : leaf_grad_map_) {
-         Tensor<T> &grad = grad_buff_.at(vid);
+         const Tensor<T> &grad = grad_buff_.at(vid);
          grad_store_.set(binding.slot, grad);
       }
    }
@@ -112,7 +115,7 @@ template <typename T> class Engine {
          const GradSlotID slot = grad_store_.allocate();
          const LeafGradBinding binding{.vid = vid, .slot = slot};
          leaf_grad_map_.insert({vid, binding});
-         requires_grad_buff_[static_cast<std::size_t>(vid)] = requires_grad;
+         requires_grad_buff_.at(static_cast<std::size_t>(vid)) = requires_grad;
       }
    }
 
@@ -130,8 +133,8 @@ template <typename T> class Engine {
    ValueID track_input(const Tensor<T> &raw, const bool requires_grad) {
       const ValueID vid = graph_.new_input_value();
       ensure_value_capacity(vid);
-      val_buff_[vid] = raw;
-      requires_grad_buff_[vid] = requires_grad;
+      val_buff_.at(vid) = raw;
+      requires_grad_buff_.at(vid) = requires_grad;
       maybe_mark_leaf(vid, requires_grad);
       return vid;
    }
@@ -141,8 +144,8 @@ template <typename T> class Engine {
    //    return val_buff_.at(vid);
    // }
    Tensor<T> materialise(ValueID vid) {
-      FUSION_BOUNDS_CHECK(vid, val_buff_.size());
-      const Tensor<T> &src = val_buff_[vid];
+      ::fusion::bounds_check(vid, val_buff_.size());
+      const Tensor<T> &src = val_buff_.at(vid);
 
       std::vector<T> data(src.begin(), src.end());
       return Tensor<T>::from_dense(DenseTensor<T>(src.shape(), std::move(data),
@@ -150,11 +153,11 @@ template <typename T> class Engine {
    }
 
    Tensor<T> get_grad(ValueID vid) {
-      FUSION_BOUNDS_CHECK(vid, grad_buff_.size());
-      return grad_buff_[vid];
+      ::fusion::bounds_check(vid, grad_buff_.size());
+      return grad_buff_.at(vid);
    }
 
-   bool has_value(const ValueID vid) const noexcept {
+   bool has_value(const ValueID vid) const {
       if (vid < 0) {
          return false;
       }
@@ -165,7 +168,7 @@ template <typename T> class Engine {
       if (!graph_knows(vid)) {
          return false;
       }
-      if (!val_buff_[idx].is_initialised()) {
+      if (!val_buff_.at(idx).is_initialised()) {
          return false;
       }
       return true;
@@ -209,7 +212,7 @@ template <typename T> class Engine {
    Graph<T> graph_{};
    std::vector<Tensor<T>> val_buff_{};
    std::vector<Tensor<T>> grad_buff_{};
-   std::vector<bool> requires_grad_buff_{};
+   std::vector<bool> requires_grad_buff_;
    GradStore<T> &grad_store_{};
    // TODO: make ValueID hashable so it can be used in the below unordered_set
    std::unordered_map<ValueID, LeafGradBinding> leaf_grad_map_;
@@ -234,21 +237,19 @@ template <typename T> class Engine {
       }
 
       const auto idx = static_cast<std::size_t>(vid);
+      // noexcept: index is bounds-checked in the same expression.
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
       return idx < requires_grad_buff_.size() && requires_grad_buff_[idx];
    }
 
    bool
    any_input_requires_grad(const std::vector<ValueID> &vids) const noexcept {
-      for (const ValueID vid : vids) {
-         if (value_requires_grad(vid)) {
-            return true;
-         }
-      }
-      return false;
+      return std::ranges::any_of(
+          vids, [this](const ValueID vid) { return value_requires_grad(vid); });
    }
 
    const Tensor<T> &grad(ValueID vid) const {
-      FUSION_BOUNDS_CHECK(vid, grad_buff_.size());
+      ::fusion::bounds_check(vid, grad_buff_.size());
       return grad_buff_[vid];
    }
 
@@ -267,7 +268,7 @@ template <typename T> class Engine {
       INode<T> &node = graph_.get_node(dst);
 
       for (size_t i = 0; i < payload.size(); ++i) {
-         ValueID vid = input_vids[i];
+         const ValueID vid = input_vids.at(i);
          graph_.set_node_input(node, vid);
          graph_.append_consumer_table(dst, vid, i);
 
@@ -287,29 +288,29 @@ template <typename T> class Engine {
          for (size_t i = 0; i < arity; ++i) {
             const ValueID out_vid = node.get_output(i);
             ensure_value_capacity(out_vid);
-            requires_grad_buff_[out_vid] = output_requires_grad;
+            requires_grad_buff_.at(out_vid) = output_requires_grad;
          }
          return;
       }
       for (size_t i = 0; i < arity; ++i) {
-         ValueID vid = graph_.new_intermediate_value();
+         const ValueID vid = graph_.new_intermediate_value();
          graph_.set_produced_by(vid, nid, i);
          graph_.set_node_output(node, vid);
          ensure_value_capacity(vid);
-         requires_grad_buff_[vid] = output_requires_grad;
+         requires_grad_buff_.at(vid) = output_requires_grad;
       }
    }
 
    void write_forward_results(NodeID nid, const AutodiffMeta<T> &out) {
-      INode<T> &node = graph_.get_node(nid);
-      FUSION_BOUNDS_CHECK(0, node.num_outputs());
+      const INode<T> &node = graph_.get_node(nid);
+      ::fusion::bounds_check(0, node.num_outputs());
       FUSION_CHECK(node.num_outputs() == out.size(),
                    "node output size mismatch");
 
       for (size_t i = 0; i < out.size(); ++i) {
-         ValueID vid_i = node.get_output(i);
+         const ValueID vid_i = node.get_output(i);
          ensure_value_capacity(vid_i);
-         val_buff_[vid_i] = out[i];
+         val_buff_.at(vid_i) = out.at(i);
       }
    }
 
@@ -329,9 +330,9 @@ template <typename T> class Engine {
    }
 
    AutodiffMeta<T> init_seed_grad(ValueID vid) {
-      grad_buff_[vid] = ones_like(val_buff_[vid]);
+      grad_buff_.at(vid) = ones_like(val_buff_.at(vid));
       AutodiffMeta<T> v;
-      v.push_back(grad_buff_[vid]);
+      v.push_back(grad_buff_.at(vid));
       return v;
    }
 
@@ -340,14 +341,14 @@ template <typename T> class Engine {
       FUSION_CHECK(static_cast<size_t>(out_vid) < val_buff_.size(),
                    std::string("val index OOB in backward: ") +
                        std::string(n.name()));
-      FUSION_CHECK(val_buff_[out_vid].is_initialised(),
+      FUSION_CHECK(val_buff_.at(out_vid).is_initialised(),
                    std::string("val missing for node output: ") +
                        std::string(n.name()));
    }
 
    void ensure_output_grad_slot(ValueID out_vid) {
-      if (!grad_buff_[out_vid].is_initialised()) {
-         grad_buff_[out_vid] = zeros_like(val_buff_[out_vid]);
+      if (!grad_buff_.at(out_vid).is_initialised()) {
+         grad_buff_.at(out_vid) = zeros_like(val_buff_.at(out_vid));
       }
    }
 
@@ -364,8 +365,8 @@ template <typename T> class Engine {
    void accum_input_grads(const INode<T> &n, const AutodiffMeta<T> &gout) {
       for (size_t j = 0; j < n.num_inputs(); ++j) {
          const ValueID in_vid = n.get_input(j);
-         Tensor<T> &dst = grad_buff_[in_vid];
-         const Tensor<T> &src = gout[j];
+         Tensor<T> &dst = grad_buff_.at(in_vid);
+         const Tensor<T> &src = gout.at(j);
 
          if (!dst.is_initialised()) {
             dst = src;

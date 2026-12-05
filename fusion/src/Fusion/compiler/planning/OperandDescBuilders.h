@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <vector>
 
 #include "Fusion/compiler/ir/IR.h"
@@ -21,8 +22,8 @@ contig_elem_strides(const std::vector<std::size_t> &shape) {
    std::int64_t running = 1;
    for (int i = static_cast<int>(shape.size()) - 1; i >= 0; --i) {
       const auto idx = static_cast<std::size_t>(i);
-      strides[idx] = running;
-      running *= static_cast<std::int64_t>(shape[idx]);
+      strides.at(idx) = running;
+      running *= static_cast<std::int64_t>(shape.at(idx));
    }
 
    return strides;
@@ -36,9 +37,8 @@ make_desc_from_shape(const std::vector<std::size_t> &shape,
    desc.shape.assign(shape.begin(), shape.end());
 
    if (strides_elems != nullptr) {
-      desc.strides.assign(strides_elems,
-                          strides_elems +
-                              static_cast<std::ptrdiff_t>(shape.size()));
+      const std::span<const std::int64_t> strides(strides_elems, shape.size());
+      desc.strides.assign(strides.begin(), strides.end());
    } else {
       desc.strides = contig_elem_strides(shape);
    }

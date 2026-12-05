@@ -4,7 +4,9 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/compiler/planning/OpContext.h"
 #include "Fusion/execution/iter/DenseIter.hpp"
 #include "Fusion/kernels/simd/SimdTraits.hpp"
@@ -38,8 +40,13 @@ template <typename T, class Kernel>
 void unary_scalar_fallback(T *out, const T *operand, const int64_t &out_step,
                            const int64_t &operand_step, const std::size_t len) {
    Kernel kernel{};
-   for (int64_t i = 0; i < len; ++i)
+   // Hot strided loop: strides may be 0 (broadcast) or negative, so this
+   // stays raw pointer indexing; extents come from the validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+   for (int64_t i = 0; std::cmp_less(i, len); ++i) {
       out[i * out_step] = kernel(operand[i * operand_step]);
+   }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 template <typename T, class Kernel>
@@ -84,12 +91,12 @@ make_contiguous_unary_segment(T *out, const T *operand, std::size_t len) {
 
    dense::iter::DenseSegmentView<1, 1> segment{};
 
-   segment.outputs[0] = reinterpret_cast<std::byte *>(out);
+   std::get<0>(segment.outputs) = fusion::as_bytes(out);
 
-   segment.inputs[0] = reinterpret_cast<const std::byte *>(operand);
+   std::get<0>(segment.inputs) = fusion::as_bytes(operand);
 
-   segment.output_byte_stride[0] = contiguous;
-   segment.input_byte_stride[0] = contiguous;
+   std::get<0>(segment.output_byte_stride) = contiguous;
+   std::get<0>(segment.input_byte_stride) = contiguous;
 
    segment.len = static_cast<std::int64_t>(len);
 
@@ -119,12 +126,12 @@ void unary_elementwise(T *out, const T *operand,
    const dense::iter::DenseIterPlanView view =
        dense::iter::dense_iter_view(ctx.plan);
 
-   std::array<std::byte *, 1> outputs{
-       reinterpret_cast<std::byte *>(out),
+   const std::array<std::byte *, 1> outputs{
+       fusion::as_bytes(out),
    };
 
-   std::array<const std::byte *, 1> inputs{
-       reinterpret_cast<const std::byte *>(operand),
+   const std::array<const std::byte *, 1> inputs{
+       fusion::as_bytes(operand),
    };
 
    dense::iter::for_each_outer_then_inner<1, 1>(view, outputs, inputs,

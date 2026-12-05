@@ -1,5 +1,9 @@
 #include <gtest/gtest.h>
 
+#include <vector>
+
+#include <span>
+
 #include "Fusion/autodiff/ADTensor.hpp"
 
 #include "fixtures.h"
@@ -16,7 +20,7 @@ TEST(ADTensorCoreTest, default_constructed_tensor_is_uninitialised) {
 }
 
 TEST(ADTensorCoreTest, construction_from_raw_tensor_is_initialised) {
-   Tensor<float> rt = make_test_tensor();
+   const Tensor<float> rt = make_test_tensor();
    const ADTensor<float> t(rt, true);
    EXPECT_TRUE(t.is_initialised());
    EXPECT_FALSE(t.empty());
@@ -29,7 +33,7 @@ TEST(ADTensorCoreTest, construction_from_raw_tensor_is_initialised) {
 }
 
 TEST(ADTensorCoreTest, construct_from_shape_only_initialises_storage) {
-   Device device{DeviceType::CPU, 0};
+   const Device device{DeviceType::CPU, 0};
    ADTensor<float> t({2, 3}, DType::FLOAT32, device, false);
 
    EXPECT_TRUE(t.is_initialised());
@@ -52,8 +56,8 @@ TEST(ADTensorCoreTest, construct_from_shape_and_data_initialises_storage) {
 }
 
 TEST(ADTensorCoreTest, construct_from_shape_and_data_forwards_metadata) {
-   Device device{DeviceType::CPU, 0};
-   ADTensor<float> t(make_test_tensor(), false);
+   const Device device{DeviceType::CPU, 0};
+   const ADTensor<float> t(make_test_tensor(), false);
 
    EXPECT_EQ(t.shape(), (std::vector<std::size_t>{2, 3}));
    EXPECT_EQ(t.strides(), (std::vector<std::int64_t>{3, 1}));
@@ -66,7 +70,7 @@ TEST(ADTensorCoreTest, construct_from_shape_and_data_forwards_metadata) {
 
 TEST(ADTensorCoreTest,
      construction_from_raw_tensor_preserves_shape_and_strides) {
-   Tensor<float> rt = make_test_tensor();
+   const Tensor<float> rt = make_test_tensor();
    const ADTensor<float> t(rt, true);
 
    EXPECT_EQ(t.shape(), rt.shape());
@@ -80,14 +84,14 @@ TEST(ADTensorCoreTest,
 }
 
 TEST(ADTensorCoreTest, size_and_flat_size_forward_to_raw_tensor) {
-   ADTensor<float> t = test_builders::ad_linear_inputs(false);
+   const ADTensor<float> t = test_builders::ad_linear_inputs(false);
 
    EXPECT_EQ(t.size(), 6);
    EXPECT_EQ(t.flat_size(), 6);
 }
 
 TEST(ADTensorCoreTest, set_vid_sets_tensor_value_id) {
-   Tensor<float> rt = make_test_tensor();
+   const Tensor<float> rt = make_test_tensor();
    ADTensor<float> t(rt, true);
    EXPECT_EQ(t.vid(), -1);
    const ValueID vid{2};
@@ -96,7 +100,7 @@ TEST(ADTensorCoreTest, set_vid_sets_tensor_value_id) {
 }
 
 TEST(ADTensorCoreTest, set_vid_on_tensor_with_valid_vid_throws) {
-   Tensor<float> rt = make_test_tensor();
+   const Tensor<float> rt = make_test_tensor();
    ADTensor<float> t(rt, true);
    EXPECT_EQ(t.vid(), -1);
    const ValueID vid1{1};
@@ -107,14 +111,14 @@ TEST(ADTensorCoreTest, set_vid_on_tensor_with_valid_vid_throws) {
 }
 
 TEST(ADTensorCoreTest, has_vid_returns_false_when_vid_invalid) {
-   Tensor<float> rt = make_test_tensor();
+   const Tensor<float> rt = make_test_tensor();
    ADTensor<float> t(rt, true);
    EXPECT_EQ(t.vid(), -1);
    EXPECT_FALSE(t.has_vid());
 }
 
 TEST(ADTensorCoreTest, has_vid_returns_true_when_vid_valid) {
-   Tensor<float> rt = make_test_tensor();
+   const Tensor<float> rt = make_test_tensor();
    ADTensor<float> t(rt, true);
    EXPECT_EQ(t.vid(), -1);
    const ValueID vid{1};
@@ -123,7 +127,7 @@ TEST(ADTensorCoreTest, has_vid_returns_true_when_vid_valid) {
 }
 
 TEST(ADTensorCoreTest, set_requires_grad_changes_false_to_true) {
-   Tensor<float> rt = make_test_tensor();
+   const Tensor<float> rt = make_test_tensor();
    ADTensor<float> t(rt, false);
    EXPECT_FALSE(t.requires_grad());
    t.set_requires_grad(true);
@@ -131,7 +135,7 @@ TEST(ADTensorCoreTest, set_requires_grad_changes_false_to_true) {
 }
 
 TEST(ADTensorCoreTest, set_requires_grad_changes_true_to_false) {
-   Tensor<float> rt = make_test_tensor();
+   const Tensor<float> rt = make_test_tensor();
    ADTensor<float> t(rt, true);
    EXPECT_TRUE(t.requires_grad());
    t.set_requires_grad(false);
@@ -139,13 +143,14 @@ TEST(ADTensorCoreTest, set_requires_grad_changes_true_to_false) {
 }
 
 TEST(ADTensorCoreTest, raw_nonconst_accessor_allows_mutation_via_clear) {
-   ADTensor<float> t({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                     DType::FLOAT32, Device{DeviceType::CPU, 0}, false);
+   const std::vector<float> t_data{1, 2, 3, 4, 5, 6};
+   ADTensor<float> t({2, 3}, t_data, DType::FLOAT32, Device{DeviceType::CPU, 0},
+                     false);
 
    Tensor<float> &raw = t.base();
    raw.clear();
 
-   Tensor<float> expected = Tensor<float>::from_dense(
+   const Tensor<float> expected = Tensor<float>::from_dense(
        DenseTensor<float>({2, 3}, std::vector<float>{0, 0, 0, 0, 0, 0},
                           DType::FLOAT32, Device{DeviceType::CPU, 0}));
 
@@ -153,10 +158,12 @@ TEST(ADTensorCoreTest, raw_nonconst_accessor_allows_mutation_via_clear) {
 }
 
 TEST(ADTensorCoreTest, begin_end_span_whole_tensor) {
-   ADTensor<float> t({2, 2}, std::vector<float>{1, 2, 3, 4}, DType::FLOAT32,
-                     Device{DeviceType::CPU, 0}, false);
+   const std::vector<float> t_data{1, 2, 3, 4};
+   ADTensor<float> t({2, 2}, t_data, DType::FLOAT32, Device{DeviceType::CPU, 0},
+                     false);
 
    EXPECT_EQ(t.end() - t.begin(), 4);
-   EXPECT_FLOAT_EQ(t.begin()[0], 1.0);
-   EXPECT_FLOAT_EQ(t.begin()[3], 4.0);
+   const std::span<const float> values(t.begin(), t.end());
+   EXPECT_EQ(std::vector<float>(values.begin(), values.end()),
+             (std::vector<float>{1, 2, 3, 4}));
 }

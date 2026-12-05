@@ -30,6 +30,8 @@ void validate_dense_iter_view(const DenseIterPlanView &view) {
    }
 }
 
+// Hot per-element path: indices are bounded by the loop / validated plan.
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,cppcoreguidelines-pro-bounds-constant-array-index,cppcoreguidelines-pro-bounds-pointer-arithmetic)
 [[nodiscard]] inline ByteStride operand_stride(const DenseIterPlanView &view,
                                                std::size_t operand_index,
                                                int dim) {
@@ -44,7 +46,7 @@ DenseSegmentView<NumInputs, NumOutputs> construct_inner_segment(
     const std::array<const std::byte *, NumInputs> &inputs) {
    FUSION_CHECK(inner_dim >= 0, "Inner dimension must be non-negative");
 
-   FUSION_CHECK(inner_dim < static_cast<int>(view.loop.size()),
+   FUSION_CHECK(std::cmp_less(inner_dim, view.loop.size()),
                 "Inner dimension is out of range");
 
    DenseSegmentView<NumInputs, NumOutputs> segment{};
@@ -103,7 +105,9 @@ void offset_pointers(const DenseIterPlanView &view, int dim, std::int64_t count,
    }
 }
 
+// Recursion over loop dimensions: depth is bounded by the tensor rank.
 template <std::size_t NumInputs, std::size_t NumOutputs, typename InnerFn>
+// NOLINTNEXTLINE(misc-no-recursion)
 void walk(int dim, int inner_dim, const DenseIterPlanView &view,
           std::array<std::byte *, NumOutputs> &outputs,
           std::array<const std::byte *, NumInputs> &inputs, InnerFn &inner) {
@@ -128,6 +132,7 @@ void walk(int dim, int inner_dim, const DenseIterPlanView &view,
    // Restore the pointers to their values on entry to this dimension.
    offset_pointers<NumInputs, NumOutputs>(view, dim, -extent, outputs, inputs);
 }
+// NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,cppcoreguidelines-pro-bounds-constant-array-index,cppcoreguidelines-pro-bounds-pointer-arithmetic)
 
 } // namespace detail
 
@@ -135,7 +140,7 @@ template <std::size_t NumInputs, std::size_t NumOutputs, typename FnInnermost>
 void for_each_outer_then_inner(const DenseIterPlanView &view,
                                std::array<std::byte *, NumOutputs> outputs,
                                std::array<const std::byte *, NumInputs> inputs,
-                               FnInnermost &&inner) {
+                               FnInnermost inner) {
    detail::validate_dense_iter_view<NumInputs, NumOutputs>(view);
 
    const int ndim = static_cast<int>(view.loop.size());

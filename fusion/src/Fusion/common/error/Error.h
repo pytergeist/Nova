@@ -13,9 +13,9 @@ namespace fusion::error {
 class FusionError : public std::runtime_error {
  public:
    FusionError(
-       const ErrorCode code, std::string message,
+       const ErrorCode code, const std::string &message,
        const std::source_location location = std::source_location::current())
-       : std::runtime_error(std::move(message)), code_(code),
+       : std::runtime_error(message), code_(code),
          location_(location) {};
 
    [[nodiscard]] ErrorCode code() const noexcept { return code_; }
@@ -29,9 +29,10 @@ class FusionError : public std::runtime_error {
    std::source_location location_;
 };
 
-[[noreturn]] inline void throw_error(const ErrorCode code, std::string message,
+[[noreturn]] inline void throw_error(const ErrorCode code,
+                                     const std::string &message,
                                      const std::source_location location) {
-   throw FusionError(code, std::move(message), location);
+   throw FusionError(code, message, location);
 }
 
 } // namespace fusion::error

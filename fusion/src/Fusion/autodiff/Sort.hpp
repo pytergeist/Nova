@@ -8,10 +8,7 @@
 
 template <typename T> class Sort {
  public:
-   std::vector<NodeID> sorted;
-   Sort(std::size_t numNodes) : numNodes_(std::move(numNodes)) {
-      std::vector<bool> visited(numNodes, false);
-   };
+   Sort(std::size_t numNodes) : numNodes_(numNodes) {};
 
    std::vector<std::size_t>
    calc_indegree(std::vector<INode<T>> &nodes,
@@ -24,10 +21,10 @@ template <typename T> class Sort {
          auto inp = nodes.at(i).inputs();
          // inspect O(?) for this impl
          for (size_t j = 0; j < inp.size(); j++) {
-            if (produced_by[inp[j]].nid != kNoNode) {
+            if (produced_by.at(inp.at(j)).nid != kNoNode) {
                increment++;
             }
-            inDegree[i] = increment;
+            inDegree.at(i) = increment;
          }
       };
       return inDegree;
@@ -45,22 +42,23 @@ template <typename T> class Sort {
             throw std::runtime_error(
                 "Number of nodes greater than indegree vec");
          };
-         if (in_degree[i] == 0) {
-            q.push(node_ids[i]);
+         if (in_degree.at(i) == 0) {
+            q.push(node_ids.at(i));
          }
       }
       std::vector<NodeID> result;
       while (!q.empty()) {
-         NodeID nid = q.front();
+         const NodeID nid = q.front();
          q.pop();
          result.push_back(nid);
-         auto outputs = nodes[nid].outputs();
+         auto outputs = nodes.at(nid).outputs();
          for (std::size_t j = 0; j < outputs.size(); ++j) {
-            std::vector<ConsumerInfo> children = consumed_by[outputs[j]];
-            for (std::size_t k = 0; k < children.size(); ++k) {
-               in_degree[children[k].nid]--;
-               if (in_degree[children[k].nid] == 0) {
-                  q.push(children[k].nid);
+            const std::vector<ConsumerInfo> &children =
+                consumed_by.at(outputs.at(j));
+            for (auto k : children) {
+               in_degree.at(k.nid)--;
+               if (in_degree.at(k.nid) == 0) {
+                  q.push(k.nid);
                }
             }
          }
@@ -74,6 +72,7 @@ template <typename T> class Sort {
    }
 
  private:
+   std::vector<NodeID> sorted;
    std::size_t numNodes_;
 };
 

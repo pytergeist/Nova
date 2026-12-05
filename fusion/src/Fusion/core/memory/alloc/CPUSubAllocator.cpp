@@ -1,7 +1,8 @@
 
 #include "CPUSubAllocator.h"
 
-inline void *aligned_alloc_region(Alignment alignment, std::size_t size) {
+namespace {
+void *aligned_alloc_region(Alignment alignment, std::size_t size) {
    if (alignment < alignof(void *) || (alignment & (alignment - 1)) != 0) {
       throw std::invalid_argument(
           "alignment must be a power of two and >= alignof(void*)");
@@ -18,14 +19,17 @@ inline void *aligned_alloc_region(Alignment alignment, std::size_t size) {
    ptr = std::aligned_alloc(alignment, size);
    return ptr;
 #endif
-};
+}
+} // namespace
 
 void *CPUSubAllocator::allocate_region(Alignment alignment,
                                        std::size_t size_bytes) {
-   void *ptr = aligned_alloc_region(alignment, size_bytes); // NOLINT
+   void *ptr = aligned_alloc_region(alignment, size_bytes);
    return ptr;
 };
 
 void CPUSubAllocator::deallocate_region(void *ptr) {
-   std::free(ptr); // NOLINT
+   // Allocator primitive: this is the RAII layer that owns the region.
+   // NOLINTNEXTLINE(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory)
+   std::free(ptr);
 };

@@ -54,9 +54,9 @@ template <typename T> class DenseTensor {
        : shape_(std::move(shape)), dtype_(dtype), device_(device) {
       FUSION_CHECK(device.is_cpu(), "Unsupported device type");
       FUSION_CHECK(!shape_.empty(), "Tensor: empty shape");
-      std::size_t sz = set_contiguous_strides();
+      const std::size_t sz = set_contiguous_strides();
       FUSION_CHECK(data.size() == sz, "Tensor: data size != product(shape)");
-      auto *alloc = allocator ? allocator : &default_allocator();
+      auto *alloc = allocator != nullptr ? allocator : &default_allocator();
       storage_ = make_storage_with_data(shape_, data, device_, alloc);
    }
 
@@ -65,8 +65,8 @@ template <typename T> class DenseTensor {
        : shape_(std::move(shape)), dtype_(dtype), device_(device) {
       FUSION_CHECK(device.is_cpu(), "Unsupported device type");
       FUSION_CHECK(!shape_.empty(), "Tensor: empty shape");
-      std::size_t sz = set_contiguous_strides();
-      auto *alloc = allocator ? allocator : &default_allocator();
+      const std::size_t sz = set_contiguous_strides();
+      auto *alloc = allocator != nullptr ? allocator : &default_allocator();
       storage_ = make_storage(shape_, sz, device_, alloc);
    }
 
@@ -118,14 +118,28 @@ template <typename T> class DenseTensor {
    TensorView<T>
    view() { // TODO: need to eventually pass into metadata for views
       return TensorView<T>(storage_->data().template data<T>(), this->shape(),
-                           this->strides(), this->rank(), this->ndims());
+                           this->strides(),
+                           {.rank = this->rank(), .ndims = this->ndims()});
    }
 
    bool is_view() const noexcept { return is_view_; }
    std::size_t storage_offset() const noexcept { return storage_offset_elems_; }
 
    T operator[](int idx) const {
-      return storage_->data().template data_as<const T>()[idx];
+      // Hot per-element access; at() is the bounds-checked variant.
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+      return storage_->data()
+          .template as_span<const T>()[static_cast<std::size_t>(idx)];
+   }
+
+   // Bounds-checked counterpart of operator[].
+   T at(std::size_t idx) const {
+      if (!storage_ || idx >= size()) {
+         throw std::out_of_range("DenseTensor::at: index out of range");
+      }
+      // Bounds checked above.
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+      return (*this)[static_cast<int>(idx)];
    }
 
    T *begin() { return storage_->data().template begin<T>(); }
@@ -140,8 +154,9 @@ template <typename T> class DenseTensor {
 
       for (std::int64_t i = static_cast<std::int64_t>(shape_.size()) - 1;
            i >= 0; --i) {
-         strides_[static_cast<std::size_t>(i)] = sz;
-         sz *= static_cast<std::int64_t>(shape_[static_cast<std::size_t>(i)]);
+         strides_.at(static_cast<std::size_t>(i)) = sz;
+         sz *=
+             static_cast<std::int64_t>(shape_.at(static_cast<std::size_t>(i)));
       }
       return static_cast<std::size_t>(sz);
    }
@@ -278,7 +293,7 @@ template <typename T> class DenseTensor {
                os << ", ";
             }
          }
-         os << ")" << std::endl;
+         os << ")" << '\n';
       } else {
          os << "Tensor(unsupported storage type)";
       }
@@ -289,7 +304,7 @@ template <typename T> class DenseTensor {
       std::ostringstream oss;
       oss << '(';
       for (size_t i = 0; i < shape_.size(); ++i) {
-         oss << shape_[i];
+         oss << shape_.at(i);
          if (i + 1 < shape_.size()) {
             oss << ',';
          }
@@ -298,33 +313,28 @@ template <typename T> class DenseTensor {
       return oss.str();
    }
 
- protected:
+ private:
    std::shared_ptr<ITensorStorage<T>> storage_;
-   std::vector<std::size_t> shape_{};
-   std::vector<std::int64_t> strides_{};
+   std::vector<std::size_t> shape_;
+   std::vector<std::int64_t> strides_;
    bool is_view_{false};
    std::size_t storage_offset_elems_{0};
-   DType dtype_;
+   DType dtype_{DType::FLOAT32};
    Device device_;
    IAllocator *allocator_ = nullptr;
 
-   void replace_from(DenseTensor &&tmp) {
-      storage_.swap(tmp.storage());
-      shape_.swap(tmp.shape_);
-      strides_.swap(tmp.strides_);
-   }
-
+ protected:
    std::shared_ptr<ITensorStorage<T>>
    make_storage(const std::vector<size_t> &shape, std::size_t count,
                 Device device, IAllocator *alloc) {
       if (device.is_cpu()) {
          return std::make_shared<NDTensorStorage<T>>(shape, count, device,
                                                      alloc);
-      } else if (device.is_gpu() || device.is_cuda()) {
-         throw std::runtime_error("GPU is not supported yes");
-      } else {
-         throw std::runtime_error("Unsupported device");
       }
+      if (device.is_gpu() || device.is_cuda()) {
+         throw std::runtime_error("GPU is not supported yes");
+      }
+      throw std::runtime_error("Unsupported device");
    }
 
    std::shared_ptr<ITensorStorage<T>>

@@ -6,7 +6,7 @@
 
 #include "PairSort.h"
 
-enum struct SortType { Unsorted, ij, Blockij };
+enum struct SortType : std::uint8_t { Unsorted, ij, Blockij };
 
 struct EdgeList {
    std::vector<std::uint32_t> i;

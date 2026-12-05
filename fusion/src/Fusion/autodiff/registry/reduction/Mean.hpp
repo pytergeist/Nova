@@ -23,7 +23,7 @@ template <typename T> struct Mean {
       context.save("x", x);
       const ReductionParam &p =
           std::any_cast<const ReductionParam &>(input.op_param);
-      Tensor<T> y = x.mean(p.reduction_axis, p.keepdim);
+      const Tensor<T> y = x.mean(p.reduction_axis, p.keepdim);
       Out out;
       out.push_back(x);
       return out;
@@ -36,7 +36,7 @@ template <typename T> struct Mean {
       FUSION_CHECK(grad_out.size() == 1,
                    "Mean::backward expects exactly 1 upstream grad tensor");
       const autodiff::NoGradGuard _;
-      Tensor<T> g0 = grad_out.at(0);
+      const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(), "Mean::backward: upstream grad is empty");
       const Tensor<T> &x = context.template load<Tensor<T>>("x");
       Tensor<T> gx;
@@ -46,7 +46,7 @@ template <typename T> struct Mean {
 
          gx = g0;
       }
-      Tensor<T> gy = gx * (1.0 / x.size());
+      const Tensor<T> gy = gx * (1.0 / x.size());
       GradIn g;
       g.push_back(gy);
       return g;

@@ -4,48 +4,50 @@
 
 #include "Fusion/autodiff/Dispatch.hpp"
 
+namespace {
 struct TestParam {
    int p;
    bool operator==(const TestParam &) const = default;
 };
+} // namespace
 
 TEST(AutodiffDispatchTest,
      construct_meta_binary_produces_meta_with_two_tensors) {
-   ADTensor<float> t1 = make_test_tensor(true);
-   ADTensor<float> t2 = make_test_tensor(true);
+   const ADTensor<float> t1 = make_test_tensor(true);
+   const ADTensor<float> t2 = make_test_tensor(true);
 
    AutodiffMeta<float> meta = autodiff::construct_meta<float>(t1, t2);
 
    EXPECT_EQ(meta.size(), 2);
 
-   EXPECT_EQ(meta[0].shape(), t1.shape());
-   EXPECT_EQ(meta[1].shape(), t2.shape());
-   EXPECT_EQ(meta[0].strides(), t1.strides());
-   EXPECT_EQ(meta[1].strides(), t2.strides());
-   EXPECT_EQ(meta[0].dtype(), t1.dtype());
-   EXPECT_EQ(meta[1].dtype(), t2.dtype());
-   EXPECT_EQ(meta[0].device(), t2.device());
-   EXPECT_EQ(meta[1].device(), t2.device());
+   EXPECT_EQ(meta.at(0).shape(), t1.shape());
+   EXPECT_EQ(meta.at(1).shape(), t2.shape());
+   EXPECT_EQ(meta.at(0).strides(), t1.strides());
+   EXPECT_EQ(meta.at(1).strides(), t2.strides());
+   EXPECT_EQ(meta.at(0).dtype(), t1.dtype());
+   EXPECT_EQ(meta.at(1).dtype(), t2.dtype());
+   EXPECT_EQ(meta.at(0).device(), t2.device());
+   EXPECT_EQ(meta.at(1).device(), t2.device());
 }
 
 TEST(AutodiffDispatchTest,
      construct_meta_unary_produces_meta_with_single_tensor) {
-   ADTensor<float> t = make_test_tensor(true);
+   const ADTensor<float> t = make_test_tensor(true);
 
    AutodiffMeta<float> meta = autodiff::construct_meta<float>(t);
 
    EXPECT_EQ(meta.size(), 1);
 
-   EXPECT_EQ(meta[0].shape(), t.shape());
-   EXPECT_EQ(meta[0].strides(), t.strides());
-   EXPECT_EQ(meta[0].dtype(), t.dtype());
-   EXPECT_EQ(meta[0].device(), t.device());
+   EXPECT_EQ(meta.at(0).shape(), t.shape());
+   EXPECT_EQ(meta.at(0).strides(), t.strides());
+   EXPECT_EQ(meta.at(0).dtype(), t.dtype());
+   EXPECT_EQ(meta.at(0).device(), t.device());
 }
 
 TEST(
     AutodiffDispatchTest,
     construct_meta_unary_with_param_produces_meta_with_single_tensor_and_param) {
-   ADTensor<float> t = make_test_tensor(true);
+   const ADTensor<float> t = make_test_tensor(true);
 
    const TestParam p{1};
 
@@ -53,10 +55,10 @@ TEST(
 
    EXPECT_EQ(meta.size(), 1);
 
-   EXPECT_EQ(meta[0].shape(), t.shape());
-   EXPECT_EQ(meta[0].strides(), t.strides());
-   EXPECT_EQ(meta[0].dtype(), t.dtype());
-   EXPECT_EQ(meta[0].device(), t.device());
+   EXPECT_EQ(meta.at(0).shape(), t.shape());
+   EXPECT_EQ(meta.at(0).strides(), t.strides());
+   EXPECT_EQ(meta.at(0).dtype(), t.dtype());
+   EXPECT_EQ(meta.at(0).device(), t.device());
    EXPECT_EQ(std::any_cast<TestParam>(meta.op_param), p);
 }
 
@@ -71,7 +73,7 @@ TEST(AutodiffDispatchTest,
    const ADTensor<float> t1 = make_test_tensor(false);
    const ADTensor<float> t2 = make_test_tensor(false);
    bool eager_called = false;
-   auto eager = [&](const ADTensor<float> &x, const ADTensor<float> &y) {
+   auto eager = [&](const ADTensor<float> &x, const ADTensor<float> & /*y*/) {
       eager_called = true;
       return x;
    };
@@ -104,7 +106,7 @@ TEST(AutodiffDispatchTest,
    const ADTensor<float> t = make_test_tensor(false);
    const TestParam p{1};
    bool eager_called = false;
-   auto eager = [&](const ADTensor<float> &x, const TestParam &p) {
+   auto eager = [&](const ADTensor<float> &x, const TestParam & /*p*/) {
       eager_called = true;
       return x;
    };
@@ -142,7 +144,7 @@ TEST(
    const ADTensor<float> t2 = make_test_tensor(true);
 
    bool eager_called = false;
-   auto eager = [&](const ADTensor<float> &x, const ADTensor<float> &y) {
+   auto eager = [&](const ADTensor<float> & /*x*/, const ADTensor<float> &y) {
       eager_called = true;
       return y;
    };
@@ -163,7 +165,7 @@ TEST(
    const ADTensor<float> t2 = make_test_tensor(true);
 
    bool eager_called = false;
-   auto eager = [&](const ADTensor<float> &x, const ADTensor<float> &y) {
+   auto eager = [&](const ADTensor<float> & /*x*/, const ADTensor<float> &y) {
       eager_called = true;
       return y;
    };

@@ -4,7 +4,9 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/compiler/planning/OpContext.h"
 #include "Fusion/execution/iter/DenseIter.hpp"
 #include "Fusion/execution/iter/DenseSegmentView.h"
@@ -48,17 +50,20 @@ template <> struct BinaryKernelFor<GreaterEqualTag> {
    using type = GreaterThanEqualSIMD;
 };
 
-template <class OpTag>
-using binary_kernel_for_t = typename BinaryKernelFor<OpTag>::type;
+template <class OpTag> using binary_kernel_for_t = BinaryKernelFor<OpTag>::type;
 
 template <typename T, class Kernel>
 void binary_scalar_fallback(T *out, const T *lhs, const T *rhs,
                             const int64_t &out_step, const int64_t &lhs_step,
                             const int64_t &rhs_step, const std::size_t len) {
    Kernel kernel{};
-   for (std::int64_t i = 0; i < len; ++i) {
+   // Hot strided loop: strides may be 0 (broadcast) or negative, so this
+   // stays raw pointer indexing; extents come from the validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+   for (std::int64_t i = 0; std::cmp_less(i, len); ++i) {
       out[i * out_step] = kernel(lhs[i * lhs_step], rhs[i * rhs_step]);
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 template <typename T, class Kernel>
@@ -114,15 +119,15 @@ make_contiguous_binary_segment(T *out, const T *lhs, const T *rhs,
 
    dense::iter::DenseSegmentView<2, 1> segment{};
 
-   segment.outputs[0] = reinterpret_cast<std::byte *>(out);
+   std::get<0>(segment.outputs) = fusion::as_bytes(out);
 
-   segment.inputs[0] = reinterpret_cast<const std::byte *>(lhs);
+   std::get<0>(segment.inputs) = fusion::as_bytes(lhs);
 
-   segment.inputs[1] = reinterpret_cast<const std::byte *>(rhs);
+   std::get<1>(segment.inputs) = fusion::as_bytes(rhs);
 
-   segment.output_byte_stride[0] = contiguous;
-   segment.input_byte_stride[0] = contiguous;
-   segment.input_byte_stride[1] = contiguous;
+   std::get<0>(segment.output_byte_stride) = contiguous;
+   std::get<0>(segment.input_byte_stride) = contiguous;
+   std::get<1>(segment.input_byte_stride) = contiguous;
 
    segment.len = static_cast<std::int64_t>(len);
 
@@ -152,13 +157,13 @@ void binary_elementwise(T *out, const T *lhs, const T *rhs,
    const dense::iter::DenseIterPlanView view =
        dense::iter::dense_iter_view(ctx.plan);
 
-   std::array<std::byte *, 1> outputs{
-       reinterpret_cast<std::byte *>(out),
+   const std::array<std::byte *, 1> outputs{
+       fusion::as_bytes(out),
    };
 
-   std::array<const std::byte *, 2> inputs{
-       reinterpret_cast<const std::byte *>(lhs),
-       reinterpret_cast<const std::byte *>(rhs),
+   const std::array<const std::byte *, 2> inputs{
+       fusion::as_bytes(lhs),
+       fusion::as_bytes(rhs),
    };
 
    dense::iter::for_each_outer_then_inner<2, 1>(view, outputs, inputs,

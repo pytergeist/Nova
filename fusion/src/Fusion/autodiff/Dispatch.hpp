@@ -76,11 +76,11 @@ ADTensor<T> unary(const ADTensor<T> &x, const Param &params, EagerFn &&eager) {
       return feager(x, params);
    }
    Engine<T> &eng = AutodiffContext<T>::get();
-   ValueID vx = const_cast<ADTensor<T> &>(x).ensure_vid();
+   const ValueID vx = x.ensure_vid();
    AutodiffMeta<T> meta = construct_meta<T>(x, params);
    std::vector<ValueID> vids{vx};
-   ValueID out = eng.template apply_single<Op>(meta, vids);
-   Tensor<T> raw = eng.materialise(out);
+   const ValueID out = eng.template apply_single<Op>(meta, vids);
+   const Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), x.requires_grad());
    result.set_vid(out);
    return result;
@@ -95,7 +95,7 @@ inline ADTensor<T> unary_meta(const ADTensor<T> &x, Meta &m,
       return feager(x, m, params);
    }
    Engine<T> &eng = AutodiffContext<T>::get();
-   ValueID vx = const_cast<ADTensor<T> &>(x).ensure_vid();
+   ValueID vx = x.ensure_vid();
    AutodiffMeta<T> meta = construct_meta<T>(x, params);
    std::vector<ValueID> vids{vx};
    ValueID out = eng.template apply_single<Op>(meta, vids);
@@ -115,13 +115,11 @@ ADTensor<T> unary(const ADTensor<T> &x, EagerFn &&eager) {
       return feager(x);
    }
    Engine<T> &eng = AutodiffContext<T>::get();
-   ValueID vx =
-       const_cast<ADTensor<T> &>(x)
-           .ensure_vid(); // NOLINT(cppcoreguidelines-pro-type-const-cast)
+   const ValueID vx = x.ensure_vid();
    AutodiffMeta<T> meta = construct_meta<T>(x);
    std::vector<ValueID> vids{vx};
-   ValueID out = eng.template apply_single<Op>(meta, vids);
-   Tensor<T> raw = eng.materialise(out);
+   const ValueID out = eng.template apply_single<Op>(meta, vids);
+   const Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), needs_grad);
    result.set_vid(out);
    return result;
@@ -139,12 +137,12 @@ ADTensor<T> binary(const ADTensor<T> &x, const ADTensor<T> &y,
       return feager(x, y);
    }
    Engine<T> &eng = AutodiffContext<T>::get();
-   ValueID vx = const_cast<ADTensor<T> &>(x).ensure_vid();
-   ValueID vy = const_cast<ADTensor<T> &>(y).ensure_vid();
+   const ValueID vx = x.ensure_vid();
+   const ValueID vy = y.ensure_vid();
    AutodiffMeta<T> meta = construct_meta<T>(x, y);
    std::vector<ValueID> vids{vx, vy};
-   ValueID out = eng.template apply_single<Op>(meta, vids);
-   Tensor<T> raw = eng.materialise(out);
+   const ValueID out = eng.template apply_single<Op>(meta, vids);
+   const Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), needs_grad);
    result.set_vid(out);
    return result;

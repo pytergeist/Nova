@@ -7,7 +7,7 @@
 TEST(TestGradStore, allocate_add_nullopt_to_slots) {
    GradStore<float> store;
    EXPECT_TRUE(store.empty());
-   const GradSlotID slot = store.allocate();
+   store.allocate();
    EXPECT_FALSE(store.empty());
 }
 
@@ -22,7 +22,7 @@ TEST(TestGradStore, has_returns_false_when_grad_slot_id_out_of_range) {
    GradStore<float> store;
    EXPECT_TRUE(store.empty());
    store.allocate();
-   GradSlotID slot{-1};
+   const GradSlotID slot{-1};
    EXPECT_FALSE(store.has(slot));
 }
 
@@ -48,7 +48,7 @@ TEST(TestGradStore, get_returns_stored_grad) {
 
    EXPECT_TRUE(store.has(slot));
 
-   Tensor<float> result = store.get(slot);
+   const Tensor<float> result = store.get(slot);
    EXPECT_TENSOR_EQ(result, grad);
 }
 
@@ -60,7 +60,7 @@ TEST(TestGradStore, set_stores_grad_in_correct_slot) {
    const Tensor<float> grad = make_test_tensor(false).base();
 
    store.set(slot2, grad);
-   Tensor<float> result = store.get(slot2);
+   const Tensor<float> result = store.get(slot2);
    EXPECT_FALSE(store.has(slot1));
    EXPECT_TRUE(store.has(slot2));
    EXPECT_TENSOR_EQ(result, grad);

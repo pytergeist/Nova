@@ -26,8 +26,7 @@ template <typename T> class Tensor {
 
    Tensor() = default;
 
-   explicit Tensor(Dense dense)
-       : storage_(std::move(dense)), layout_(fusion::core::LayoutKind::Dense) {}
+   explicit Tensor(Dense dense) : storage_(std::move(dense)) {}
 
    explicit Tensor(SoA soa)
        : storage_(std::move(soa)), layout_(fusion::core::LayoutKind::SoA) {}
@@ -88,7 +87,7 @@ template <typename T> class Tensor {
 
    std::size_t flat_size() const { return physical_base().flat_size(); }
 
-   void clear() noexcept { physical_base().clear(); }
+   void clear() { physical_base().clear(); }
 
    T *begin() { return physical_base().begin(); }
 
@@ -172,12 +171,12 @@ template <typename T> class Tensor {
    }
 
    const DenseTensor<T> &physical_base() const {
-      return std::visit(
-          []<typename T0>(const T0 &x) -> const DenseTensor<T> & {
+      return *std::visit(
+          []<typename T0>(const T0 &x) -> const DenseTensor<T> * {
              if constexpr (std::is_same_v<std::decay_t<T0>, DenseTensor<T>>) {
-                return x;
+                return &x;
              } else {
-                return x.base();
+                return &x.base();
              }
           },
           storage_);

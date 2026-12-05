@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/compiler/planning/OpContext.h"
 #include "Fusion/execution/iter/DenseIter.hpp"
 #include "Fusion/kernels/blas/BlasTraits.hpp"
@@ -23,23 +24,33 @@ template <> struct ContractionKernelFor<MatMulTag, MulTag> {
 };
 
 template <class OpTag, class ScalarTag>
-using contraction_kernel_for_t =
-    typename ContractionKernelFor<OpTag, ScalarTag>::type;
+using contraction_kernel_for_t = ContractionKernelFor<OpTag, ScalarTag>::type;
 
 template <class OpTag, class ScalarTag>
 using contraction_scalar_kernel_for_t =
-    typename ContractionKernelFor<OpTag, ScalarTag>::scalar_type;
+    ContractionKernelFor<OpTag, ScalarTag>::scalar_type;
+
+// Element strides of a binary contraction segment.
+struct ContractionStrides {
+   std::int64_t out;
+   std::int64_t lhs;
+   std::int64_t rhs;
+};
 
 template <typename T, class ScalarKernel>
 void contraction_scalar_fallback(T *out, const T *lhs, const T *rhs,
-                                 std::int64_t out_stride,
-                                 std::int64_t lhs_stride,
-                                 std::int64_t rhs_stride, std::int64_t len) {
+                                 const ContractionStrides strides,
+                                 std::int64_t len) {
    ScalarKernel kernel{};
 
+   // Hot strided loop: strides may be 0 (broadcast) or negative, so this
+   // stays raw pointer indexing; extents come from the validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
    for (std::int64_t i = 0; i < len; ++i) {
-      out[i * out_stride] += kernel(lhs[i * lhs_stride], rhs[i * rhs_stride]);
+      out[i * strides.out] +=
+          kernel(lhs[i * strides.lhs], rhs[i * strides.rhs]);
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 template <typename T, class ScalarKernel>
@@ -63,7 +74,8 @@ void execute_contraction_segment(
        segment.input_stride(1).template element_stride<T>();
 
    contraction_scalar_fallback<T, ScalarKernel>(
-       out, lhs, rhs, out_stride, lhs_stride, rhs_stride, segment.len);
+       out, lhs, rhs, {.out = out_stride, .lhs = lhs_stride, .rhs = rhs_stride},
+       segment.len);
 }
 
 } // namespace detail
@@ -92,13 +104,13 @@ void contraction(T *out, const T *lhs, const T *rhs,
    const dense::iter::DenseIterPlanView view =
        dense::iter::dense_iter_view(ctx.plan);
 
-   std::array<std::byte *, 1> outputs{
-       reinterpret_cast<std::byte *>(out),
+   const std::array<std::byte *, 1> outputs{
+       fusion::as_bytes(out),
    };
 
-   std::array<const std::byte *, 2> inputs{
-       reinterpret_cast<const std::byte *>(lhs),
-       reinterpret_cast<const std::byte *>(rhs),
+   const std::array<const std::byte *, 2> inputs{
+       fusion::as_bytes(lhs),
+       fusion::as_bytes(rhs),
    };
 
    dense::iter::for_each_outer_then_inner<2, 1>(

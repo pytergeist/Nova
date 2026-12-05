@@ -76,12 +76,12 @@ template <typename T> class INode {
 
    void set_input(std::size_t idx, ValueID vid) {
       resize_inputs(idx + 1);
-      inputs_[idx] = vid;
+      inputs_.at(idx) = vid;
    };
 
    void set_output(std::size_t idx, ValueID vid) {
       resize_outputs(idx + 1);
-      outputs_[idx] = vid;
+      outputs_.at(idx) = vid;
    };
 
    void add_input(const ValueID vid) { inputs_.push_back(vid); }
@@ -123,10 +123,10 @@ template <typename T> class INode {
    };
    template <class Op> struct NodeModel final : NodeConcept {
 
-      using In = typename Op::In;
-      using Out = typename Op::Out;
-      using GradIn = typename Op::GradIn;
-      using GradOut = typename Op::GradOut;
+      using In = Op::In;
+      using Out = Op::Out;
+      using GradIn = Op::GradIn;
+      using GradOut = Op::GradOut;
 
       std::vector<ValueID> inputs;
       std::vector<ValueID> outputs;

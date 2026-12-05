@@ -22,10 +22,10 @@ template <typename T> struct Pow {
       const autodiff::NoGradGuard _;
       const Tensor<T> &x = input.at(0);
       const Tensor<T> &y = input.at(1);
-      FUSION_ALLOW_SCALAR_BINARY(x, y);
+      ::fusion::allow_scalar_binary(x, y);
       context.save("x", x);
       context.save("y", y);
-      Tensor<T> z = x.pow(y);
+      const Tensor<T> z = x.pow(y);
       Out out;
       out.push_back(z);
       return out;
@@ -42,8 +42,8 @@ template <typename T> struct Pow {
       const Tensor<T> &y = context.template load<Tensor<T>>("y");
       const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(), "Pow::backward: upstream grad is empty");
-      Tensor<T> gx = (y * x.pow(y - 1)) * g0;
-      Tensor<T> gy = (x.pow(y) * x.log()) * g0;
+      const Tensor<T> gx = (y * x.pow(y - 1)) * g0;
+      const Tensor<T> gy = (x.pow(y) * x.log()) * g0;
       GradIn g;
       g.push_back(gx);
       g.push_back(gy);

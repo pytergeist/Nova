@@ -28,15 +28,21 @@ FIND_SOURCES := find . -type f \( \
 # ---------------- clang-tidy config -----------------
 CLANG_TIDY     ?= /opt/homebrew/opt/llvm/bin/clang-tidy
 RUN_CLANG_TIDY ?= /opt/homebrew/opt/llvm/bin/run-clang-tidy
-HEADER_FILTER  ?= '^(./)?fusion/src/.*'
+CLANG_APPLY_REPLACEMENTS ?= /opt/homebrew/opt/llvm/bin/clang-apply-replacements
 TIDY_JOBS      ?= 8
+# Extra compiler args (e.g. TIDY_ARGS="-DFOO=1"); forwarded via -extra-arg.
 TIDY_ARGS      ?=
+# Header filtering is configured in .clang-tidy (HeaderFilterRegex / ExcludeHeaderFilterRegex).
 
 # For header-only runs (fallback when not using the DB)
 SDK_PATH     := $(shell xcrun --show-sdk-path 2>/dev/null)
 SYSROOT_FLAG := $(if $(SDK_PATH),-isysroot $(SDK_PATH),)
 CXXSTD       ?= -std=c++20
 HDR_IFLAGS   ?= -I. -Ifusion/src $(SYSROOT_FLAG)
+
+# Homebrew LLVM's clang-tidy does not know the Apple SDK, so pass it explicitly.
+TIDY_EXTRA     := $(if $(SDK_PATH),-extra-arg=-isysroot$(SDK_PATH),) $(foreach a,$(TIDY_ARGS),-extra-arg=$(a))
+RUN_TIDY       := $(RUN_CLANG_TIDY) -clang-tidy-binary $(CLANG_TIDY) -j $(TIDY_JOBS) $(TIDY_EXTRA)
 
 # Helper: choose DB dir automatically: prefer build/<preset>, else root
 define _pick_db_dir
@@ -181,13 +187,13 @@ tidy:
 	@echo "==> run-clang-tidy (all)"
 	@DB_DIR=$$($(call _pick_db_dir)); \
 	if [ -z "$$DB_DIR" ]; then echo "No compile_commands.json found (looked in $(COMPILE_DB_BUILD) then $(COMPILE_DB_ROOT))"; exit 1; fi; \
-	$(RUN_CLANG_TIDY) -p "$$DB_DIR" -header-filter=$(HEADER_FILTER) -j $(TIDY_JOBS) -- $(TIDY_ARGS)
+	$(RUN_TIDY) -p "$$DB_DIR"
 
 tidy-fix:
 	@echo "==> run-clang-tidy (fix)"
 	@DB_DIR=$$($(call _pick_db_dir)); \
 	if [ -z "$$DB_DIR" ]; then echo "No compile_commands.json found"; exit 1; fi; \
-	$(RUN_CLANG_TIDY) -p "$$DB_DIR" -header-filter=$(HEADER_FILTER) -j $(TIDY_JOBS) -fix -format -format-style=file -- $(TIDY_ARGS)
+	$(RUN_TIDY) -p "$$DB_DIR" -clang-apply-replacements-binary $(CLANG_APPLY_REPLACEMENTS) -fix -format -style=file
 
 tidy-file:
 ifndef FILE
@@ -196,7 +202,7 @@ endif
 	@echo "==> clang-tidy $(FILE)"
 	@DB_DIR=$$($(call _pick_db_dir)); \
 	if [ -z "$$DB_DIR" ]; then echo "No compile_commands.json found"; exit 1; fi; \
-	$(CLANG_TIDY) -p "$$DB_DIR" $(FILE) -- $(TIDY_ARGS)
+	$(CLANG_TIDY) -p "$$DB_DIR" $(TIDY_EXTRA) $(FILE)
 
 tidy-header:
 ifndef FILE
@@ -211,7 +217,7 @@ tidy-changed:
 	if [ -z "$$DB_DIR" ]; then echo "No compile_commands.json found"; exit 1; fi; \
 	git diff --name-only --diff-filter=ACMR origin/main...HEAD | \
 		grep -E '\.(c|cc|cpp|cxx|h|hh|hpp)$$' | \
-		xargs -r $(RUN_CLANG_TIDY) -p "$$DB_DIR" -header-filter=$(HEADER_FILTER) -j $(TIDY_JOBS) -- $(TIDY_ARGS) --
+		xargs -r $(RUN_TIDY) -p "$$DB_DIR"
 
 # ---------------- Formatting ------------------------
 format:

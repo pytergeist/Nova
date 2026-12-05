@@ -3,7 +3,7 @@
 #include "Fusion/core/device/Device.h"
 
 TEST(DeviceTest, cpu_device_reports_cpu_type_and_index) {
-   Device d(DeviceType::CPU, 0);
+   const Device d(DeviceType::CPU, 0);
 
    EXPECT_EQ(d.type(), DeviceType::CPU);
    EXPECT_EQ(d.idx(), 0);
@@ -15,7 +15,7 @@ TEST(DeviceTest, cpu_device_reports_cpu_type_and_index) {
 }
 
 TEST(DeviceTest, cuda_device_reports_cuda_type_and_index) {
-   Device d(DeviceType::CUDA, 0);
+   const Device d(DeviceType::CUDA, 0);
 
    EXPECT_EQ(d.type(), DeviceType::CUDA);
    EXPECT_EQ(d.idx(), 0);
@@ -27,7 +27,7 @@ TEST(DeviceTest, cuda_device_reports_cuda_type_and_index) {
 }
 
 TEST(DeviceTest, metal_device_reports_metal_type_and_index) {
-   Device d(DeviceType::METAL, 0);
+   const Device d(DeviceType::METAL, 0);
 
    EXPECT_EQ(d.type(), DeviceType::METAL);
    EXPECT_EQ(d.idx(), 0);
@@ -39,10 +39,10 @@ TEST(DeviceTest, metal_device_reports_metal_type_and_index) {
 }
 
 TEST(DeviceTest, equality_compares_type_and_index) {
-   Device a(DeviceType::CUDA, 0);
-   Device b(DeviceType::CUDA, 0);
-   Device c(DeviceType::CUDA, 1);
-   Device d(DeviceType::CPU, 0);
+   const Device a(DeviceType::CUDA, 0);
+   const Device b(DeviceType::CUDA, 0);
+   const Device c(DeviceType::CUDA, 1);
+   const Device d(DeviceType::CPU, 0);
 
    EXPECT_TRUE(a == b);
    EXPECT_FALSE(a == c);

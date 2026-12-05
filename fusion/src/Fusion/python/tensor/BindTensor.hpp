@@ -17,6 +17,41 @@
 
 namespace py = pybind11;
 
+// Builds a zero-initialised ADTensor for the requested storage layout.
+template <typename T>
+ADTensor<T> make_layout_tensor(const std::vector<size_t> &shape,
+                               const DType dtype, const Device device,
+                               const bool requires_grad,
+                               const std::string &layout, const std::size_t dim,
+                               const std::size_t tile) {
+   using PyT = ADTensor<T>;
+   using ValueT = fusion::ValueTensor<T>;
+
+   if (layout == "dense") {
+      auto value = ValueT::from_dense(DenseTensor<T>(shape, dtype, device));
+      return PyT(std::move(value), requires_grad);
+   }
+
+   if (layout == "soa") {
+      FUSION_CHECK(shape.size() == 2,
+                   "SoA tensor expects shape = {dim, n_items}");
+      auto value = ValueT::from_soa(
+          SoATensor<T>(shape.at(1), shape.at(0), dtype, device));
+      return PyT(std::move(value), requires_grad);
+   }
+
+   if (layout == "blocked_soa" || layout == "aosoa") {
+      FUSION_CHECK(dim > 0, "blocked_soa requires dim");
+      FUSION_CHECK(tile > 0, "blocked_soa requires tile");
+      FUSION_CHECK(shape.size() == 1, "blocked_soa expects shape = {n_items}");
+      auto value = ValueT::from_aosoa(
+          AoSoATensor<T>(shape.at(0), dim, tile, dtype, device));
+      return PyT(std::move(value), requires_grad);
+   }
+
+   throw std::invalid_argument("unsupported tensor layout: " + layout);
+}
+
 template <typename T> void bind_tensor(py::module_ &m, const char *name) {
    using PyT = ADTensor<T>;
    using ValueT = fusion::ValueTensor<T>;
@@ -28,32 +63,8 @@ template <typename T> void bind_tensor(py::module_ &m, const char *name) {
                         const Device device, bool requires_grad,
                         const std::string &layout, std::size_t dim,
                         std::size_t tile) {
-               if (layout == "dense") {
-                  auto value =
-                      ValueT::from_dense(DenseTensor<T>(shape, dtype, device));
-                  return PyT(std::move(value), requires_grad);
-               }
-
-               if (layout == "soa") {
-                  FUSION_CHECK(shape.size() == 2,
-                               "SoA tensor expects shape = {dim, n_items}");
-                  auto value = ValueT::from_soa(
-                      SoATensor<T>(shape.at(1), shape.at(0), dtype, device));
-                  return PyT(std::move(value), requires_grad);
-               }
-
-               if (layout == "blocked_soa" || layout == "aosoa") {
-                  FUSION_CHECK(dim > 0, "blocked_soa requires dim");
-                  FUSION_CHECK(tile > 0, "blocked_soa requires tile");
-                  FUSION_CHECK(shape.size() == 1,
-                               "blocked_soa expects shape = {n_items}");
-                  auto value = ValueT::from_aosoa(
-                      AoSoATensor<T>(shape.at(0), dim, tile, dtype, device));
-                  return PyT(std::move(value), requires_grad);
-               }
-
-               throw std::invalid_argument("unsupported tensor layout: " +
-                                           layout);
+               return make_layout_tensor<T>(shape, dtype, device, requires_grad,
+                                            layout, dim, tile);
             }),
             py::arg("shape"), py::arg("dtype"), py::arg("device"),
             py::arg("requires_grad") = false, py::arg("layout") = "dense",
@@ -63,9 +74,9 @@ template <typename T> void bind_tensor(py::module_ &m, const char *name) {
        .def(py::init([](const std::vector<size_t> &shape,
                         const std::vector<T> &data, const DType dtype,
                         const Device device, bool requires_grad) {
-               size_t total = std::accumulate(shape.begin(), shape.end(),
-                                              static_cast<size_t>(1),
-                                              std::multiplies<size_t>());
+               const size_t total = std::accumulate(shape.begin(), shape.end(),
+                                                    static_cast<size_t>(1),
+                                                    std::multiplies<size_t>());
 
                if (data.size() != total) {
                   throw std::invalid_argument(
@@ -84,7 +95,7 @@ template <typename T> void bind_tensor(py::module_ &m, const char *name) {
        .def(
            "set_values",
            [](PyT &t, const std::vector<T> &vals) {
-              size_t expected = t.flat_size();
+              const size_t expected = t.flat_size();
               if (vals.size() != expected) {
                  throw std::invalid_argument(
                      "set_values: expected " + std::to_string(expected) +

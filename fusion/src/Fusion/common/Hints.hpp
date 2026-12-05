@@ -1,6 +1,5 @@
 #ifndef HINTS_HPP
 #define HINTS_HPP
-#pragma once
 
 #include <cstddef>
 
@@ -26,11 +25,5 @@ template <typename T, std::size_t Align> inline T *assume_aligned(T *ptr) {
 };
 
 } // namespace fusion::detail
-
-#define FUSION_ASSUME_ALIGNED(type, ptr, align)                                \
-   (ptr = ::fusion::detail::assume_aligned<type, align>(ptr))
-
-#define FUSION_CONST_ASSUME_ALIGNED(type, ptr, align)                          \
-   (ptr = ::fusion::detail::const_assume_aligned<type, align>(ptr))
 
 #endif // HINTS_HPP

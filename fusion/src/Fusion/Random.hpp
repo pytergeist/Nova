@@ -19,7 +19,7 @@ template <typename T> class Random {
 
    DenseTensor<T> uniform_base(const std::vector<size_t> &shape, T min, T max,
                                Device device) {
-      size_t total =
+      const size_t total =
           std::accumulate(shape.begin(), shape.end(), static_cast<size_t>(1),
                           std::multiplies<>());
 

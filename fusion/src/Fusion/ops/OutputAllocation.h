@@ -7,7 +7,6 @@
 namespace fusion::ops::detail {
 template <typename T>
 DenseTensor<T> init_out_from_meta(const DenseTensor<T> &x,
-                                  const DenseTensor<T> &y, // TODO: hanging arg?
                                   const planning::BinaryEwiseContext &m) {
    return DenseTensor<T>(m.out_shape, x.dtype(), x.device());
 }
@@ -26,7 +25,6 @@ DenseTensor<T> init_out_from_meta(const DenseTensor<T> &x,
 
 template <typename T>
 DenseTensor<T> init_out_from_meta(const DenseTensor<T> &x,
-                                  const DenseTensor<T> &y, // TODO: hanging arg?
                                   const planning::ContractionContext &m) {
    return DenseTensor<T>(m.out_shape, x.dtype(), x.device());
 }
@@ -38,20 +36,20 @@ DenseTensor<T> init_reduction_out_from_ctx(const DenseTensor<T> &x,
 
    DenseTensor<T> out = init_out_from_meta(x, m);
 
-   std::fill(out.get_ptr(), out.get_ptr() + out.flat_size(), identity);
+   std::fill_n(out.get_ptr(), out.flat_size(), identity);
 
    return out;
 }
 
 template <typename T>
 DenseTensor<T>
-init_contraction_out_from_ctx(const DenseTensor<T> &x, const DenseTensor<T> &y,
+init_contraction_out_from_ctx(const DenseTensor<T> &x,
                               const planning::ContractionContext &ctx,
                               const T identity = T{0}) {
 
-   DenseTensor<T> out = init_out_from_meta(x, y, ctx);
+   DenseTensor<T> out = init_out_from_meta(x, ctx);
 
-   std::fill(out.get_ptr(), out.get_ptr() + out.flat_size(), identity);
+   std::fill_n(out.get_ptr(), out.flat_size(), identity);
 
    return out;
 }

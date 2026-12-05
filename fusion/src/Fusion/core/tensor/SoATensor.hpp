@@ -4,12 +4,13 @@
 #include <span>
 
 #include "DenseTensor.hpp"
+#include "ItemIndex.hpp"
 
 template <typename T> class SoATensor {
  public:
    SoATensor(const std::uint64_t n_items, std::size_t dim, DType dtype,
-             Device device)
-       : storage_({dim, check_items_size(n_items)}, dtype, device),
+             Device device, IAllocator *allocator = nullptr)
+       : storage_({dim, check_items_size(n_items)}, dtype, device, allocator),
          n_items_(n_items), dim_(dim) {
       FUSION_CHECK(dim_ > 0, "SoATensor: dim must be > 0");
    }
@@ -56,13 +57,19 @@ template <typename T> class SoATensor {
       return std::span<const T>(storage_.get_ptr() + offset(c, 0));
    }
 
-   T &at(const std::size_t c, const std::uint64_t p) {
-      check_component_item(c, p);
+   T &at(const ItemIndex idx) {
+      const std::size_t c = idx.component;
+      const std::uint64_t p = idx.item;
+      check_component(c);
+      check_item(p);
       return storage_.get_ptr()[offset(c, p)];
    }
 
-   const T &at(std::size_t c, std::uint64_t p) const {
-      check_component_item(c, p);
+   const T &at(const ItemIndex idx) const {
+      const std::size_t c = idx.component;
+      const std::uint64_t p = idx.item;
+      check_component(c);
+      check_item(p);
       return storage_.get_ptr()[offset(c, p)];
    }
 
@@ -71,7 +78,7 @@ template <typename T> class SoATensor {
                    "SoATensor::assign_component_major: size mismatch");
       for (std::size_t c = 0; c < dim_; ++c) {
          for (std::uint64_t p = 0; p < n_items_; ++p) {
-            at(c, p) = data[(c * n_items_) + p];
+            at({.component = c, .item = p}) = data[(c * n_items_) + p];
          }
       }
    }
@@ -100,8 +107,7 @@ template <typename T> class SoATensor {
       FUSION_CHECK(c < dim_, "SoATensor: component OOB");
    }
 
-   void check_component_item(const std::size_t c, const std::uint64_t p) const {
-      FUSION_CHECK(c < dim_, "SoATensor: component OOB");
+   void check_item(const std::uint64_t p) const {
       FUSION_CHECK(p < n_items_, "SoATensor: item OOB");
    }
 };

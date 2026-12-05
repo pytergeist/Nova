@@ -1,7 +1,17 @@
 #include <gtest/gtest.h>
 
+#include <vector>
+
+#include <span>
+
 #include "Fusion/core/memory/storage/TensorBuffer.hpp"
 #include "counting_allocator.h"
+
+namespace {
+constexpr std::size_t kBufferBytes = 128;
+constexpr std::size_t kFloatCount = 16;
+constexpr std::size_t kIntCount = 5;
+} // namespace
 
 TEST(TensorBufferTest, default_constructed_buffer_is_empty) {
    TensorBuffer buffer;
@@ -15,7 +25,7 @@ TEST(TensorBufferTest, default_constructed_buffer_is_empty) {
 TEST(TensorBufferTest, allocate_with_creates_non_empty_buffer) {
    CountingAllocator alloc;
    TensorBuffer buffer =
-       TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
+       TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
 
    EXPECT_FALSE(buffer.empty());
    EXPECT_EQ(buffer.size_bytes(), 128);
@@ -30,8 +40,8 @@ TEST(TensorBufferTest, allocate_with_creates_non_empty_buffer) {
 
 TEST(TensorBufferTest, allocate_elements_with_uses_element_count) {
    CountingAllocator alloc;
-   TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<float>(&alloc, 16, Alignment{64});
+   TensorBuffer buffer = TensorBuffer::allocate_elements_with<float>(
+       &alloc, kFloatCount, kDefaultAlignment);
 
    EXPECT_FALSE(buffer.empty());
    EXPECT_EQ(buffer.size_bytes(), 16 * sizeof(float));
@@ -41,7 +51,8 @@ TEST(TensorBufferTest, allocate_elements_with_uses_element_count) {
 
 TEST(TensorBufferTest, zero_size_allocation_returns_empty_buffer) {
    CountingAllocator alloc;
-   TensorBuffer buffer = TensorBuffer::allocate_with(&alloc, 0, Alignment{64});
+   TensorBuffer buffer =
+       TensorBuffer::allocate_with(&alloc, 0, kDefaultAlignment);
 
    EXPECT_TRUE(buffer.empty());
    EXPECT_EQ(buffer.size_bytes(), 0);
@@ -51,45 +62,41 @@ TEST(TensorBufferTest, zero_size_allocation_returns_empty_buffer) {
 
 TEST(TensorBufferTest, copy_from_copies_values_into_buffer) {
    CountingAllocator alloc;
-   TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<float>(&alloc, 4, Alignment{64});
-   std::vector<int> src{1, 2, 3, 4};
+   TensorBuffer buffer = TensorBuffer::allocate_elements_with<float>(
+       &alloc, 4, kDefaultAlignment);
+   const std::vector<int> src{1, 2, 3, 4};
    buffer.copy_from(src);
 
    const int *ptr = buffer.data<int>();
    ASSERT_NE(ptr, nullptr);
-   EXPECT_EQ(ptr[0], 1);
-   EXPECT_EQ(ptr[1], 2);
-   EXPECT_EQ(ptr[2], 3);
-   EXPECT_EQ(ptr[3], 4);
+   const std::span<const int> got(ptr, src.size());
+   EXPECT_EQ(std::vector<int>(got.begin(), got.end()), src);
 }
 
 TEST(TensorBufferTest, copy_from_with_offset_copies_to_correct_location) {
    CountingAllocator alloc;
-   TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 5, Alignment{64});
+   TensorBuffer buffer = TensorBuffer::allocate_elements_with<int>(
+       &alloc, kIntCount, kDefaultAlignment);
 
-   std::vector<int> initial{10, 20, 30, 40, 50};
+   const std::vector<int> initial{10, 20, 30, 40, 50};
    buffer.copy_from(initial);
 
-   std::vector<int> patch{111, 222};
+   const std::vector<int> patch{111, 222};
    buffer.copy_from(patch, 2);
 
    const int *ptr = buffer.data<int>();
    ASSERT_NE(ptr, nullptr);
-   EXPECT_EQ(ptr[0], 10);
-   EXPECT_EQ(ptr[1], 20);
-   EXPECT_EQ(ptr[2], 111);
-   EXPECT_EQ(ptr[3], 222);
-   EXPECT_EQ(ptr[4], 50);
+   const std::span<const int> got(ptr, initial.size());
+   EXPECT_EQ(std::vector<int>(got.begin(), got.end()),
+             (std::vector<int>{10, 20, 111, 222, 50}));
 }
 
 TEST(TensorBufferTest, copy_from_throws_when_destination_too_small) {
    CountingAllocator alloc;
    TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 4, Alignment{64});
+       TensorBuffer::allocate_elements_with<int>(&alloc, 4, kDefaultAlignment);
 
-   std::vector<int> initial{1, 2, 3, 4, 5};
+   const std::vector<int> initial{1, 2, 3, 4, 5};
 
    EXPECT_THROW(buffer.copy_from(initial), std::out_of_range);
 }
@@ -97,9 +104,9 @@ TEST(TensorBufferTest, copy_from_throws_when_destination_too_small) {
 TEST(TensorBufferTest, copy_from_throws_when_source_is_empty) {
    CountingAllocator alloc;
    TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 2, Alignment{64});
+       TensorBuffer::allocate_elements_with<int>(&alloc, 2, kDefaultAlignment);
 
-   std::vector<int> src{};
+   const std::vector<int> src{};
 
    EXPECT_THROW(buffer.copy_from(src), std::out_of_range);
 }
@@ -107,8 +114,8 @@ TEST(TensorBufferTest, copy_from_throws_when_source_is_empty) {
 TEST(TensorBufferTest, data_ptr_respects_element_offset) {
    CountingAllocator alloc;
    TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 4, Alignment{64});
-   std::vector<int> src{1, 2, 3, 4};
+       TensorBuffer::allocate_elements_with<int>(&alloc, 4, kDefaultAlignment);
+   const std::vector<int> src{1, 2, 3, 4};
    buffer.copy_from(src);
    const int *base = buffer.data_ptr<int>(0);
    const int *offset = buffer.data_ptr<int>(2);
@@ -117,33 +124,31 @@ TEST(TensorBufferTest, data_ptr_respects_element_offset) {
    ASSERT_NE(offset, nullptr);
    EXPECT_EQ(*base, 1);
    EXPECT_EQ(*offset, 3);
-   EXPECT_EQ(offset, base + 2);
+   EXPECT_EQ(offset, std::span<const int>(base, src.size()).subspan(2).data());
 }
 
 TEST(TensorBufferTest, begin_and_end_spans_whole_buffer) {
    CountingAllocator alloc;
    TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 3, Alignment{64});
-   std::vector<int> src{1, 2, 3};
+       TensorBuffer::allocate_elements_with<int>(&alloc, 3, kDefaultAlignment);
+   const std::vector<int> src{1, 2, 3};
    buffer.copy_from(src);
 
    const int *begin = buffer.begin<int>();
    const int *end = buffer.end<int>();
    ASSERT_NE(begin, nullptr);
    ASSERT_NE(end, nullptr);
-   EXPECT_EQ(begin[0], 1);
-   EXPECT_EQ(begin[1], 2);
-   EXPECT_EQ(begin[2], 3);
-   EXPECT_EQ(end - begin, 3);
+   const std::span<const int> got(begin, end);
+   EXPECT_EQ(std::vector<int>(got.begin(), got.end()), src);
 }
 
 TEST(TensorBufferTest, destructor_returns_memory_to_allocator) {
    CountingAllocator alloc;
-   void *raw_ptr = nullptr;
+   const void *raw_ptr = nullptr;
 
    {
       TensorBuffer buffer =
-          TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
+          TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
       raw_ptr = buffer.data();
       EXPECT_EQ(alloc.allocate_calls(), 1);
       EXPECT_EQ(alloc.deallocate_calls(), 0);
@@ -158,12 +163,13 @@ TEST(TensorBufferTest, destructor_returns_memory_to_allocator) {
 TEST(TensorBufferTest,
      move_construction_transfers_ownership_without_double_free) {
    CountingAllocator alloc;
-   void *raw_ptr = nullptr;
+   const void *raw_ptr = nullptr;
    {
       TensorBuffer buffer =
-          TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
+          TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
       raw_ptr = buffer.data();
       TensorBuffer moved(std::move(buffer));
+      EXPECT_EQ(moved.data(), raw_ptr);
       EXPECT_EQ(alloc.allocate_calls(), 1);
       EXPECT_EQ(alloc.deallocate_calls(), 0);
       EXPECT_EQ(alloc.active_allocations(), 1);
@@ -175,13 +181,14 @@ TEST(TensorBufferTest,
 TEST(TensorBufferTest,
      move_assignment_transfers_ownership_without_double_free) {
    CountingAllocator alloc;
-   void *raw_ptr = nullptr;
+   const void *raw_ptr = nullptr;
    {
       TensorBuffer buffer =
-          TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
+          TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
       raw_ptr = buffer.data();
       TensorBuffer moved;
       moved = std::move(buffer);
+      EXPECT_EQ(moved.data(), raw_ptr);
       EXPECT_EQ(alloc.allocate_calls(), 1);
       EXPECT_EQ(alloc.deallocate_calls(), 0);
       EXPECT_EQ(alloc.active_allocations(), 1);
@@ -194,18 +201,18 @@ TEST(TensorBufferTest, swap_exchanges_contents_and_sizes) {
    CountingAllocator alloc;
 
    TensorBuffer a =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 2, Alignment{64});
+       TensorBuffer::allocate_elements_with<int>(&alloc, 2, kDefaultAlignment);
    TensorBuffer b =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 4, Alignment{64});
+       TensorBuffer::allocate_elements_with<int>(&alloc, 4, kDefaultAlignment);
 
-   std::vector<int> va{1, 2};
-   std::vector<int> vb{1, 2, 3, 4};
+   const std::vector<int> va{1, 2};
+   const std::vector<int> vb{1, 2, 3, 4};
 
    a.copy_from(va);
    b.copy_from(vb);
 
-   void *a_ptr_before = a.data();
-   void *b_ptr_before = b.data();
+   const void *a_ptr_before = a.data();
+   const void *b_ptr_before = b.data();
 
    a.swap(b);
 
@@ -219,21 +226,23 @@ TEST(TensorBufferTest, swap_exchanges_contents_and_sizes) {
    ASSERT_NE(a_data, nullptr);
    ASSERT_NE(b_data, nullptr);
 
-   EXPECT_EQ(a_data[0], 1);
-   EXPECT_EQ(a_data[1], 2);
-   EXPECT_EQ(a_data[2], 3);
-   EXPECT_EQ(a_data[3], 4);
-
-   EXPECT_EQ(b_data[0], 1);
-   EXPECT_EQ(b_data[1], 2);
+   const std::span<const int> a_got(a_data, a.size<int>());
+   const std::span<const int> b_got(b_data, b.size<int>());
+   EXPECT_EQ(std::vector<int>(a_got.begin(), a_got.end()),
+             (std::vector<int>{1, 2, 3, 4}));
+   EXPECT_EQ(std::vector<int>(b_got.begin(), b_got.end()),
+             (std::vector<int>{1, 2}));
 }
 
 TEST(TensorBufferTest, multiple_buffers_each_release_exactly_once) {
    CountingAllocator alloc;
    {
-      TensorBuffer a = TensorBuffer::allocate_with(&alloc, 128, Alignment{64});
-      TensorBuffer b = TensorBuffer::allocate_with(&alloc, 64, Alignment{64});
-      TensorBuffer c = TensorBuffer::allocate_with(&alloc, 256, Alignment{64});
+      const TensorBuffer a =
+          TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
+      const TensorBuffer b =
+          TensorBuffer::allocate_with(&alloc, 64, kDefaultAlignment);
+      const TensorBuffer c =
+          TensorBuffer::allocate_with(&alloc, 256, kDefaultAlignment);
       EXPECT_EQ(alloc.allocate_calls(), 3);
       EXPECT_EQ(alloc.deallocate_calls(), 0);
       EXPECT_EQ(alloc.active_allocations(), 3);

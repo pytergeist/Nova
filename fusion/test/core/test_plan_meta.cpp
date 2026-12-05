@@ -1,34 +1,36 @@
 #include <gtest/gtest.h>
 
+#include <array>
+
 #include <vector>
 
 #include "Fusion/compiler/planning/OpContextBuilders.h"
 #include "Fusion/core/tensor/DenseTensor.hpp"
 
 TEST(PlanMetaTest, contig_elem_strides_returns_row_major_strides_for_2d_shape) {
-   std::vector<std::size_t> shape{2, 3};
+   const std::vector<std::size_t> shape{2, 3};
    EXPECT_EQ(fusion::planning::contig_elem_strides(shape),
              (std::vector<std::int64_t>{3, 1}));
 }
 
 TEST(PlanMetaTest, contig_elem_strides_returns_row_major_strides_for_3d_shape) {
-   std::vector<std::size_t> shape{2, 3, 4};
+   const std::vector<std::size_t> shape{2, 3, 4};
    EXPECT_EQ(fusion::planning::contig_elem_strides(shape),
              (std::vector<std::int64_t>{12, 4, 1}));
 }
 
 TEST(PlanMetaTest, contig_elem_strides_returns_row_major_strides_for_4d_shape) {
-   std::vector<std::size_t> shape{2, 3, 4, 5};
+   const std::vector<std::size_t> shape{2, 3, 4, 5};
    EXPECT_EQ(fusion::planning::contig_elem_strides(shape),
              (std::vector<std::int64_t>{60, 20, 5, 1}));
 }
 
 TEST(PlanMetaTest, make_desc_from_shape_uses_provided_strides) {
-   std::vector<std::size_t> shape{2, 3};
-   const std::int64_t strides[] = {5, 1};
+   const std::vector<std::size_t> shape{2, 3};
+   const std::array<std::int64_t, 2> strides{5, 1};
 
-   fusion::fuir::OperandDescription desc =
-       fusion::planning::make_desc_from_shape<float>(shape, strides);
+   const fusion::fuir::OperandDescription desc =
+       fusion::planning::make_desc_from_shape<float>(shape, strides.data());
 
    EXPECT_EQ(desc.ndims(), 2);
    EXPECT_EQ(desc.shape, shape);
@@ -38,9 +40,9 @@ TEST(PlanMetaTest, make_desc_from_shape_uses_provided_strides) {
 
 TEST(PlanMetaTest,
      make_desc_from_shape_builds_contiguous_strides_when_strides_null) {
-   std::vector<std::size_t> shape{2, 3, 4};
+   const std::vector<std::size_t> shape{2, 3, 4};
 
-   fusion::fuir::OperandDescription desc =
+   const fusion::fuir::OperandDescription desc =
        fusion::planning::make_desc_from_shape<float>(shape, nullptr);
 
    EXPECT_EQ(desc.ndims(), 3);
@@ -50,10 +52,10 @@ TEST(PlanMetaTest,
 }
 
 TEST(PlanMetaTest, make_desc_from_tensor_copies_shape_and_strides) {
-   DenseTensor<float> t({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const DenseTensor<float> t({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::fuir::OperandDescription desc =
+   const fusion::fuir::OperandDescription desc =
        fusion::planning::make_desc_from_tensor(t);
 
    EXPECT_EQ(desc.ndims(), 2);
@@ -64,12 +66,12 @@ TEST(PlanMetaTest, make_desc_from_tensor_copies_shape_and_strides) {
 
 TEST(PlanMetaTest,
      make_binary_meta_uses_fastpath_for_same_shape_contiguous_inputs) {
-   DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
-   DenseTensor<float> b({2, 3}, std::vector<float>{6, 5, 4, 3, 2, 1},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const DenseTensor<float> b({2, 3}, std::vector<float>{6, 5, 4, 3, 2, 1},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::BinaryEwiseContext meta =
+   const fusion::planning::BinaryEwiseContext meta =
        fusion::planning::make_binary_ewise_context(a, b);
 
    EXPECT_EQ(meta.exec, fusion::planning::BinaryExecKind::FlatContiguous);
@@ -79,12 +81,12 @@ TEST(PlanMetaTest,
 
 TEST(PlanMetaTest,
      make_binary_meta_builds_broadcast_output_shape_for_broadcast_case) {
-   DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
-   DenseTensor<float> b({1, 3}, std::vector<float>{10, 20, 30}, DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
+   const DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const DenseTensor<float> b({1, 3}, std::vector<float>{10, 20, 30},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::BinaryEwiseContext meta =
+   const fusion::planning::BinaryEwiseContext meta =
        fusion::planning::make_binary_ewise_context(a, b);
 
    EXPECT_NE(meta.exec, fusion::planning::BinaryExecKind::FlatContiguous);
@@ -95,9 +97,9 @@ TEST(PlanMetaTest,
 }
 
 TEST(PlanMetaTest, make_unary_meta_uses_fastpath_for_contiguous_input) {
-   DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
-   fusion::planning::UnaryEwiseContext meta =
+   const DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const fusion::planning::UnaryEwiseContext meta =
        fusion::planning::make_unary_ewise_context(a);
 
    EXPECT_TRUE(meta.fastpath);
@@ -107,10 +109,10 @@ TEST(PlanMetaTest, make_unary_meta_uses_fastpath_for_contiguous_input) {
 
 TEST(PlanMetaTest,
      make_reduction_meta_global_reduce_without_keepdim_uses_fastpath) {
-   DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
-                        DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::ReductionContext meta =
+   const fusion::planning::ReductionContext meta =
        fusion::planning::make_reduction_context(
            a, fusion::planning::kGlobalReduceAxis, false);
 
@@ -123,10 +125,10 @@ TEST(PlanMetaTest,
 TEST(
     PlanMetaTest,
     make_reduction_meta_axis_reduce_without_keepdim_sets_expected_output_shape) {
-   DenseTensor<float> a({2, 3, 4}, std::vector<float>(24, 1), DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
+   const DenseTensor<float> a({2, 3, 4}, std::vector<float>(24, 1),
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::ReductionContext meta =
+   const fusion::planning::ReductionContext meta =
        fusion::planning::make_reduction_context(a, 1, false);
 
    EXPECT_FALSE(meta.fastpath);
@@ -138,10 +140,10 @@ TEST(
 
 TEST(PlanMetaTest,
      make_reduction_meta_axis_reduce_with_keepdim_sets_expected_output_shape) {
-   DenseTensor<float> a({2, 3, 4}, std::vector<float>(24, 1.0), DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
+   const DenseTensor<float> a({2, 3, 4}, std::vector<float>(24, 1.0),
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::planning::ReductionContext meta =
+   const fusion::planning::ReductionContext meta =
        fusion::planning::make_reduction_context(a, 1, true);
 
    EXPECT_FALSE(meta.fastpath);
@@ -152,12 +154,12 @@ TEST(PlanMetaTest,
 }
 
 TEST(PlanMetaTest, make_contraction_meta_einsum_infers_matmul_output_shape) {
-   DenseTensor<float> a({2, 4}, std::vector<float>(8, 1.0), DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
-   DenseTensor<float> b({4, 3}, std::vector<float>(12, 1.0), DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
+   const DenseTensor<float> a({2, 4}, std::vector<float>(8, 1.0),
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const DenseTensor<float> b({4, 3}, std::vector<float>(12, 1.0),
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1}, // Out: [i, j]
@@ -167,7 +169,7 @@ TEST(PlanMetaTest, make_contraction_meta_einsum_infers_matmul_output_shape) {
        .out_labels = {0, 1},
    };
 
-   fusion::planning::ContractionContext meta =
+   const fusion::planning::ContractionContext meta =
        fusion::planning::make_contraction_context_einsum(a, b, binding);
 
    EXPECT_EQ(meta.out_shape, (std::vector<std::size_t>{2, 3}));
@@ -178,12 +180,12 @@ TEST(PlanMetaTest, make_contraction_meta_einsum_infers_matmul_output_shape) {
 }
 
 TEST(PlanMetaTest, make_contraction_meta_einsum_stores_binding) {
-   DenseTensor<float> a({2, 4}, std::vector<float>(8, 1.0f), DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
-   DenseTensor<float> b({4, 3}, std::vector<float>(12, 1.0f), DType::FLOAT32,
-                        Device{DeviceType::CPU, 0});
+   const DenseTensor<float> a({2, 4}, std::vector<float>(8, 1.0F),
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
+   const DenseTensor<float> b({4, 3}, std::vector<float>(12, 1.0F),
+                              DType::FLOAT32, Device{DeviceType::CPU, 0});
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1}, // Out: [i, j]
@@ -198,10 +200,10 @@ TEST(PlanMetaTest, make_contraction_meta_einsum_stores_binding) {
 
    EXPECT_EQ(meta.binding.out_labels, (std::vector<fusion::fuir::Label>{0, 1}));
    ASSERT_EQ(meta.binding.op_axis_labels.size(), 3);
-   EXPECT_EQ(meta.binding.op_axis_labels[0],
+   EXPECT_EQ(meta.binding.op_axis_labels.at(0),
              (std::vector<fusion::fuir::Label>{0, 1}));
-   EXPECT_EQ(meta.binding.op_axis_labels[1],
+   EXPECT_EQ(meta.binding.op_axis_labels.at(1),
              (std::vector<fusion::fuir::Label>{0, 2}));
-   EXPECT_EQ(meta.binding.op_axis_labels[2],
+   EXPECT_EQ(meta.binding.op_axis_labels.at(2),
              (std::vector<fusion::fuir::Label>{2, 1}));
 }

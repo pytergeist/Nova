@@ -8,7 +8,7 @@
 #include "fixtures.h"
 
 TEST(INodeTest, default_public_input_output_state_is_empty_for_new_node) {
-   INode<float> node{Add<float>{}};
+   const INode<float> node{Add<float>{}};
 
    EXPECT_FALSE(node.has_inputs());
    EXPECT_FALSE(node.has_outputs());
@@ -19,24 +19,24 @@ TEST(INodeTest, default_public_input_output_state_is_empty_for_new_node) {
 }
 
 TEST(INodeTest, name_forwards_from_erased_node_model) {
-   INode<float> node{Add<float>{}};
-   std::string_view op_name = OpTraits<typename Add<float>::tag>::name;
+   const INode<float> node{Add<float>{}};
+   const std::string_view op_name = OpTraits<Add<float>::tag>::name;
    EXPECT_EQ(node.name(), op_name);
 }
 
 TEST(INodeTest, get_input_and_output_arity_forward_from_operation) {
    INode<float> node{Add<float>{}};
-   std::size_t input_arity =
-       OpTraits<typename Add<float>::tag>::schema.inputs.arity;
-   std::size_t output_arity =
-       OpTraits<typename Add<float>::tag>::schema.outputs.arity;
+   const std::size_t input_arity =
+       OpTraits<Add<float>::tag>::schema.inputs.arity;
+   const std::size_t output_arity =
+       OpTraits<Add<float>::tag>::schema.outputs.arity;
    EXPECT_EQ(node.get_input_arity(), input_arity);
    EXPECT_EQ(node.get_output_arity(), output_arity);
 }
 
 TEST(INodeTest, type_info_methods_match_operation_types) {
    using Op = Add<float>;
-   INode<float> node{Op{}};
+   const INode<float> node{Op{}};
 
    EXPECT_EQ(node.in_type(), typeid(typename Op::In));
    EXPECT_EQ(node.out_type(), typeid(typename Op::Out));
@@ -48,10 +48,10 @@ TEST(INodeTest, apply_forward_dispatches_through_type_erasure) {
    INode<float> node{Add<float>{}};
 
    AutodiffMeta<float> input;
-   Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{1.0, 2.0, 3.0, 4.0, 5.0, 6.0}, DType::FLOAT32,
        Device{DeviceType::CPU, 0}));
-   Tensor<float> y = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> y = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{10.0, 20.0, 30.0, 40.0, 50.0, 60.0},
        DType::FLOAT32, Device{DeviceType::CPU, 0}));
    input.push_back(x);
@@ -61,7 +61,7 @@ TEST(INodeTest, apply_forward_dispatches_through_type_erasure) {
 
    ASSERT_EQ(out.size(), 1);
 
-   Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{11.0, 22.0, 33.0, 44.0, 55.0, 66.0},
        DType::FLOAT32, Device{DeviceType::CPU, 0}));
 
@@ -72,7 +72,7 @@ TEST(INodeTest, apply_backward_dispatches_through_type_erasure) {
    INode<float> node{Add<float>{}};
 
    AutodiffMeta<float> grad_out;
-   Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{1.0, 1.0, 1.0, 1.0, 1.0, 1.0}, DType::FLOAT32,
        Device{DeviceType::CPU, 0}));
    grad_out.push_back(x);
@@ -81,7 +81,7 @@ TEST(INodeTest, apply_backward_dispatches_through_type_erasure) {
 
    ASSERT_EQ(grad_in.size(), 2);
 
-   Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> expected = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{1.0, 1.0, 1.0, 1.0, 1.0, 1.0}, DType::FLOAT32,
        Device{DeviceType::CPU, 0}));
 
@@ -91,13 +91,15 @@ TEST(INodeTest, apply_backward_dispatches_through_type_erasure) {
 
 TEST(INodeTest, moved_from_node_throws_on_apply_backward) {
    INode<float> src{Add<float>{}};
-   INode<float> dst{std::move(src)};
+   const INode<float> dst{std::move(src)};
 
    AutodiffMeta<float> grad_out;
-   Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
+   const Tensor<float> x = Tensor<float>::from_dense(DenseTensor<float>(
        {2, 3}, std::vector<float>{1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F},
        DType::FLOAT32, Device{DeviceType::CPU, 0}));
    grad_out.push_back(x);
 
-   EXPECT_THROW(src.apply_backward(grad_out), std::runtime_error);
+   // Deliberately exercises the moved-from node.
+   EXPECT_THROW(src.apply_backward(grad_out), // NOLINT(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
+                std::runtime_error);
 }

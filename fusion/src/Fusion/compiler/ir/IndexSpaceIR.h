@@ -23,7 +23,7 @@ struct PhysicalAxis {
    std::size_t extent{1};
 };
 
-enum class IndexKind {
+enum class IndexKind : std::uint8_t {
    Independent,
    Reduction,
 };
@@ -47,7 +47,7 @@ struct OperandUse {
    std::vector<AxisUse> axis_use;
 };
 
-enum class IndexRole {
+enum class IndexRole : std::uint8_t {
    Batch,
    M,
    N,

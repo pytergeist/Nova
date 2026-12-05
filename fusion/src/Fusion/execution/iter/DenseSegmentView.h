@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <utility>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/common/Checks.hpp"
 
 namespace fusion::dense::iter {
@@ -53,14 +54,16 @@ struct DenseSegmentView {
 
    [[nodiscard]] constexpr bool empty() const noexcept { return len <= 0; }
 
+   // Hot per-element path: indices are bounded by the loop / validated plan.
+   // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,cppcoreguidelines-pro-bounds-constant-array-index,cppcoreguidelines-pro-bounds-pointer-arithmetic)
    template <typename T>
    [[nodiscard]] T *output(std::size_t index) const noexcept {
-      return reinterpret_cast<T *>(outputs[index]);
+      return fusion::from_bytes<T>(outputs[index]);
    }
 
    template <typename T>
    [[nodiscard]] const T *input(std::size_t index) const noexcept {
-      return reinterpret_cast<const T *>(inputs[index]);
+      return fusion::from_bytes<T>(inputs[index]);
    }
 
    constexpr ByteStride output_stride(std::size_t index) const noexcept {
@@ -70,6 +73,7 @@ struct DenseSegmentView {
    constexpr ByteStride input_stride(std::size_t index) const noexcept {
       return input_byte_stride[index];
    }
+   // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,cppcoreguidelines-pro-bounds-constant-array-index,cppcoreguidelines-pro-bounds-pointer-arithmetic)
 };
 
 } // namespace fusion::dense::iter

@@ -34,7 +34,8 @@ BinaryEwiseContext make_binary_ewise_context(const DenseTensor<T> &lhs,
    lhs_desc.update = fuir::UpdateKind::ReadOnly;
    rhs_desc.update = fuir::UpdateKind::ReadOnly;
 
-   ElementwisePlan input_plan = make_elementwise_plan({lhs_desc, rhs_desc});
+   const ElementwisePlan input_plan =
+       make_elementwise_plan({lhs_desc, rhs_desc});
 
    ctx.out_shape =
        fuir::shape::infer_elementwise_out_shape({lhs_desc, rhs_desc});
@@ -49,10 +50,12 @@ BinaryEwiseContext make_binary_ewise_context(const DenseTensor<T> &lhs,
 
    const bool broadcast_lhs = ctx.lhs.shape != ctx.out.shape;
 
-   ctx.exec = ctx.plan.exec.hints.all_contiguous_like
-                  ? (broadcast_lhs ? BinaryExecKind::FlatContiguousBroadcastLHS
-                                   : BinaryExecKind::FlatContiguousBroadcastRHS)
-                  : BinaryExecKind::GenericStrided;
+   if (ctx.plan.exec.hints.all_contiguous_like) {
+      ctx.exec = broadcast_lhs ? BinaryExecKind::FlatContiguousBroadcastLHS
+                               : BinaryExecKind::FlatContiguousBroadcastRHS;
+   } else {
+      ctx.exec = BinaryExecKind::GenericStrided;
+   }
 
    return ctx;
 }
@@ -71,7 +74,7 @@ UnaryEwiseContext make_unary_ewise_context(const DenseTensor<T> &input) {
    fuir::OperandDescription input_desc = make_desc_from_tensor<T>(input);
    input_desc.update = fuir::UpdateKind::ReadOnly;
 
-   ElementwisePlan input_plan = make_elementwise_plan({input_desc});
+   const ElementwisePlan input_plan = make_elementwise_plan({input_desc});
 
    ctx.fastpath = false;
    ctx.out_shape = fuir::shape::infer_elementwise_out_shape({input_desc});
@@ -108,7 +111,7 @@ ReductionContext make_reduction_context(const DenseTensor<T> &input,
             out_shape.push_back(1);
          }
       } else {
-         out_shape.push_back(input_desc.shape[d]);
+         out_shape.push_back(input_desc.shape.at(d));
       }
    }
 
@@ -124,7 +127,7 @@ ReductionContext make_reduction_context(const DenseTensor<T> &input,
    ctx.fastpath = false;
    ctx.keepdim = keepdim;
    ctx.reduction_axis = axis;
-   ctx.reduce_len = ctx.input.shape[axis];
+   ctx.reduce_len = ctx.input.shape.at(axis);
 
    return ctx;
 }
@@ -150,8 +153,9 @@ inline fuir::binding::OperandLabelBinding make_matmul_binding(std::size_t a_nd,
    const fuir::Label Lk = static_cast<fuir::Label>(base + batch_nd + 2);
 
    std::vector<fuir::Label> batch_labels(batch_nd);
-   for (std::size_t t = 0; t < batch_nd; ++t)
-      batch_labels[t] = static_cast<fuir::Label>(base + t);
+   for (std::size_t t = 0; t < batch_nd; ++t) {
+      batch_labels.at(t) = static_cast<fuir::Label>(base + t);
+   }
 
    std::vector<fuir::Label> a_labels = batch_labels;
    a_labels.push_back(Li);

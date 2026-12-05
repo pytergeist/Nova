@@ -30,7 +30,7 @@ void validate_loop_order(
    std::vector<bool> seen(ir.logical_axes.size(), false);
 
    for (std::size_t position = 0; position < loop_order.size(); ++position) {
-      const fuir::LogicalAxisId logical_axis_id = loop_order[position];
+      const fuir::LogicalAxisId logical_axis_id = loop_order.at(position);
 
       FUSION_CHECK_CODE(
           static_cast<std::size_t>(logical_axis_id) < ir.logical_axes.size(),
@@ -43,15 +43,15 @@ void validate_loop_order(
               " logical axes"));
 
       FUSION_CHECK_CODE(
-          !seen[logical_axis_id],
-          fuir_error(fuir::FuirError::InvalidLoopOrder, ErrorCategory::Internal),
+          !seen.at(logical_axis_id),
+          fuir_error(fuir::FuirError::InvalidLoopOrder,
+                     ErrorCategory::Internal),
           ferr::message(
-              where,
-              ": fuir.lowering.duplicate_loop_axis: logical_axis_id ",
-              logical_axis_id, " appears more than once; duplicate at position ",
-              position));
+              where, ": fuir.lowering.duplicate_loop_axis: logical_axis_id ",
+              logical_axis_id,
+              " appears more than once; duplicate at position ", position));
 
-      seen[logical_axis_id] = true;
+      seen.at(logical_axis_id) = true;
    }
 }
 

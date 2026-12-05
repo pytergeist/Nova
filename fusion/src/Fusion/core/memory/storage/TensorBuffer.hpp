@@ -6,9 +6,11 @@
 #include <cstring>
 #include <memory>
 #include <new>
+#include <span>
 #include <stdexcept>
 #include <vector>
 
+#include "Fusion/common/ByteCast.hpp"
 #include "Fusion/common/Log.hpp"
 #include "Fusion/common/error/Check.h"
 
@@ -23,25 +25,22 @@ inline void *aligned_alloc_bytes(size_t alignment, size_t size) {
    }
 
    void *p = nullptr;
-   int rc = posix_memalign(&p, alignment, size);
-   if (rc != 0 || !p) {
+   const int rc = posix_memalign(&p, alignment, size);
+   if (rc != 0 || p == nullptr) {
       throw std::bad_alloc();
    }
    return p;
 }
-
-struct AlignedFree {
-   void operator()(void *ptr) const noexcept { std::free(ptr); }
-};
 
 class TensorBuffer {
  public:
    TensorBuffer() = default;
 
    static TensorBuffer allocate_with(IAllocator *alloc, std::size_t size_bytes,
-                                     Alignment alignment = Alignment{64}) {
-      if (size_bytes == 0)
+                                     Alignment alignment = kDefaultAlignment) {
+      if (size_bytes == 0) {
          return {};
+      }
       FUSION_CHECK(alloc != nullptr, "allocate_with: allocator is null");
       void *p = alloc->allocate(size_bytes, alignment);
       return TensorBuffer(p, size_bytes, alignment, alloc);
@@ -50,35 +49,48 @@ class TensorBuffer {
    template <typename T>
    static TensorBuffer
    allocate_elements_with(IAllocator *alloc, std::size_t count,
-                          Alignment alignment = Alignment{64}) {
+                          Alignment alignment = kDefaultAlignment) {
       return allocate_with(alloc, count * sizeof(T), alignment);
    }
 
+   // The whole allocation as bytes.
+   std::span<std::byte> bytes() noexcept {
+      return {static_cast<std::byte *>(ptr_.get()), size_};
+   }
+   std::span<const std::byte> bytes() const noexcept {
+      return {static_cast<const std::byte *>(ptr_.get()), size_};
+   }
+
    template <typename T> T *data_as(std::size_t byte_off = 0) noexcept {
-      return reinterpret_cast<T *>(static_cast<std::byte *>(ptr_.get()) +
-                                   byte_off);
+      return fusion::from_bytes<T>(bytes().subspan(byte_off).data());
    }
 
    template <typename T>
    const T *data_as(std::size_t byte_off = 0) const noexcept {
-      return reinterpret_cast<const T *>(
-          static_cast<const std::byte *>(ptr_.get()) + byte_off);
+      return fusion::from_bytes<T>(bytes().subspan(byte_off).data());
    }
 
    TensorBuffer(const TensorBuffer &) = delete;
    TensorBuffer &operator=(const TensorBuffer &) = delete;
    TensorBuffer(TensorBuffer &&) noexcept = default;
    TensorBuffer &operator=(TensorBuffer &&) noexcept = default;
+   ~TensorBuffer() = default;
 
    void *data() noexcept { return ptr_.get(); };
    const void *data() const noexcept { return ptr_.get(); };
 
-   template <typename T> T *data() noexcept {
-      return reinterpret_cast<T *>(static_cast<std::byte *>(ptr_.get()));
-   }
+   template <typename T> T *data() noexcept { return data_as<T>(0); }
 
    template <typename T> const T *data() const noexcept {
-      return reinterpret_cast<const T *>(static_cast<std::byte *>(ptr_.get()));
+      return data_as<const T>(0);
+   }
+
+   // Typed view over the whole buffer (size_bytes() / sizeof(T) elements).
+   template <typename T> std::span<T> as_span() noexcept {
+      return {data<T>(), size<T>()};
+   }
+   template <typename T> std::span<const T> as_span() const noexcept {
+      return {data<T>(), size<T>()};
    }
 
    template <typename T> T *data_ptr(std::size_t elem_off = 0) noexcept {
@@ -106,14 +118,16 @@ class TensorBuffer {
 
    template <typename T>
    void copy_from(const std::vector<T> &src, std::size_t dst_elem_offset = 0) {
-      if (size_bytes() == 0 || src.empty())
+      if (size_bytes() == 0 || src.empty()) {
          throw std::out_of_range("copy_from: dst buffer or src is empty");
+      }
 
       const std::size_t needed_bytes =
           (dst_elem_offset + src.size()) * sizeof(T);
-      if (needed_bytes > size_bytes())
+      if (needed_bytes > size_bytes()) {
          throw std::out_of_range(
              "copy_from: dst buffer too small for copy (with offset)");
+      }
 
       std::memcpy(data_ptr<T>(dst_elem_offset), src.data(),
                   src.size() * sizeof(T));
@@ -126,11 +140,11 @@ class TensorBuffer {
    }
 
    template <typename T> T *end() noexcept {
-      return data_ptr<T>(0) + size<T>();
+      return std::to_address(as_span<T>().end());
    }
 
    template <typename T> const T *end() const noexcept {
-      return data_as<const T>(0) + size<T>();
+      return std::to_address(as_span<T>().end());
    }
 
  private:
@@ -140,13 +154,17 @@ class TensorBuffer {
       size_t alignment{};
 
       void operator()(void *p) const noexcept {
-         if (!p)
+         if (p == nullptr) {
             return;
-         if (alloc) {
+         }
+         if (alloc != nullptr) {
             alloc->deallocate(p);
          } else {
-            FUSION_LOGI("Alloc non null"); // TODO: change this, this is a
-                                           // noexcept env (maybe debug dump)
+            // Deleter is noexcept: logging may allocate/throw, so swallow.
+            try {
+               fusionlog::logi("Alloc non null");
+            } catch (...) { // NOLINT(bugprone-empty-catch)
+            }
          }
       }
    };
@@ -156,8 +174,9 @@ class TensorBuffer {
    IAllocator *allocator_{nullptr};
 
    TensorBuffer(void *raw, size_t size, size_t alignment, IAllocator *alloc)
-       : ptr_(raw, Deleter{alloc, size, alignment}), size_(size),
-         alignment_(alignment) {};
+       : ptr_(raw,
+              Deleter{.alloc = alloc, .size = size, .alignment = alignment}),
+         size_(size), alignment_(alignment) {};
 };
 
 #endif // TENSOR_BUFFER_H

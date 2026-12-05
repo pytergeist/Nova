@@ -19,7 +19,7 @@ struct PlanCore {
    std::size_t itemsize{0};
    std::size_t num_operands{0};
    std::size_t out_ndim{0};
-   std::vector<std::size_t> out_shape{};
+   std::vector<std::size_t> out_shape;
 };
 
 struct ExecutionPlan {

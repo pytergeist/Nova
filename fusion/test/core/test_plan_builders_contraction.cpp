@@ -7,7 +7,7 @@
 #include "Fusion/compiler/planning/PlanBuilders.h"
 
 TEST(TensorPlanContractionTest, infer_einsum_out_shape_returns_matmul_shape) {
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -18,7 +18,7 @@ TEST(TensorPlanContractionTest, infer_einsum_out_shape_returns_matmul_shape) {
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -29,7 +29,7 @@ TEST(TensorPlanContractionTest, infer_einsum_out_shape_returns_matmul_shape) {
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1},
@@ -47,7 +47,7 @@ TEST(TensorPlanContractionTest, infer_einsum_out_shape_returns_matmul_shape) {
 
 TEST(TensorPlanContractionTest,
      make_contraction_plan_einsum_out_sets_output_shape) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -58,7 +58,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -69,7 +69,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -80,7 +80,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1},
@@ -89,8 +89,9 @@ TEST(TensorPlanContractionTest,
            },
        .out_labels = {0, 1},
    };
-   fusion::planning::ContractionPlan plan =
-       fusion::planning::make_binary_contraction_plan_from_binding({out, a, b}, binding);
+   const fusion::planning::ContractionPlan plan =
+       fusion::planning::make_binary_contraction_plan_from_binding({out, a, b},
+                                                                   binding);
 
    EXPECT_EQ(plan.exec.core.num_operands, 3);
    EXPECT_EQ(plan.exec.core.out_ndim, 2);
@@ -100,7 +101,7 @@ TEST(TensorPlanContractionTest,
 
 TEST(TensorPlanContractionTest,
      make_contraction_plan_einsum_out_builds_three_loops_for_matmul) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -111,7 +112,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -122,7 +123,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -133,7 +134,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1},
@@ -151,19 +152,19 @@ TEST(TensorPlanContractionTest,
 
    ASSERT_EQ(dense.loop.size(), 3);
 
-   EXPECT_EQ(dense.loop[0].size, 2);
-   EXPECT_EQ(dense.loop[0].kind, fusion::fuir::IndexKind::Independent);
+   EXPECT_EQ(dense.loop.at(0).size, 2);
+   EXPECT_EQ(dense.loop.at(0).kind, fusion::fuir::IndexKind::Independent);
 
-   EXPECT_EQ(dense.loop[1].size, 3);
-   EXPECT_EQ(dense.loop[1].kind, fusion::fuir::IndexKind::Independent);
+   EXPECT_EQ(dense.loop.at(1).size, 3);
+   EXPECT_EQ(dense.loop.at(1).kind, fusion::fuir::IndexKind::Independent);
 
-   EXPECT_EQ(dense.loop[2].size, 4);
-   EXPECT_EQ(dense.loop[2].kind, fusion::fuir::IndexKind::Reduction);
+   EXPECT_EQ(dense.loop.at(2).size, 4);
+   EXPECT_EQ(dense.loop.at(2).kind, fusion::fuir::IndexKind::Reduction);
 }
 
 TEST(TensorPlanContractionTest,
      make_contraction_plan_einsum_out_assigns_m_n_k_roles_for_matmul) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -174,7 +175,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -185,7 +186,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -196,7 +197,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1},
@@ -213,14 +214,14 @@ TEST(TensorPlanContractionTest,
 
    ASSERT_EQ(dense.loop.size(), 3);
 
-   EXPECT_EQ(dense.loop[0].role, fusion::fuir::IndexRole::M);
-   EXPECT_EQ(dense.loop[1].role, fusion::fuir::IndexRole::N);
-   EXPECT_EQ(dense.loop[2].role, fusion::fuir::IndexRole::K);
+   EXPECT_EQ(dense.loop.at(0).role, fusion::fuir::IndexRole::M);
+   EXPECT_EQ(dense.loop.at(1).role, fusion::fuir::IndexRole::N);
+   EXPECT_EQ(dense.loop.at(2).role, fusion::fuir::IndexRole::K);
 }
 
 TEST(TensorPlanContractionTest,
      make_contraction_plan_einsum_out_detects_gemm_like_matmul) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -231,7 +232,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -242,7 +243,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -253,7 +254,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1},
@@ -263,8 +264,9 @@ TEST(TensorPlanContractionTest,
        .out_labels = {0, 1},
    };
 
-   fusion::planning::ContractionPlan plan =
-       fusion::planning::make_binary_contraction_plan_from_binding({out, a, b}, binding);
+   const fusion::planning::ContractionPlan plan =
+       fusion::planning::make_binary_contraction_plan_from_binding({out, a, b},
+                                                                   binding);
 
    EXPECT_TRUE(plan.exec.hints.gemm_like);
 
@@ -285,7 +287,7 @@ TEST(TensorPlanContractionTest,
 
 TEST(TensorPlanContractionTest,
      make_contraction_plan_einsum_out_rejects_wrong_output_shape) {
-   fusion::fuir::OperandDescription out{
+   const fusion::fuir::OperandDescription out{
        .shape = {2, 4}, // incorrect shape (should be {2, 3}
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -296,7 +298,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -307,7 +309,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -318,7 +320,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1},
@@ -335,7 +337,7 @@ TEST(TensorPlanContractionTest,
 
 TEST(TensorPlanContractionTest,
      infer_einsum_out_shape_rejects_mismatched_contract_dimension) {
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 5},
        .strides = {5, 1},
        .itemsize = sizeof(float),
@@ -346,7 +348,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -357,7 +359,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1},
@@ -373,7 +375,7 @@ TEST(TensorPlanContractionTest,
 }
 
 TEST(TensorPlanContractionTest, infer_einsum_out_shape_rejects_mixed_itemsize) {
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -384,7 +386,7 @@ TEST(TensorPlanContractionTest, infer_einsum_out_shape_rejects_mixed_itemsize) {
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(double),
@@ -395,7 +397,7 @@ TEST(TensorPlanContractionTest, infer_einsum_out_shape_rejects_mixed_itemsize) {
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 1},
@@ -412,7 +414,7 @@ TEST(TensorPlanContractionTest, infer_einsum_out_shape_rejects_mixed_itemsize) {
 
 TEST(TensorPlanContractionTest,
      infer_einsum_out_shape_rejects_repeated_label_within_operand) {
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {4, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -423,7 +425,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -434,7 +436,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 0}, // repeated label
@@ -451,7 +453,7 @@ TEST(TensorPlanContractionTest,
 
 TEST(TensorPlanContractionTest,
      infer_einsum_out_shape_rejects_output_label_missing_from_operands) {
-   fusion::fuir::OperandDescription a{
+   const fusion::fuir::OperandDescription a{
        .shape = {2, 4},
        .strides = {4, 1},
        .itemsize = sizeof(float),
@@ -462,7 +464,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::OperandDescription b{
+   const fusion::fuir::OperandDescription b{
        .shape = {4, 3},
        .strides = {3, 1},
        .itemsize = sizeof(float),
@@ -473,7 +475,7 @@ TEST(TensorPlanContractionTest,
        .type = fusion::fuir::OperandDescType::Tensor,
    };
 
-   fusion::fuir::binding::OperandLabelBinding binding{
+   const fusion::fuir::binding::OperandLabelBinding binding{
        .op_axis_labels =
            {
                {0, 0},

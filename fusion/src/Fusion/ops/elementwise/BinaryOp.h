@@ -12,9 +12,9 @@ template <typename T, class OpTag>
 DenseTensor<T> apply_binary_op(const DenseTensor<T> &lhs,
                                const DenseTensor<T> &rhs) {
    validation::validate_dense_binary_operation<T, OpTag>(lhs, rhs);
-   planning::BinaryEwiseContext ctx =
+   const planning::BinaryEwiseContext ctx =
        planning::make_binary_ewise_context(lhs, rhs);
-   DenseTensor<T> out = detail::init_out_from_meta(lhs, rhs, ctx);
+   DenseTensor<T> out = detail::init_out_from_meta(lhs, ctx);
    execution::cpu::binary_elementwise<T, OpTag>(out.get_ptr(), lhs.get_ptr(),
                                                 rhs.get_ptr(), ctx);
    return out;

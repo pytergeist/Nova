@@ -3,6 +3,8 @@
 
 #include <cstddef>
 #include <memory>
+#include <utility>
+#include <vector>
 
 // TODO: this is the storage layer - core is leaking in here
 #include "../dtype/Dtype.h"
@@ -10,28 +12,30 @@
 
 template <typename T> class TensorView {
  public:
+   struct Dims {
+      std::size_t rank;
+      std::size_t ndims;
+   };
+
    TensorView() = default;
    TensorView(T *data, std::vector<size_t> shape, std::vector<int64_t> strides,
-              std::size_t rank, std::size_t ndims, DType dtype = DType::FLOAT32)
-       : data_(data), shape_(shape), strides_(strides), rank_(rank),
-         ndims_(ndims), dtype_(dtype) {};
+              const Dims dims, DType dtype = DType::FLOAT32)
+       : data_(data), shape_(std::move(shape)), strides_(std::move(strides)),
+         rank_(dims.rank), ndims_(dims.ndims), dtype_(dtype) {};
 
    TensorView(const TensorView &) = delete;
    TensorView &operator=(const TensorView &) = delete;
    TensorView(TensorView &&) noexcept = delete;
    TensorView &operator=(TensorView &&) noexcept = delete;
+   ~TensorView() = default;
 
-   const std::vector<std::size_t> shape() const noexcept { return shape_; }
-   std::vector<std::size_t> shape() noexcept { return shape_; }
+   const std::vector<std::size_t> &shape() const noexcept { return shape_; }
 
-   const std::vector<std::int64_t> strides() const noexcept { return strides_; }
-   std::vector<std::int64_t> strides() noexcept { return strides_; }
+   const std::vector<std::int64_t> &strides() const noexcept { return strides_; }
 
-   const std::size_t rank() const noexcept { return rank_; }
-   std::size_t rank() noexcept { return rank_; }
+   std::size_t rank() const noexcept { return rank_; }
 
-   const std::size_t ndims() const noexcept { return ndims_; }
-   std::size_t ndims() noexcept { return ndims_; }
+   std::size_t ndims() const noexcept { return ndims_; }
 
    T *data() noexcept { return data_; };
    const T *data() const noexcept { return data_; };
@@ -44,9 +48,9 @@ template <typename T> class TensorView {
    T *data_ = nullptr;
    std::vector<std::size_t> shape_;
    std::vector<std::int64_t> strides_;
-   std::size_t rank_;
-   std::size_t ndims_;
-   DType dtype_;
+   std::size_t rank_{0};
+   std::size_t ndims_{0};
+   DType dtype_{DType::FLOAT32};
 };
 
 #endif // TENSOR_VIEW_H

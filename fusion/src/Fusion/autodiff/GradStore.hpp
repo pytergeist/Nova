@@ -21,7 +21,12 @@ struct LeafGradBindingHash {
       const std::size_t h1 = std::hash<ValueID>{}(b.vid);
       const std::size_t h2 = std::hash<GradSlotID>{}(b.slot);
 
-      return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL + (h1 << 6) + (h1 >> 2));
+      // boost::hash_combine-style mixing.
+      constexpr std::size_t kGoldenRatio = 0x9e3779b97f4a7c15ULL;
+      constexpr int kLeftShift = 6;
+      constexpr int kRightShift = 2;
+      return h1 ^
+             (h2 + kGoldenRatio + (h1 << kLeftShift) + (h1 >> kRightShift));
    }
 };
 
@@ -32,6 +37,7 @@ template <typename T> class GradStore {
    GradStore &operator=(const GradStore &) = delete;
    GradStore(GradStore &&) noexcept = delete;
    GradStore &operator=(GradStore &&) noexcept = delete;
+   ~GradStore() = default;
 
    GradSlotID allocate() {
       slots_.emplace_back(std::nullopt);
@@ -40,7 +46,11 @@ template <typename T> class GradStore {
 
    Tensor<T> get(const GradSlotID slot) {
       FUSION_CHECK(has(slot), "No gradient available in GradStore");
-      return slots_[static_cast<std::size_t>(slot)].value();
+      const std::optional<Tensor<T>> &entry =
+          slots_.at(static_cast<std::size_t>(slot));
+      FUSION_INTERNAL_ASSERT(entry.has_value(),
+                             "GradStore: has() and slot state disagree");
+      return *entry;
    }
 
    bool has(const GradSlotID slot) const noexcept {
@@ -48,17 +58,19 @@ template <typename T> class GradStore {
          return false;
       }
       const auto idx = static_cast<std::size_t>(slot);
+      // noexcept: index is bounds-checked in the same expression.
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
       return idx < slots_.size() && slots_[idx].has_value();
    }
 
    void set(const GradSlotID slot, const Tensor<T> &grad) {
-      FUSION_BOUNDS_CHECK(slot, slots_.size());
-      slots_[static_cast<std::size_t>(slot)] = grad;
+      ::fusion::bounds_check(slot, slots_.size());
+      slots_.at(static_cast<std::size_t>(slot)) = grad;
    }
 
    void reset_slot(const GradSlotID slot) {
-      FUSION_BOUNDS_CHECK(slot, slots_.size());
-      slots_[static_cast<std::size_t>(slot)].reset();
+      ::fusion::bounds_check(slot, slots_.size());
+      slots_.at(static_cast<std::size_t>(slot)).reset();
    }
 
    void clear_all() { slots_.clear(); }

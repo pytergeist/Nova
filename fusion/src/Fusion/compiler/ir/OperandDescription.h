@@ -21,8 +21,8 @@ enum class UpdateKind : std::int8_t {
 enum class OperandDescType : std::int8_t { Tensor, Topology, Index };
 
 struct OperandDescription {
-   std::vector<std::size_t> shape{};
-   std::vector<std::int64_t> strides{};
+   std::vector<std::size_t> shape;
+   std::vector<std::int64_t> strides;
    std::size_t itemsize{0};
 
    core::LayoutKind layout{core::LayoutKind::Dense};

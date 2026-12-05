@@ -17,12 +17,18 @@
 template <typename T> class NDTensorStorage : public ITensorStorage<T> {
 
  public: // TODO: Be careful here - do we want this ptr to be mutable?
-   explicit NDTensorStorage(std::vector<size_t> shape, std::vector<T> data,
+   explicit NDTensorStorage(std::vector<size_t> shape, const std::vector<T> &data,
                             Device device, IAllocator *allocator)
        : shape_(std::move(shape)), data_(copy_data_to_buff(data, allocator)),
          device_(device), allocator_(allocator) {};
 
    ~NDTensorStorage() override = default;
+
+   // Owns a non-copyable TensorBuffer and is only held via shared_ptr.
+   NDTensorStorage(const NDTensorStorage &) = delete;
+   NDTensorStorage &operator=(const NDTensorStorage &) = delete;
+   NDTensorStorage(NDTensorStorage &&) = delete;
+   NDTensorStorage &operator=(NDTensorStorage &&) = delete;
 
    explicit NDTensorStorage(std::vector<size_t> shape, std::size_t count,
                             Device device, IAllocator *allocator)
@@ -40,13 +46,14 @@ template <typename T> class NDTensorStorage : public ITensorStorage<T> {
 
    std::size_t get_storage_size(std::vector<size_t> &shape) {
       std::size_t size = 1;
-      for (std::size_t i = 0; i < shape.size(); i++) {
-         size *= shape[i];
+      for (const unsigned long i : shape) {
+         size *= i;
       }
       return size;
    }
 
-   TensorBuffer copy_data_to_buff(std::vector<T> vec, IAllocator *allocator) {
+   TensorBuffer copy_data_to_buff(const std::vector<T> &vec,
+                                  IAllocator *allocator) {
       TensorBuffer buff =
           TensorBuffer::allocate_elements_with<T>(allocator, vec.size());
       buff.data_as<T>();
