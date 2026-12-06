@@ -7,25 +7,25 @@
 #include "Fusion/compiler/planning/OpContextBuilders.h"
 #include "Fusion/core/tensor/DenseTensor.hpp"
 
-TEST(PlanMetaTest, contig_elem_strides_returns_row_major_strides_for_2d_shape) {
+TEST(OpContextTest, contig_elem_strides_returns_row_major_strides_for_2d_shape) {
    const std::vector<std::size_t> shape{2, 3};
    EXPECT_EQ(fusion::planning::contig_elem_strides(shape),
              (std::vector<std::int64_t>{3, 1}));
 }
 
-TEST(PlanMetaTest, contig_elem_strides_returns_row_major_strides_for_3d_shape) {
+TEST(OpContextTest, contig_elem_strides_returns_row_major_strides_for_3d_shape) {
    const std::vector<std::size_t> shape{2, 3, 4};
    EXPECT_EQ(fusion::planning::contig_elem_strides(shape),
              (std::vector<std::int64_t>{12, 4, 1}));
 }
 
-TEST(PlanMetaTest, contig_elem_strides_returns_row_major_strides_for_4d_shape) {
+TEST(OpContextTest, contig_elem_strides_returns_row_major_strides_for_4d_shape) {
    const std::vector<std::size_t> shape{2, 3, 4, 5};
    EXPECT_EQ(fusion::planning::contig_elem_strides(shape),
              (std::vector<std::int64_t>{60, 20, 5, 1}));
 }
 
-TEST(PlanMetaTest, make_desc_from_shape_uses_provided_strides) {
+TEST(OpContextTest, make_desc_from_shape_uses_provided_strides) {
    const std::vector<std::size_t> shape{2, 3};
    const std::array<std::int64_t, 2> strides{5, 1};
 
@@ -38,7 +38,7 @@ TEST(PlanMetaTest, make_desc_from_shape_uses_provided_strides) {
    EXPECT_EQ(desc.itemsize, sizeof(float));
 }
 
-TEST(PlanMetaTest,
+TEST(OpContextTest,
      make_desc_from_shape_builds_contiguous_strides_when_strides_null) {
    const std::vector<std::size_t> shape{2, 3, 4};
 
@@ -51,7 +51,7 @@ TEST(PlanMetaTest,
    EXPECT_EQ(desc.itemsize, sizeof(float));
 }
 
-TEST(PlanMetaTest, make_desc_from_tensor_copies_shape_and_strides) {
+TEST(OpContextTest, make_desc_from_tensor_copies_shape_and_strides) {
    const DenseTensor<float> t({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
                               DType::FLOAT32, Device{DeviceType::CPU, 0});
 
@@ -64,8 +64,8 @@ TEST(PlanMetaTest, make_desc_from_tensor_copies_shape_and_strides) {
    EXPECT_EQ(desc.itemsize, sizeof(float));
 }
 
-TEST(PlanMetaTest,
-     make_binary_meta_uses_fastpath_for_same_shape_contiguous_inputs) {
+TEST(OpContextTest,
+     make_binary_op_context_uses_fastpath_for_same_shape_contiguous_inputs) {
    const DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
                               DType::FLOAT32, Device{DeviceType::CPU, 0});
    const DenseTensor<float> b({2, 3}, std::vector<float>{6, 5, 4, 3, 2, 1},
@@ -79,8 +79,8 @@ TEST(PlanMetaTest,
    EXPECT_EQ(meta.fast_len, 6);
 }
 
-TEST(PlanMetaTest,
-     make_binary_meta_builds_broadcast_output_shape_for_broadcast_case) {
+TEST(OpContextTest,
+     make_binary_op_context_builds_broadcast_output_shape_for_broadcast_case) {
    const DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
                               DType::FLOAT32, Device{DeviceType::CPU, 0});
    const DenseTensor<float> b({1, 3}, std::vector<float>{10, 20, 30},
@@ -96,7 +96,7 @@ TEST(PlanMetaTest,
    EXPECT_EQ(meta.out.shape, (std::vector<std::size_t>{2, 3}));
 }
 
-TEST(PlanMetaTest, make_unary_meta_uses_fastpath_for_contiguous_input) {
+TEST(OpContextTest, make_unary_op_context_uses_fastpath_for_contiguous_input) {
    const DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
                               DType::FLOAT32, Device{DeviceType::CPU, 0});
    const fusion::planning::UnaryEwiseContext meta =
@@ -107,8 +107,8 @@ TEST(PlanMetaTest, make_unary_meta_uses_fastpath_for_contiguous_input) {
    EXPECT_EQ(meta.fast_len, 6);
 }
 
-TEST(PlanMetaTest,
-     make_reduction_meta_global_reduce_without_keepdim_uses_fastpath) {
+TEST(OpContextTest,
+     make_reduction_op_context_global_reduce_without_keepdim_uses_fastpath) {
    const DenseTensor<float> a({2, 3}, std::vector<float>{1, 2, 3, 4, 5, 6},
                               DType::FLOAT32, Device{DeviceType::CPU, 0});
 
@@ -123,8 +123,8 @@ TEST(PlanMetaTest,
 }
 
 TEST(
-    PlanMetaTest,
-    make_reduction_meta_axis_reduce_without_keepdim_sets_expected_output_shape) {
+    OpContextTest,
+    make_reduction_op_context_axis_reduce_without_keepdim_sets_expected_output_shape) {
    const DenseTensor<float> a({2, 3, 4}, std::vector<float>(24, 1),
                               DType::FLOAT32, Device{DeviceType::CPU, 0});
 
@@ -138,8 +138,8 @@ TEST(
    EXPECT_EQ(meta.reduce_len, 3);
 }
 
-TEST(PlanMetaTest,
-     make_reduction_meta_axis_reduce_with_keepdim_sets_expected_output_shape) {
+TEST(OpContextTest,
+     make_reduction_op_context_axis_reduce_with_keepdim_sets_expected_output_shape) {
    const DenseTensor<float> a({2, 3, 4}, std::vector<float>(24, 1.0),
                               DType::FLOAT32, Device{DeviceType::CPU, 0});
 
@@ -153,7 +153,7 @@ TEST(PlanMetaTest,
    EXPECT_EQ(meta.reduce_len, 3);
 }
 
-TEST(PlanMetaTest, make_contraction_meta_einsum_infers_matmul_output_shape) {
+TEST(OpContextTest, make_contraction_op_context_einsum_infers_matmul_output_shape) {
    const DenseTensor<float> a({2, 4}, std::vector<float>(8, 1.0),
                               DType::FLOAT32, Device{DeviceType::CPU, 0});
    const DenseTensor<float> b({4, 3}, std::vector<float>(12, 1.0),
@@ -179,7 +179,7 @@ TEST(PlanMetaTest, make_contraction_meta_einsum_infers_matmul_output_shape) {
    EXPECT_TRUE(meta.fastpath);
 }
 
-TEST(PlanMetaTest, make_contraction_meta_einsum_stores_binding) {
+TEST(OpContextTest, make_contraction_op_context_einsum_stores_binding) {
    const DenseTensor<float> a({2, 4}, std::vector<float>(8, 1.0F),
                               DType::FLOAT32, Device{DeviceType::CPU, 0});
    const DenseTensor<float> b({4, 3}, std::vector<float>(12, 1.0F),

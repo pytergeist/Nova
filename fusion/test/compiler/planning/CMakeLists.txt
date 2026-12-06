@@ -1,5 +1,5 @@
 add_executable(fusion_compiler_planning_tests
-        test_plan_meta.cpp
+        test_op_context.cpp
         test_plan_builders_elementwise.cpp
         test_plan_builders_contraction.cpp
         test_plan_builders_reduction.cpp

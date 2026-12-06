@@ -6,7 +6,7 @@
 
 #include "Fusion/compiler/planning/PlanBuilders.h"
 
-TEST(TensorPlanAlignedTest,
+TEST(TensorPlanElementwiseTest,
      make_elementwise_plan_single_operand_preserves_shape) {
    const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
@@ -42,7 +42,7 @@ TEST(TensorPlanAlignedTest,
    EXPECT_EQ(dense.loop.at(1).kind, fusion::fuir::IndexKind::Independent);
 }
 
-TEST(TensorPlanAlignedTest,
+TEST(TensorPlanElementwiseTest,
      make_elementwise_plan_same_shape_preserves_output_shape) {
    const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
@@ -105,7 +105,7 @@ TEST(TensorPlanAlignedTest,
                  1 * static_cast<std::int64_t>(sizeof(float))}));
 }
 
-TEST(TensorPlanAlignedTest,
+TEST(TensorPlanElementwiseTest,
      make_elementwise_plan_broadcasts_leading_dimension) {
    const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
@@ -164,7 +164,7 @@ TEST(TensorPlanAlignedTest,
                  0, 1 * static_cast<std::int64_t>(sizeof(float))}));
 }
 
-TEST(TensorPlanAlignedTest,
+TEST(TensorPlanElementwiseTest,
      make_elementwise_plan_broadcasts_trailing_dimension) {
    const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
@@ -223,7 +223,7 @@ TEST(TensorPlanAlignedTest,
                  1 * static_cast<std::int64_t>(sizeof(float)), 0}));
 }
 
-TEST(TensorPlanAlignedTest,
+TEST(TensorPlanElementwiseTest,
      make_elementwise_plan_right_aligns_lower_rank_operand) {
    const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
@@ -283,7 +283,7 @@ TEST(TensorPlanAlignedTest,
                  0, 1 * static_cast<std::int64_t>(sizeof(float))}));
 }
 
-TEST(TensorPlanAlignedTest,
+TEST(TensorPlanElementwiseTest,
      make_elementwise_plan_supports_multiple_broadcast_operands) {
    const fusion::fuir::OperandDescription out{
        .shape = {2, 3, 4},
@@ -361,7 +361,7 @@ TEST(TensorPlanAlignedTest,
                  0, 0, 1 * static_cast<std::int64_t>(sizeof(float))}));
 }
 
-TEST(TensorPlanAlignedTest,
+TEST(TensorPlanElementwiseTest,
      make_elementwise_plan_scalar_like_all_ones_shape_broadcasts) {
    const fusion::fuir::OperandDescription out{
        .shape = {2, 3},
@@ -412,7 +412,7 @@ TEST(TensorPlanAlignedTest,
              (std::vector<std::int64_t>{0, 0}));
 }
 
-TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_mixed_itemsize) {
+TEST(TensorPlanElementwiseTest, make_elementwise_plan_rejects_mixed_itemsize) {
    const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
@@ -438,7 +438,7 @@ TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_mixed_itemsize) {
                 std::runtime_error);
 }
 
-TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_shape_mismatch) {
+TEST(TensorPlanElementwiseTest, make_elementwise_plan_rejects_shape_mismatch) {
    const fusion::fuir::OperandDescription a{
        .shape = {2, 3},
        .strides = {3, 1},
@@ -464,7 +464,7 @@ TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_shape_mismatch) {
                 std::runtime_error);
 }
 
-TEST(TensorPlanAlignedTest,
+TEST(TensorPlanElementwiseTest,
      make_elementwise_plan_rejects_bad_tensor_description_shape_rank_mismatch) {
    const fusion::fuir::OperandDescription bad{
        .shape = {2, 3},
@@ -481,7 +481,7 @@ TEST(TensorPlanAlignedTest,
                 std::runtime_error);
 }
 
-TEST(TensorPlanAlignedTest, make_elementwise_plan_rejects_empty_operands) {
+TEST(TensorPlanElementwiseTest, make_elementwise_plan_rejects_empty_operands) {
    EXPECT_THROW(fusion::planning::make_elementwise_plan({}),
                 std::runtime_error);
 }

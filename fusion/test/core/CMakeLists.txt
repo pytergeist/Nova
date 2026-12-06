@@ -2,7 +2,7 @@ add_executable(fusion_core_tests
         test_dtype.cpp
         test_layout.cpp
         test_dense_tensor.cpp
-        ../compiler/planning/test_plan_meta.cpp
+        ../compiler/planning/test_op_context.cpp
         test_dense_iter.cpp
         ../compiler/planning/test_plan_builders_elementwise.cpp
         ../compiler/planning/test_plan_builders_contraction.cpp
