@@ -1,12 +1,12 @@
 add_executable(fusion_core_tests
         test_dtype.cpp
         test_layout.cpp
-        test_raw_tensor.cpp
-        test_plan_meta.cpp
+        test_dense_tensor.cpp
+        ../compiler/planning/test_plan_meta.cpp
         test_dense_iter.cpp
-        test_plan_builders_elementwise.cpp
-        test_plan_builders_contraction.cpp
-        test_plan_builders_reduction.cpp
+        ../compiler/planning/test_plan_builders_elementwise.cpp
+        ../compiler/planning/test_plan_builders_contraction.cpp
+        ../compiler/planning/test_plan_builders_reduction.cpp
 )
 
 target_include_directories(fusion_core_tests PRIVATE
