@@ -18,13 +18,12 @@
 //    auto t = fusion::alloc::with_allocator(arena, [&] { return zeros(...); });
 //
 // Notes / rules:
-// - The scope only decides where memory comes FROM. Each TensorBuffer records
+// - The scope only decides where memory comes from. Each TensorBuffer records
 //   the allocator it was allocated with and always returns memory there, so a
 //   tensor may safely outlive the scope it was created in, as long as the
 //   allocator itself outlives the tensor.
 // - The current allocator is thread-local. Allocation must happen on the
-//   thread that opened the scope (op outputs are allocated before kernels are
-//   dispatched to the ThreadPool, so this holds today).
+//   thread that opened the scope.
 // - Scopes must nest strictly (LIFO). AllocScope is non-copyable and
 //   non-movable to make that the natural usage.
 
@@ -43,7 +42,7 @@ inline IAllocator *&current_slot() noexcept {
 }
 } // namespace detail
 
-// The allocator new buffers on this thread are drawn from.
+// The allocator new buffers on this thread are drawn from
 inline IAllocator &current_allocator() {
    IAllocator *scoped = detail::current_slot();
    return scoped != nullptr ? *scoped : default_allocator();
@@ -72,7 +71,9 @@ class AllocScope {
    IAllocator *prev_;
 };
 
-// Runs `fn` with `alloc` as the current allocator and returns its result.
+// Runs fn with given alloc obj as the current allocator and returns its result
+// Useful for on the fly allocation for the factory methods (core-/AD-factory).
+// However, I would recommend using AllocScope where ever possible.
 template <typename F> auto with_allocator(IAllocator &alloc, F &&fn) {
    const AllocScope scope(alloc);
    return std::forward<F>(fn)();
