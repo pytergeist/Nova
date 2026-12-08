@@ -12,6 +12,7 @@ add_executable(fusion_autodiff_tests
         test_graph.cpp
         test_node.cpp
         test_node_interface.cpp
+        test_tape_arena.cpp
 
 )
 
