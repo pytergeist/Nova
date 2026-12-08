@@ -14,6 +14,7 @@
 #include "Fusion/common/Log.hpp"
 #include "Fusion/common/error/Check.h"
 
+#include "Fusion/core/memory/alloc/AllocContext.h"
 #include "Fusion/core/memory/alloc/AllocTypes.h"
 #include "Fusion/core/memory/alloc/AllocatorInterface.h"
 
@@ -36,21 +37,25 @@ class TensorBuffer {
  public:
    TensorBuffer() = default;
 
-   static TensorBuffer allocate_with(IAllocator *alloc, std::size_t size_bytes,
-                                     Alignment alignment = kDefaultAlignment) {
+   // Allocates from the current context allocator (see AllocContext.h). There
+   // is deliberately no way to pass an allocator in: to choose where memory
+   // comes from, open a fusion::alloc::AllocScope. The buffer records the
+   // allocator it was given so it can free back to it after the scope ends.
+   static TensorBuffer allocate(std::size_t size_bytes,
+                                Alignment alignment = kDefaultAlignment) {
       if (size_bytes == 0) {
          return {};
       }
-      FUSION_CHECK(alloc != nullptr, "allocate_with: allocator is null");
-      void *p = alloc->allocate(size_bytes, alignment);
-      return TensorBuffer(p, size_bytes, alignment, alloc);
+      IAllocator &alloc = fusion::alloc::current_allocator();
+      void *p = alloc.allocate(size_bytes, alignment);
+      return TensorBuffer(p, size_bytes, alignment, &alloc);
    }
 
    template <typename T>
    static TensorBuffer
-   allocate_elements_with(IAllocator *alloc, std::size_t count,
-                          Alignment alignment = kDefaultAlignment) {
-      return allocate_with(alloc, count * sizeof(T), alignment);
+   allocate_elements(std::size_t count,
+                     Alignment alignment = kDefaultAlignment) {
+      return allocate(count * sizeof(T), alignment);
    }
 
    // The whole allocation as bytes.
@@ -114,6 +119,8 @@ class TensorBuffer {
    std::size_t size_bytes() const noexcept { return size_; };
    bool empty() const noexcept { return size_ == 0; };
    std::size_t alignment() const noexcept { return alignment_; };
+   // The allocator this buffer's memory came from (and will be returned to).
+   IAllocator *allocator() const noexcept { return ptr_.get_deleter().alloc; }
    explicit operator bool() const noexcept { return ptr_ != nullptr; };
 
    template <typename T>
@@ -171,7 +178,6 @@ class TensorBuffer {
    std::unique_ptr<void, Deleter> ptr_{nullptr, Deleter{}};
    size_t size_{0};
    size_t alignment_{alignof(std::max_align_t)};
-   IAllocator *allocator_{nullptr};
 
    TensorBuffer(void *raw, size_t size, size_t alignment, IAllocator *alloc)
        : ptr_(raw,

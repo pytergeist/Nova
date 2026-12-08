@@ -14,12 +14,12 @@
 #include <vector>
 
 #include "Fusion/common/Checks.hpp"
+#include "Fusion/core/device/Device.h"
+#include "Fusion/core/dtype/Dtype.h"
 #include "Fusion/core/tensor/AoSoATensor.hpp"
 #include "Fusion/core/tensor/DenseTensor.hpp"
 #include "Fusion/core/tensor/SoATensor.hpp"
 #include "Fusion/core/tensor/Tensor.hpp"
-#include "Fusion/core/device/Device.h"
-#include "Fusion/core/dtype/Dtype.h"
 
 namespace fusion::factory {
 
@@ -40,32 +40,28 @@ std::size_t numel_from_shape(const std::vector<std::size_t> &shape) {
 
 template <typename T>
 DenseTensor<T> dense_fill_raw(const std::vector<std::size_t> &shape, T value,
-                              Device device, DType dtype = DType::FLOAT32,
-                              IAllocator *allocator = nullptr) {
+                              Device device, DType dtype = DType::FLOAT32) {
    const std::size_t n = numel_from_shape<T>(shape);
    std::vector<T> data(n, value);
-   return DenseTensor<T>(shape, std::move(data), dtype, device, allocator);
+   return DenseTensor<T>(shape, std::move(data), dtype, device);
 }
 
 template <typename T>
 DenseTensor<T> dense_zeros_raw(const std::vector<std::size_t> &shape,
-                               Device device, DType dtype = DType::FLOAT32,
-                               IAllocator *allocator = nullptr) {
-   return dense_fill_raw<T>(shape, T(0), device, dtype, allocator);
+                               Device device, DType dtype = DType::FLOAT32) {
+   return dense_fill_raw<T>(shape, T(0), device, dtype);
 }
 
 template <typename T>
 DenseTensor<T> dense_ones_raw(const std::vector<std::size_t> &shape,
-                              Device device, DType dtype = DType::FLOAT32,
-                              IAllocator *allocator = nullptr) {
-   return dense_fill_raw<T>(shape, T(1), device, dtype, allocator);
+                              Device device, DType dtype = DType::FLOAT32) {
+   return dense_fill_raw<T>(shape, T(1), device, dtype);
 }
 
 template <typename T>
 DenseTensor<T> dense_empty_raw(const std::vector<std::size_t> &shape,
-                               Device device, DType dtype = DType::FLOAT32,
-                               IAllocator *allocator = nullptr) {
-   return DenseTensor<T>(shape, dtype, device, allocator);
+                               Device device, DType dtype = DType::FLOAT32) {
+   return DenseTensor<T>(shape, dtype, device);
 }
 
 // -----------------------------------------------------------------------------
@@ -74,41 +70,38 @@ DenseTensor<T> dense_empty_raw(const std::vector<std::size_t> &shape,
 
 template <typename T>
 Tensor<T> fill(const std::vector<std::size_t> &shape, T value, Device device,
-               DType dtype = DType::FLOAT32, IAllocator *allocator = nullptr) {
-   return Tensor<T>::from_dense(
-       dense_fill_raw<T>(shape, value, device, dtype, allocator));
+               DType dtype = DType::FLOAT32) {
+   return Tensor<T>::from_dense(dense_fill_raw<T>(shape, value, device, dtype));
 }
 
 template <typename T>
 Tensor<T> zeros(const std::vector<std::size_t> &shape, Device device,
-                DType dtype = DType::FLOAT32, IAllocator *allocator = nullptr) {
-   return fill<T>(shape, T(0), device, dtype, allocator);
+                DType dtype = DType::FLOAT32) {
+   return fill<T>(shape, T(0), device, dtype);
 }
 
 template <typename T>
 Tensor<T> ones(const std::vector<std::size_t> &shape, Device device,
-               DType dtype = DType::FLOAT32, IAllocator *allocator = nullptr) {
-   return fill<T>(shape, T(1), device, dtype, allocator);
+               DType dtype = DType::FLOAT32) {
+   return fill<T>(shape, T(1), device, dtype);
 }
 
 template <typename T>
 Tensor<T> empty(const std::vector<std::size_t> &shape, Device device,
-                DType dtype = DType::FLOAT32, IAllocator *allocator = nullptr) {
-   return Tensor<T>::from_dense(
-       dense_empty_raw<T>(shape, device, dtype, allocator));
+                DType dtype = DType::FLOAT32) {
+   return Tensor<T>::from_dense(dense_empty_raw<T>(shape, device, dtype));
 }
 
 template <typename T>
 Tensor<T> from_vector(const std::vector<std::size_t> &shape,
                       std::vector<T> data, Device device,
-                      DType dtype = DType::FLOAT32,
-                      IAllocator *allocator = nullptr) {
+                      DType dtype = DType::FLOAT32) {
    const std::size_t expected = numel_from_shape<T>(shape);
    FUSION_CHECK(data.size() == expected,
                 "from_vector: data.size() != product(shape)");
 
    return Tensor<T>::from_dense(
-       DenseTensor<T>(shape, std::move(data), dtype, device, allocator));
+       DenseTensor<T>(shape, std::move(data), dtype, device));
 }
 
 // -----------------------------------------------------------------------------
@@ -117,18 +110,15 @@ Tensor<T> from_vector(const std::vector<std::size_t> &shape,
 
 template <typename T>
 Tensor<T> empty_soa(std::uint64_t n_items, std::size_t dim, Device device,
-                    DType dtype = DType::FLOAT32,
-                    IAllocator *allocator = nullptr) {
-   return Tensor<T>::from_soa(
-       SoATensor<T>(n_items, dim, dtype, device, allocator));
+                    DType dtype = DType::FLOAT32) {
+   return Tensor<T>::from_soa(SoATensor<T>(n_items, dim, dtype, device));
 }
 
 template <typename T>
 Tensor<T> empty_aosoa(std::uint64_t n_items, std::size_t dim, std::size_t tile,
-                      Device device, DType dtype = DType::FLOAT32,
-                      IAllocator *allocator = nullptr) {
+                      Device device, DType dtype = DType::FLOAT32) {
    return Tensor<T>::from_aosoa(
-       AoSoATensor<T>(n_items, dim, tile, dtype, device, allocator));
+       AoSoATensor<T>(n_items, dim, tile, dtype, device));
 }
 
 // -----------------------------------------------------------------------------

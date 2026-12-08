@@ -136,6 +136,37 @@ This is the natural evolution of the current `PoolAllocator`.
 
 - This is not the first priority, but may be useful later. 
 
+## Allocation context (how tensors choose an allocator)
+Tensors, storage and factories do **not** take an allocator parameter. Every
+buffer allocation goes through `TensorBuffer::allocate*`, which asks
+`fusion::alloc::current_allocator()` (`AllocContext.h`). The current allocator is
+set by the innermost live `AllocScope` on the calling thread, falling back to
+`default_allocator()`:
+
+```cpp
+{
+   fusion::alloc::AllocScope scope(arena);
+   auto y = (x.matmul(w) + b).exp();   // y and all intermediates come from arena
+}
+
+auto t = fusion::alloc::with_allocator(arena, [&] { return zeros<float>(...); });
+```
+
+Rules:
+- The scope decides where memory comes **from**. Each `TensorBuffer` records its
+  allocator and always frees back to it, so tensors may outlive the scope that
+  created them, but the allocator must outlive the tensors. This matters for
+  arena-style allocators that reset in bulk.
+- The context is thread-local. Allocate on the thread that opened the scope
+  (op outputs are allocated before kernels are dispatched to the thread pool).
+- Scopes nest strictly (LIFO). `AllocScope` is non-copyable and non-movable.
+- There is no API for passing an allocator into a buffer, tensor or factory.
+  The only way to choose an allocator, in tests too, is to open a scope.
+
+This is the hook the allocator router described below plugs into: the context
+can later hold a router keyed by lifetime (`Persistent` / `Scratch` / ...)
+instead of a single allocator.
+
 ## Relationship to storage and layout 
 The alloc layer should **not** own layout semantics. 
 It should care about: 

@@ -27,54 +27,48 @@ template <typename T> ADTensor<T> ad_ones_like(const ADTensor<T> &other) {
 
 template <typename T>
 ADTensor<T> ad_zeros(const std::vector<std::size_t> &shape, Device device,
-                     bool requires_grad = false, DType dtype = DType::FLOAT32,
-                     IAllocator *allocator = nullptr) {
-   Tensor<T> value = zeros<T>(shape, device, dtype, allocator);
+                     bool requires_grad = false, DType dtype = DType::FLOAT32) {
+   Tensor<T> value = zeros<T>(shape, device, dtype);
    return ADTensor<T>(std::move(value), requires_grad);
 }
 
 template <typename T>
 ADTensor<T> ad_ones(const std::vector<std::size_t> &shape, Device device,
-                    bool requires_grad = false, DType dtype = DType::FLOAT32,
-                    IAllocator *allocator = nullptr) {
-   Tensor<T> value = ones<T>(shape, device, dtype, allocator);
+                    bool requires_grad = false, DType dtype = DType::FLOAT32) {
+   Tensor<T> value = ones<T>(shape, device, dtype);
    return ADTensor<T>(std::move(value), requires_grad);
 }
 
 template <typename T>
 ADTensor<T> ad_empty(const std::vector<std::size_t> &shape, Device device,
-                     bool requires_grad = false, DType dtype = DType::FLOAT32,
-                     IAllocator *allocator = nullptr) {
-   Tensor<T> value = empty<T>(shape, device, dtype, allocator);
+                     bool requires_grad = false, DType dtype = DType::FLOAT32) {
+   Tensor<T> value = empty<T>(shape, device, dtype);
    return ADTensor<T>(std::move(value), requires_grad);
 }
 
 template <typename T>
-ADTensor<T>
-ad_from_vector(const std::vector<std::size_t> &shape, std::vector<T> data,
-               Device device, bool requires_grad = false,
-               DType dtype = DType::FLOAT32, IAllocator *allocator = nullptr) {
-   Tensor<T> value =
-       from_vector<T>(shape, std::move(data), device, dtype, allocator);
+ADTensor<T> ad_from_vector(const std::vector<std::size_t> &shape,
+                           std::vector<T> data, Device device,
+                           bool requires_grad = false,
+                           DType dtype = DType::FLOAT32) {
+   Tensor<T> value = from_vector<T>(shape, std::move(data), device, dtype);
    return ADTensor<T>(std::move(value), requires_grad);
 }
 
 template <typename T>
 ADTensor<T> ad_empty_soa(std::uint64_t n_items, std::size_t dim, Device device,
                          bool requires_grad = false,
-                         DType dtype = DType::FLOAT32,
-                         IAllocator *allocator = nullptr) {
-   Tensor<T> value = empty_soa<T>(n_items, dim, device, dtype, allocator);
+                         DType dtype = DType::FLOAT32) {
+   Tensor<T> value = empty_soa<T>(n_items, dim, device, dtype);
    return ADTensor<T>(std::move(value), requires_grad);
 }
 
 template <typename T>
-ADTensor<T>
-ad_empty_aosoa(std::uint64_t n_items, std::size_t dim, std::size_t tile,
-               Device device, bool requires_grad = false,
-               DType dtype = DType::FLOAT32, IAllocator *allocator = nullptr) {
-   Tensor<T> value =
-       empty_aosoa<T>(n_items, dim, tile, device, dtype, allocator);
+ADTensor<T> ad_empty_aosoa(std::uint64_t n_items, std::size_t dim,
+                           std::size_t tile, Device device,
+                           bool requires_grad = false,
+                           DType dtype = DType::FLOAT32) {
+   Tensor<T> value = empty_aosoa<T>(n_items, dim, tile, device, dtype);
    return ADTensor<T>(std::move(value), requires_grad);
 }
 

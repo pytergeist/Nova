@@ -25,21 +25,21 @@ template <typename T> void bind_factory(py::module_ &m, const char *name) {
        "fill",
        [](const std::vector<std::size_t> &shape, T value, Device device,
           DType dtype) {
-          return fusion::factory::fill<T>(shape, value, device, dtype, nullptr);
+          return fusion::factory::fill<T>(shape, value, device, dtype);
        },
        "Create a tensor filled with a given value", py::arg("shape"),
        py::arg("value"), py::arg("device"), py::arg("dtype") = DType::FLOAT32);
    submod.def(
        "zeros",
        [](const std::vector<std::size_t> &shape, Device device, DType dtype) {
-          return fusion::factory::zeros<T>(shape, device, dtype, nullptr);
+          return fusion::factory::zeros<T>(shape, device, dtype);
        },
        "Create a tensor of zeros", py::arg("shape"), py::arg("device"),
        py::arg("dtype") = DType::FLOAT32);
    submod.def(
        "ones",
        [](const std::vector<std::size_t> &shape, Device device, DType dtype) {
-          return fusion::factory::ones<T>(shape, device, dtype, nullptr);
+          return fusion::factory::ones<T>(shape, device, dtype);
        },
        "Create a tensor of ones", py::arg("shape"), py::arg("device"),
        py::arg("dtype") = DType::FLOAT32);

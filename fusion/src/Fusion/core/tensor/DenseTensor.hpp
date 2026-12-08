@@ -8,17 +8,16 @@
 #include <vector>
 
 #include "../dtype/Dtype.h"
-#include "Fusion/core/memory/alloc/DefaultAllocator.h"
 #include "Fusion/common/Checks.hpp"
 #include "Fusion/core/Layout.h"
 #include "Fusion/core/device/Device.h"
+#include "Fusion/core/memory/storage/DenseStorage.hpp"
+#include "Fusion/core/memory/storage/StorageInterface.hpp"
 #include "Fusion/ops/contraction/GeMM.hpp"
 #include "Fusion/ops/elementwise/Arithmetic.hpp"
 #include "Fusion/ops/elementwise/Comparison.hpp"
 #include "Fusion/ops/elementwise/Unary.hpp"
 #include "Fusion/ops/reduction/Reduce.hpp"
-#include "Fusion/core/memory/storage/DenseStorage.hpp"
-#include "Fusion/core/memory/storage/StorageInterface.hpp"
 #include "TensorView.hpp"
 
 #include "Fusion/common/Log.hpp"
@@ -44,30 +43,25 @@ template <typename T> class DenseTensor {
 
    ~DenseTensor() = default;
 
-   // TODO: It is more idiomatic and less bug prone for the context to own
-   // tensor alloc, not to have the allocation strategy as a property of the
-   // tensor itself e.g. `alloc.make_tensor(...)` and later
-   // `arena.make_tensor(...)`, 'slab.make_tensor(...).
+   // Storage is allocated from the current allocation context, not from an
+   // allocator passed in here. To place a tensor (and every op output derived
+   // from it) in a specific allocator, open a fusion::alloc::AllocScope.
    explicit DenseTensor(std::vector<std::size_t> shape, std::vector<T> data,
-                        DType dtype, Device device,
-                        IAllocator *allocator = nullptr)
+                        DType dtype, Device device)
        : shape_(std::move(shape)), dtype_(dtype), device_(device) {
       FUSION_CHECK(device.is_cpu(), "Unsupported device type");
       FUSION_CHECK(!shape_.empty(), "Tensor: empty shape");
       const std::size_t sz = set_contiguous_strides();
       FUSION_CHECK(data.size() == sz, "Tensor: data size != product(shape)");
-      auto *alloc = allocator != nullptr ? allocator : &default_allocator();
-      storage_ = make_storage_with_data(shape_, data, device_, alloc);
+      storage_ = make_storage_with_data(shape_, data, device_);
    }
 
-   explicit DenseTensor(std::vector<size_t> shape, DType dtype, Device device,
-                        IAllocator *allocator = nullptr)
+   explicit DenseTensor(std::vector<size_t> shape, DType dtype, Device device)
        : shape_(std::move(shape)), dtype_(dtype), device_(device) {
       FUSION_CHECK(device.is_cpu(), "Unsupported device type");
       FUSION_CHECK(!shape_.empty(), "Tensor: empty shape");
       const std::size_t sz = set_contiguous_strides();
-      auto *alloc = allocator != nullptr ? allocator : &default_allocator();
-      storage_ = make_storage(shape_, sz, device_, alloc);
+      storage_ = make_storage(shape_, sz, device_);
    }
 
    DType dtype() const noexcept { return dtype_; }
@@ -321,15 +315,13 @@ template <typename T> class DenseTensor {
    std::size_t storage_offset_elems_{0};
    DType dtype_{DType::FLOAT32};
    Device device_;
-   IAllocator *allocator_ = nullptr;
 
  protected:
    std::shared_ptr<ITensorStorage<T>>
    make_storage(const std::vector<size_t> &shape, std::size_t count,
-                Device device, IAllocator *alloc) {
+                Device device) {
       if (device.is_cpu()) {
-         return std::make_shared<NDTensorStorage<T>>(shape, count, device,
-                                                     alloc);
+         return std::make_shared<NDTensorStorage<T>>(shape, count, device);
       }
       if (device.is_gpu() || device.is_cuda()) {
          throw std::runtime_error("GPU is not supported yes");
@@ -339,11 +331,10 @@ template <typename T> class DenseTensor {
 
    std::shared_ptr<ITensorStorage<T>>
    make_storage_with_data(const std::vector<size_t> &shape,
-                          std::vector<T> &data, Device device,
-                          IAllocator *alloc) {
+                          std::vector<T> &data, Device device) {
       if (device.is_cpu()) {
          return std::make_shared<NDTensorStorage<T>>(shape, std::move(data),
-                                                     device, alloc);
+                                                     device);
       }
       if (device.is_gpu() || device.is_cuda()) {
          throw std::runtime_error("GPU is not supported yes");
