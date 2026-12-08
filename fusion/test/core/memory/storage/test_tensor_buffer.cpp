@@ -4,6 +4,7 @@
 
 #include <span>
 
+#include "Fusion/core/memory/alloc/AllocContext.h"
 #include "Fusion/core/memory/storage/TensorBuffer.hpp"
 #include "counting_allocator.h"
 
@@ -22,10 +23,11 @@ TEST(TensorBufferTest, default_constructed_buffer_is_empty) {
    EXPECT_EQ(buffer.data(), nullptr);
 }
 
-TEST(TensorBufferTest, allocate_with_creates_non_empty_buffer) {
+TEST(TensorBufferTest, allocate_creates_non_empty_buffer) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
    TensorBuffer buffer =
-       TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
+       TensorBuffer::allocate(kBufferBytes, kDefaultAlignment);
 
    EXPECT_FALSE(buffer.empty());
    EXPECT_EQ(buffer.size_bytes(), 128);
@@ -38,10 +40,11 @@ TEST(TensorBufferTest, allocate_with_creates_non_empty_buffer) {
    EXPECT_EQ(alloc.last_alignment(), 64);
 }
 
-TEST(TensorBufferTest, allocate_elements_with_uses_element_count) {
+TEST(TensorBufferTest, allocate_elements_uses_element_count) {
    CountingAllocator alloc;
-   TensorBuffer buffer = TensorBuffer::allocate_elements_with<float>(
-       &alloc, kFloatCount, kDefaultAlignment);
+   const fusion::alloc::AllocScope scope(alloc);
+   TensorBuffer buffer =
+       TensorBuffer::allocate_elements<float>(kFloatCount, kDefaultAlignment);
 
    EXPECT_FALSE(buffer.empty());
    EXPECT_EQ(buffer.size_bytes(), 16 * sizeof(float));
@@ -51,8 +54,8 @@ TEST(TensorBufferTest, allocate_elements_with_uses_element_count) {
 
 TEST(TensorBufferTest, zero_size_allocation_returns_empty_buffer) {
    CountingAllocator alloc;
-   TensorBuffer buffer =
-       TensorBuffer::allocate_with(&alloc, 0, kDefaultAlignment);
+   const fusion::alloc::AllocScope scope(alloc);
+   TensorBuffer buffer = TensorBuffer::allocate(0, kDefaultAlignment);
 
    EXPECT_TRUE(buffer.empty());
    EXPECT_EQ(buffer.size_bytes(), 0);
@@ -62,8 +65,9 @@ TEST(TensorBufferTest, zero_size_allocation_returns_empty_buffer) {
 
 TEST(TensorBufferTest, copy_from_copies_values_into_buffer) {
    CountingAllocator alloc;
-   TensorBuffer buffer = TensorBuffer::allocate_elements_with<float>(
-       &alloc, 4, kDefaultAlignment);
+   const fusion::alloc::AllocScope scope(alloc);
+   TensorBuffer buffer =
+       TensorBuffer::allocate_elements<float>(4, kDefaultAlignment);
    const std::vector<int> src{1, 2, 3, 4};
    buffer.copy_from(src);
 
@@ -75,8 +79,9 @@ TEST(TensorBufferTest, copy_from_copies_values_into_buffer) {
 
 TEST(TensorBufferTest, copy_from_with_offset_copies_to_correct_location) {
    CountingAllocator alloc;
-   TensorBuffer buffer = TensorBuffer::allocate_elements_with<int>(
-       &alloc, kIntCount, kDefaultAlignment);
+   const fusion::alloc::AllocScope scope(alloc);
+   TensorBuffer buffer =
+       TensorBuffer::allocate_elements<int>(kIntCount, kDefaultAlignment);
 
    const std::vector<int> initial{10, 20, 30, 40, 50};
    buffer.copy_from(initial);
@@ -93,8 +98,9 @@ TEST(TensorBufferTest, copy_from_with_offset_copies_to_correct_location) {
 
 TEST(TensorBufferTest, copy_from_throws_when_destination_too_small) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
    TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 4, kDefaultAlignment);
+       TensorBuffer::allocate_elements<int>(4, kDefaultAlignment);
 
    const std::vector<int> initial{1, 2, 3, 4, 5};
 
@@ -103,8 +109,9 @@ TEST(TensorBufferTest, copy_from_throws_when_destination_too_small) {
 
 TEST(TensorBufferTest, copy_from_throws_when_source_is_empty) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
    TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 2, kDefaultAlignment);
+       TensorBuffer::allocate_elements<int>(2, kDefaultAlignment);
 
    const std::vector<int> src{};
 
@@ -113,8 +120,9 @@ TEST(TensorBufferTest, copy_from_throws_when_source_is_empty) {
 
 TEST(TensorBufferTest, data_ptr_respects_element_offset) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
    TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 4, kDefaultAlignment);
+       TensorBuffer::allocate_elements<int>(4, kDefaultAlignment);
    const std::vector<int> src{1, 2, 3, 4};
    buffer.copy_from(src);
    const int *base = buffer.data_ptr<int>(0);
@@ -129,8 +137,9 @@ TEST(TensorBufferTest, data_ptr_respects_element_offset) {
 
 TEST(TensorBufferTest, begin_and_end_spans_whole_buffer) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
    TensorBuffer buffer =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 3, kDefaultAlignment);
+       TensorBuffer::allocate_elements<int>(3, kDefaultAlignment);
    const std::vector<int> src{1, 2, 3};
    buffer.copy_from(src);
 
@@ -144,11 +153,12 @@ TEST(TensorBufferTest, begin_and_end_spans_whole_buffer) {
 
 TEST(TensorBufferTest, destructor_returns_memory_to_allocator) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
    const void *raw_ptr = nullptr;
 
    {
       TensorBuffer buffer =
-          TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
+          TensorBuffer::allocate(kBufferBytes, kDefaultAlignment);
       raw_ptr = buffer.data();
       EXPECT_EQ(alloc.allocate_calls(), 1);
       EXPECT_EQ(alloc.deallocate_calls(), 0);
@@ -163,10 +173,11 @@ TEST(TensorBufferTest, destructor_returns_memory_to_allocator) {
 TEST(TensorBufferTest,
      move_construction_transfers_ownership_without_double_free) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
    const void *raw_ptr = nullptr;
    {
       TensorBuffer buffer =
-          TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
+          TensorBuffer::allocate(kBufferBytes, kDefaultAlignment);
       raw_ptr = buffer.data();
       TensorBuffer moved(std::move(buffer));
       EXPECT_EQ(moved.data(), raw_ptr);
@@ -181,10 +192,11 @@ TEST(TensorBufferTest,
 TEST(TensorBufferTest,
      move_assignment_transfers_ownership_without_double_free) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
    const void *raw_ptr = nullptr;
    {
       TensorBuffer buffer =
-          TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
+          TensorBuffer::allocate(kBufferBytes, kDefaultAlignment);
       raw_ptr = buffer.data();
       TensorBuffer moved;
       moved = std::move(buffer);
@@ -199,11 +211,10 @@ TEST(TensorBufferTest,
 
 TEST(TensorBufferTest, swap_exchanges_contents_and_sizes) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
 
-   TensorBuffer a =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 2, kDefaultAlignment);
-   TensorBuffer b =
-       TensorBuffer::allocate_elements_with<int>(&alloc, 4, kDefaultAlignment);
+   TensorBuffer a = TensorBuffer::allocate_elements<int>(2, kDefaultAlignment);
+   TensorBuffer b = TensorBuffer::allocate_elements<int>(4, kDefaultAlignment);
 
    const std::vector<int> va{1, 2};
    const std::vector<int> vb{1, 2, 3, 4};
@@ -236,13 +247,12 @@ TEST(TensorBufferTest, swap_exchanges_contents_and_sizes) {
 
 TEST(TensorBufferTest, multiple_buffers_each_release_exactly_once) {
    CountingAllocator alloc;
+   const fusion::alloc::AllocScope scope(alloc);
    {
       const TensorBuffer a =
-          TensorBuffer::allocate_with(&alloc, kBufferBytes, kDefaultAlignment);
-      const TensorBuffer b =
-          TensorBuffer::allocate_with(&alloc, 64, kDefaultAlignment);
-      const TensorBuffer c =
-          TensorBuffer::allocate_with(&alloc, 256, kDefaultAlignment);
+          TensorBuffer::allocate(kBufferBytes, kDefaultAlignment);
+      const TensorBuffer b = TensorBuffer::allocate(64, kDefaultAlignment);
+      const TensorBuffer c = TensorBuffer::allocate(256, kDefaultAlignment);
       EXPECT_EQ(alloc.allocate_calls(), 3);
       EXPECT_EQ(alloc.deallocate_calls(), 0);
       EXPECT_EQ(alloc.active_allocations(), 3);

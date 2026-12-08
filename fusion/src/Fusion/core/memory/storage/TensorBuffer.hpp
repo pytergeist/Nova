@@ -37,13 +37,18 @@ class TensorBuffer {
  public:
    TensorBuffer() = default;
 
-   // Allocates from the current context allocator (see AllocContext.h). This
-   // is the path tensors/storage use; the allocator is not a dependency of the
-   // buffer's owner.
+   // Allocates from the current context allocator (see AllocContext.h). There
+   // is deliberately no way to pass an allocator in: to choose where memory
+   // comes from, open a fusion::alloc::AllocScope. The buffer records the
+   // allocator it was given so it can free back to it after the scope ends.
    static TensorBuffer allocate(std::size_t size_bytes,
                                 Alignment alignment = kDefaultAlignment) {
-      return allocate_with(&fusion::alloc::current_allocator(), size_bytes,
-                           alignment);
+      if (size_bytes == 0) {
+         return {};
+      }
+      IAllocator &alloc = fusion::alloc::current_allocator();
+      void *p = alloc.allocate(size_bytes, alignment);
+      return TensorBuffer(p, size_bytes, alignment, &alloc);
    }
 
    template <typename T>
@@ -51,24 +56,6 @@ class TensorBuffer {
    allocate_elements(std::size_t count,
                      Alignment alignment = kDefaultAlignment) {
       return allocate(count * sizeof(T), alignment);
-   }
-
-   // Explicit low-level form: allocate from a specific allocator.
-   static TensorBuffer allocate_with(IAllocator *alloc, std::size_t size_bytes,
-                                     Alignment alignment = kDefaultAlignment) {
-      if (size_bytes == 0) {
-         return {};
-      }
-      FUSION_CHECK(alloc != nullptr, "allocate_with: allocator is null");
-      void *p = alloc->allocate(size_bytes, alignment);
-      return TensorBuffer(p, size_bytes, alignment, alloc);
-   }
-
-   template <typename T>
-   static TensorBuffer
-   allocate_elements_with(IAllocator *alloc, std::size_t count,
-                          Alignment alignment = kDefaultAlignment) {
-      return allocate_with(alloc, count * sizeof(T), alignment);
    }
 
    // The whole allocation as bytes.

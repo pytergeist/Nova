@@ -160,8 +160,8 @@ Rules:
 - The context is thread-local. Allocate on the thread that opened the scope
   (op outputs are allocated before kernels are dispatched to the thread pool).
 - Scopes nest strictly (LIFO). `AllocScope` is non-copyable and non-movable.
-- `TensorBuffer::allocate_with(IAllocator *, ...)` remains as the explicit
-  low-level primitive for code (and tests) that need a specific allocator.
+- There is no API for passing an allocator into a buffer, tensor or factory.
+  The only way to choose an allocator, in tests too, is to open a scope.
 
 This is the hook the allocator router described below plugs into: the context
 can later hold a router keyed by lifetime (`Persistent` / `Scratch` / ...)
