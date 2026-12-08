@@ -26,7 +26,7 @@ Storage / Tensor / Physics
 - `ISubAllocator` - backend interface for acquiring raw memory regions 
 - `CPUSubAllocator` - CPU implementation of the sub-allocator backend 
 - `PoolAllocator` / `BFCPoolAllocator` - pooled split/coalesce allocator over acquired regions - manages chunks, free buckets, and coalescing 
-- `ArenaAllocator` - intended scratch / temporary allocator path 
+- `ArenaAllocator` - bump-pointer scratch allocator with bulk `reset()`; backs autodiff tape memory (see below) 
 
 ### Current behavior 
 - requests are rounded to power-of-two chunk sizes 
@@ -167,6 +167,33 @@ This is the hook the allocator router described below plugs into: the context
 can later hold a router keyed by lifetime (`Persistent` / `Scratch` / ...)
 instead of a single allocator.
 
+## ArenaAllocator
+Bump-pointer allocation through a chain of blocks from `CPUSubAllocator`
+(`ArenaOptions`: first block 1 MiB, each new block `growth_factor` (2) times the
+previous, or big enough for the request).
+
+- `deallocate()` frees nothing; it only decrements a live-allocation count.
+- `reset()` `FUSION_CHECK`s that the live count is zero, then rewinds every
+  block. Blocks are kept, so a per-step workload stops requesting memory after
+  warm-up.
+- Not thread-safe; use it through an `AllocScope` on one thread.
+
+### Autodiff tape memory
+Each thread has one immortal arena per `T` (`AutodiffContext<T>::tape_arena()`).
+`EngineScope::enter()` hands it to the scope's `Engine`, which allocates
+everything the tape owns from it: node forward results, saved context tensors
+and the whole backward pass. Values that leave the tape are allocated outside
+the arena scope, from the caller's allocator:
+
+- `materialise()` outputs (the tensors ops return to the user, e.g. `loss`)
+- leaf grads exported to the `GradStore` (copied, not shared)
+
+`EngineScope::exit()` clears the engine (the tape is single-use) and, when it
+is the last active tape on the thread, resets the arena. If any tape tensor is
+still referenced at that point (e.g. one taken from `Engine::get_grad`), the
+reset fails loudly. A bare `Engine` without an `EngineScope` does not use the
+arena.
+
 ## Relationship to storage and layout 
 The alloc layer should **not** own layout semantics. 
 It should care about: 
@@ -303,7 +330,6 @@ Responsibilities stay clean:
 ## Near-term TODOs
 - improve pooled allocator region growth strategy 
 - separate chunk sizing from region growth sizing
-- make `ArenaAllocator` a first-class scratch allocator 
 - introduce richer `AllocationRequest` metadata
 - add a `MemoryManager` / allocator router 
 - add a debug invariant validation path for pooled allocator structure 
