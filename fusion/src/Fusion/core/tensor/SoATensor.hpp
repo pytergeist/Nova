@@ -9,8 +9,8 @@
 template <typename T> class SoATensor {
  public:
    SoATensor(const std::uint64_t n_items, std::size_t dim, DType dtype,
-             Device device, IAllocator *allocator = nullptr)
-       : storage_({dim, check_items_size(n_items)}, dtype, device, allocator),
+             Device device)
+       : storage_({dim, check_items_size(n_items)}, dtype, device),
          n_items_(n_items), dim_(dim) {
       FUSION_CHECK(dim_ > 0, "SoATensor: dim must be > 0");
    }

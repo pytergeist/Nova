@@ -37,17 +37,15 @@ template <typename T> class ADTensor {
        : base_(std::move(base)), requires_grad_(requires_grad) {}
 
    explicit ADTensor(std::vector<std::size_t> shape, std::vector<T> data,
-                     DType dtype, Device device, bool requires_grad = false,
-                     IAllocator *allocator = nullptr)
-       : base_(Base::from_dense(DenseTensor<T>(
-             std::move(shape), std::move(data), dtype, device, allocator))),
+                     DType dtype, Device device, bool requires_grad = false)
+       : base_(Base::from_dense(
+             DenseTensor<T>(std::move(shape), std::move(data), dtype, device))),
          requires_grad_(requires_grad) {}
 
    explicit ADTensor(std::vector<std::size_t> shape, DType dtype, Device device,
-                     bool requires_grad = false,
-                     IAllocator *allocator = nullptr)
-       : base_(Base::from_dense(
-             DenseTensor<T>(std::move(shape), dtype, device, allocator))),
+                     bool requires_grad = false)
+       : base_(
+             Base::from_dense(DenseTensor<T>(std::move(shape), dtype, device))),
          requires_grad_(requires_grad) {}
 
    const Tensor<T> &base() const noexcept { return base_; }
