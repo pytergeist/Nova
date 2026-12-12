@@ -6,6 +6,9 @@
 #include <cstdint>
 #include <set>
 #include <utility>
+#include <vector>
+
+#include "Fusion/core/memory/profile/MemoryTag.h"
 
 // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
 struct ChunkID {
@@ -24,8 +27,10 @@ struct Chunk {
    void *ptr = nullptr; // ptr to mem sub region of chunk
    void *end_ptr_ = nullptr;
    std::size_t size = 0;           // size of buffer
-   std::size_t requested_size = 0; // the client requested size of the buffer
+   std::size_t requested_size = 0; // size the client asked for, pre-rounding
    bool in_use = false;
+   // What the chunk was allocated for (only set while memory is recorded).
+   fusion::memory::TagID tag = fusion::memory::kNoTag;
 
    ChunkID chunk_id = kInvalidChunkID;
    // next/prev allow iter to prev/next contiguous mem region | CURRENTLY NOT

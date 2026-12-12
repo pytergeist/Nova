@@ -1,8 +1,13 @@
 #include "FUAllocator.h"
 
+#include <atomic>
 #include <cstddef>
 #include <memory>
 #include <span>
+
+#include "Fusion/core/memory/profile/MemoryRecorder.h"
+
+using fusion::memory::EventKind;
 
 void RegionManager::add_allocated_region(void *ptr, std::size_t region_size,
                                          Alignment alignment) {
@@ -18,6 +23,11 @@ namespace {
 // One-past-the-end address of a [base, base + size) byte range.
 const std::byte *end_of(const std::byte *base, std::size_t size) {
    return std::to_address(std::span<const std::byte>(base, size).end());
+}
+
+std::uint32_t next_allocator_id() {
+   static std::atomic<std::uint32_t> next{0};
+   return next++;
 }
 } // namespace
 
@@ -60,7 +70,8 @@ std::vector<Region> RegionManager::regions() const { return regions_; }
 std::vector<Region> RegionManager::regions() { return regions_; }
 
 FUAllocator::FUAllocator()
-    : sub_allocator_(std::make_unique<CPUSubAllocator>()) {}
+    : sub_allocator_(std::make_unique<CPUSubAllocator>()),
+      id_(next_allocator_id()) {}
 
 FUAllocator::~FUAllocator() = default;
 
@@ -69,6 +80,7 @@ void *FUAllocator::allocate(std::size_t size, Alignment alignment) {
       size = 1;
    }
 
+   const std::size_t requested_size = size;
    size = round_up_pow2(size);
 
    ChunkID free_id = find_free_chunk_id_for_size(size);
@@ -90,13 +102,25 @@ void *FUAllocator::allocate(std::size_t size, Alignment alignment) {
    Chunk &allocated = get_chunk_from_id(allocated_id);
 
    allocated.in_use = true;
-   allocated.requested_size = size;
+   allocated.requested_size = requested_size;
 
    void *chunk_ptr = allocated.ptr; // NOLINT
-   if (chunk_ptr != nullptr) {
-      return chunk_ptr;
+   if (chunk_ptr == nullptr) {
+      throw std::bad_alloc();
    }
-   throw std::bad_alloc();
+
+   stats_.on_alloc(requested_size, allocated.size);
+   if (fusion::memory::is_recording()) {
+      allocated.tag = fusion::memory::current_tag();
+      fusion::memory::recorder().record_memory(
+          EventKind::kAlloc, id_,
+          {.ptr = chunk_ptr,
+           .requested_size = requested_size,
+           .size = allocated.size,
+           .tag = allocated.tag},
+          stats_);
+   }
+   return chunk_ptr;
 }
 
 void FUAllocator::deallocate(void *ptr) {
@@ -111,8 +135,20 @@ void FUAllocator::deallocate(void *ptr) {
       throw std::runtime_error("FUAllocator: double free detected");
    }
 
+   stats_.on_free(chunk.requested_size, chunk.size);
+   if (fusion::memory::is_recording()) {
+      fusion::memory::recorder().record_memory(
+          EventKind::kFree, id_,
+          {.ptr = ptr,
+           .requested_size = chunk.requested_size,
+           .size = chunk.size,
+           .tag = chunk.tag},
+          stats_);
+   }
+
    chunk.in_use = false;
    chunk.requested_size = 0;
+   chunk.tag = fusion::memory::kNoTag;
 
    chunk_id = free_and_maybe_coalesce(chunk_id);
    const Chunk &merged = get_chunk_from_id(chunk_id);
@@ -123,6 +159,16 @@ void FUAllocator::deallocate(void *ptr) {
 }
 
 std::vector<Chunk> FUAllocator::chunks() const { return chunks_; }
+
+std::vector<Region> FUAllocator::regions() const {
+   return region_manager_.regions();
+}
+
+bool FUAllocator::is_reusable(const Chunk &chunk) const {
+   const auto it = buckets_by_size_.find(round_down_pow2(chunk.size));
+   return it != buckets_by_size_.end() &&
+          it->second.free_chunks.contains(chunk.chunk_id);
+}
 
 std::vector<ChunkID>
 FUAllocator::get_free_chunks(std::size_t bucket_size) const {
@@ -224,6 +270,17 @@ void *FUAllocator::allocate_bucket_region(std::size_t region,
                                           Alignment alignment) {
    void *ptr = sub_allocator_->allocate_region(alignment, region);
    region_manager_.add_allocated_region(ptr, region, alignment);
+
+   stats_.on_region_acquire(region);
+   if (fusion::memory::is_recording()) {
+      fusion::memory::recorder().record_memory(
+          EventKind::kRegionAcquire, id_,
+          {.ptr = ptr,
+           .requested_size = region,
+           .size = region,
+           .tag = fusion::memory::current_tag()},
+          stats_);
+   }
    return ptr;
 }
 

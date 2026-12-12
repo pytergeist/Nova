@@ -61,7 +61,8 @@ TEST_F(FUAllocatorTest, non_power_of_two_request_rounds_up) {
       FAIL() << "no chunk found for allocated pointer";
    }
    EXPECT_TRUE(chunk->in_use);
-   EXPECT_EQ(chunk->requested_size, 128);
+   EXPECT_EQ(chunk->size, alloc_test::kLargeBlock);
+   EXPECT_EQ(chunk->requested_size, alloc_test::kOddSize);
 }
 
 TEST_F(FUAllocatorTest, deallocate_marks_chunks_as_free) {

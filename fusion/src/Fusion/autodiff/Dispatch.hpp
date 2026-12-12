@@ -3,6 +3,8 @@
 
 #include <memory>
 
+#include "Fusion/core/memory/profile/MemoryTag.h"
+
 #include "AutodiffContext.hpp"
 #include "AutodiffMeta.hpp"
 #include "Engine.hpp"
@@ -70,6 +72,8 @@ template <typename T, class Op, typename Param, class EagerFn>
 ADTensor<T> unary(const ADTensor<T> &x, const Param &params, EagerFn &&eager) {
    assert_op_valid_for_unary_dispatch<Op>();
 
+   const fusion::memory::TagScope tag(OpTraits<typename Op::tag>::name);
+
    EagerFn feager = std::forward<EagerFn>(eager);
    const bool needs_grad = grad_enabled() && x.requires_grad();
    if (!needs_grad || !should_trace(x)) {
@@ -89,6 +93,8 @@ ADTensor<T> unary(const ADTensor<T> &x, const Param &params, EagerFn &&eager) {
 template <typename T, class Op, typename Meta, typename Param, class EagerFn>
 inline ADTensor<T> unary_meta(const ADTensor<T> &x, Meta &m,
                               const Param &params, EagerFn &&eager) {
+   const fusion::memory::TagScope tag(OpTraits<typename Op::tag>::name);
+
    EagerFn feager = std::forward<EagerFn>(eager);
    const bool needs_grad = grad_enabled() && x.requires_grad();
    if (!needs_grad || !should_trace(x)) {
@@ -108,6 +114,8 @@ inline ADTensor<T> unary_meta(const ADTensor<T> &x, Meta &m,
 template <typename T, class Op, class EagerFn>
 ADTensor<T> unary(const ADTensor<T> &x, EagerFn &&eager) {
    assert_op_valid_for_unary_dispatch<Op>();
+
+   const fusion::memory::TagScope tag(OpTraits<typename Op::tag>::name);
 
    EagerFn feager = std::forward<EagerFn>(eager);
    const bool needs_grad = grad_enabled() && x.requires_grad();
@@ -129,6 +137,8 @@ template <typename T, class Op, class EagerFn>
 ADTensor<T> binary(const ADTensor<T> &x, const ADTensor<T> &y,
                    EagerFn &&eager) {
    assert_op_valid_for_binary_dispatch<Op>();
+
+   const fusion::memory::TagScope tag(OpTraits<typename Op::tag>::name);
 
    EagerFn feager = std::forward<EagerFn>(eager);
    const bool needs_grad =

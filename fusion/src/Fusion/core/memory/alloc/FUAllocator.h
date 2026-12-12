@@ -12,7 +12,8 @@
 //     next == kInvalidChunkID
 // - A non-deleted chunk must have ptr != nullptr.
 // - Free chunks must have in_use == false and requested_size == 0.
-// - Allocated chunks must have in_use == true.
+// - Allocated chunks must have in_use == true, and requested_size is the size
+//   the caller asked for (0 is treated as 1). size - requested_size is waste.
 // - merge_chunks(left, right) is directional:
 //     left survives, right is depricated.
 // - Coalescing is only valid for physically adjacent chunks; prev/next linkage
@@ -39,8 +40,6 @@
 //   duplicating merge precondition logic.
 // - Consider adding a debug_validate() routine for allocator structural
 //   invariants, bucket consistency, and non-overlap checks.
-// - Revisit whether requested_size should store the original user request or
-//   the rounded allocation size.
 // - Review bucket cleanup / structural consistency under more aggressive fuzz
 //   and fragmentation scenarios.
 // -----------------------------------------------------------------------------
@@ -51,6 +50,7 @@
 #include <array>
 #include <bit>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <map>
 #include <set>
@@ -64,6 +64,7 @@
 #include "AllocTypes.h"
 #include "AllocatorInterface.h"
 #include "CPUSubAllocator.h"
+#include "MemoryStats.h"
 #include "Pool.h"
 
 class CPUSubAllocator;
@@ -114,6 +115,14 @@ class FUAllocator final : public IAllocator {
 
    std::vector<Chunk> chunks() const;
    std::vector<ChunkID> get_free_chunks(std::size_t bucket_size) const;
+   std::vector<Region> regions() const;
+   // Whether a free chunk can be found by allocate(), i.e. is in its bucket.
+   bool is_reusable(const Chunk &chunk) const;
+
+   // Distinguishes allocators in recorded memory events.
+   std::uint32_t id() const noexcept { return id_; }
+   const MemoryStats &stats() const noexcept { return stats_; }
+   void reset_peak_stats() noexcept { stats_.reset_peaks(); }
 
  private:
    static std::size_t round_up_pow2(std::size_t n);
@@ -143,6 +152,9 @@ class FUAllocator final : public IAllocator {
 
    std::size_t current_allocation_size_ = kMinAllocationSize;
    std::size_t chunk_counter_ = 0;
+
+   std::uint32_t id_;
+   MemoryStats stats_;
 };
 
 #endif // FUSION_ALLOC_FU_ALLOCATOR_H
