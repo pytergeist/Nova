@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
-
 #include <cstdint>
 #include <vector>
 
@@ -33,6 +33,7 @@ TEST(ExecutionCPUReductionTest,
    DenseTensor<float> a({2, 3}, a_data, DType::FLOAT32,
                         Device{DeviceType::CPU, 0});
    DenseTensor<float> out({1}, DType::FLOAT32, Device{DeviceType::CPU, 0});
+   std::ranges::fill(out, 0.0F); // reduction accumulates into out
 
    const fusion::planning::ReductionContext ctx =
        fusion::planning::make_reduction_context(
@@ -54,6 +55,7 @@ TEST(ExecutionCPUReductionTest,
    DenseTensor<float> a({2, 3}, a_data, DType::FLOAT32,
                         Device{DeviceType::CPU, 0});
    DenseTensor<float> out({2}, DType::FLOAT32, Device{DeviceType::CPU, 0});
+   std::ranges::fill(out, 0.0F); // reduction accumulates into out
 
    const fusion::planning::ReductionContext ctx =
        fusion::planning::make_reduction_context(a, 1, false);

@@ -78,3 +78,34 @@ TEST(GradStoreTest, reset_removes_value_from_slot) {
    store.reset_slot(slot2);
    EXPECT_FALSE(store.has(slot2));
 }
+
+TEST(GradStoreTest, released_slot_is_emptied_and_reused) {
+   GradStore<float> store;
+   const GradSlotID slot = store.allocate();
+   store.set(slot, make_test_tensor(false).base());
+   store.release(slot);
+   EXPECT_FALSE(store.has(slot));
+   EXPECT_EQ(store.allocate(), slot);
+}
+
+TEST(GradStoreTest, grad_slot_releases_its_slot_when_destroyed) {
+   GradStore<float> store;
+   GradSlotID first{};
+   {
+      GradSlot<float> slot(store);
+      first = slot.id();
+      slot.set_grad(make_test_tensor(false).base());
+      EXPECT_TRUE(slot.has_grad());
+   }
+   EXPECT_FALSE(store.has(first));
+   const GradSlot<float> next(store);
+   EXPECT_EQ(next.id(), first);
+}
+
+TEST(GradStoreTest, clear_all_keeps_owned_slots_reserved) {
+   GradStore<float> store;
+   const GradSlot<float> owned(store);
+   store.clear_all();
+   EXPECT_FALSE(owned.has_grad());
+   EXPECT_NE(store.allocate(), owned.id());
+}
