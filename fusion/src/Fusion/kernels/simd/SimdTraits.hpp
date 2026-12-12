@@ -11,7 +11,19 @@
 #include "VecFallback.hpp"
 #endif
 
-/* TODO: evaluate the use of neon_scalar for non-commutative operations */
+namespace detail {
+// out[i] = op(a, b[i]). The *_contiguous_scalar kernels compute op(x[i],
+// scalar), so they only cover a scalar on the left for commutative ops.
+// TODO: add NEON versions if this shows up in profiles.
+template <class Tag, typename T>
+void scalar_lhs_contiguous(T *out, const T a, const T *b, const std::size_t n) {
+   const Tag op{};
+   for (std::size_t i = 0; i < n; ++i) {
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+      out[i] = op(a, b[i]);
+   }
+}
+} // namespace detail
 
 template <class Tag, typename T> struct simd_traits {
    static constexpr bool available = false;
@@ -44,7 +56,7 @@ template <typename T> struct simd_traits<SubtractSIMD, T> {
       if (b_scalar) {
          simd::sub_contiguous_scalar<T>(out, a, *b, n);
       } else if (a_scalar) {
-         simd::sub_contiguous_scalar<T>(out, b, *a, n);
+         detail::scalar_lhs_contiguous<SubtractSIMD>(out, *a, b, n);
       } else {
          simd::sub_contiguous<T>(out, a, b, n);
       }
@@ -60,7 +72,7 @@ template <typename T> struct simd_traits<DivideSIMD, T> {
       if (b_scalar) {
          simd::div_contiguous_scalar<T>(out, a, *b, n);
       } else if (a_scalar) {
-         simd::div_contiguous_scalar<T>(out, b, *a, n);
+         detail::scalar_lhs_contiguous<DivideSIMD>(out, *a, b, n);
       } else {
          simd::div_contiguous<T>(out, a, b, n);
       }
@@ -108,7 +120,7 @@ template <typename T> struct simd_traits<PowerSIMD, T> {
       if (b_scalar) {
          simd::pow_contiguous_scalar<T>(out, a, *b, n);
       } else if (a_scalar) {
-         simd::pow_contiguous_scalar<T>(out, b, *a, n);
+         detail::scalar_lhs_contiguous<PowerSIMD>(out, *a, b, n);
       } else {
          simd::pow_contiguous<T>(out, a, b, n);
       }
@@ -124,7 +136,7 @@ template <typename T> struct simd_traits<GreaterThanEqualSIMD, T> {
       if (b_scalar) {
          simd::greater_than_equal_contiguous_scalar<T>(out, a, *b, n);
       } else if (a_scalar) {
-         simd::greater_than_equal_contiguous_scalar<T>(out, b, *a, n);
+         detail::scalar_lhs_contiguous<GreaterThanEqualSIMD>(out, *a, b, n);
       } else {
          simd::greater_than_equal_contiguous<T>(out, a, b, n);
       }
@@ -140,7 +152,7 @@ template <typename T> struct simd_traits<GreaterThanSIMD, T> {
       if (b_scalar) {
          simd::greater_than_contiguous_scalar<T>(out, a, *b, n);
       } else if (a_scalar) {
-         simd::greater_than_contiguous_scalar<T>(out, b, *a, n);
+         detail::scalar_lhs_contiguous<GreaterThanSIMD>(out, *a, b, n);
       } else {
          simd::greater_than_contiguous<T>(out, a, b, n);
       }
