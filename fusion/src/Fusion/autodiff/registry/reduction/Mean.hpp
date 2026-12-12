@@ -6,6 +6,7 @@
 
 #include "Fusion/autodiff/AutodiffMeta.hpp"
 #include "Fusion/autodiff/AutodiffMode.hpp"
+#include "Fusion/autodiff/GradShape.hpp"
 #include "Fusion/autodiff/registry/Operation.hpp"
 #include "Fusion/core/tensor/Tensor.hpp"
 
@@ -23,9 +24,10 @@ template <typename T> struct Mean {
       context.save("x", x);
       const ReductionParam &p =
           std::any_cast<const ReductionParam &>(input.op_param);
+      param_ = p;
       const Tensor<T> y = x.mean(p.reduction_axis, p.keepdim);
       Out out;
-      out.push_back(x);
+      out.push_back(y);
       return out;
    };
 
@@ -39,18 +41,18 @@ template <typename T> struct Mean {
       const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(), "Mean::backward: upstream grad is empty");
       const Tensor<T> &x = context.template load<Tensor<T>>("x");
-      Tensor<T> gx;
-      if (g0.flat_size() == 1) {
-         gx = ones_like(x) * g0;
-      } else {
-
-         gx = g0;
-      }
-      const Tensor<T> gy = gx * (1.0 / x.size());
+      // Each output averages this many inputs.
+      const T count =
+          static_cast<T>(x.flat_size()) / static_cast<T>(g0.flat_size());
+      const Tensor<T> gx =
+          autodiff::expand_reduced(g0, x, param_) * (T{1} / count);
       GradIn g;
-      g.push_back(gy);
+      g.push_back(gx);
       return g;
    }
+
+ private:
+   ReductionParam param_{};
 };
 
 #endif // MEAN_HPP

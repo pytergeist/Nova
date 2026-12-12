@@ -1,6 +1,7 @@
 #ifndef AD_TENSOR_HPP
 #define AD_TENSOR_HPP
 
+#include <cstdint>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -70,8 +71,10 @@ template <typename T> class ADTensor {
    ValueID vid() { return vid_; }
    ValueID vid() const { return vid_; }
 
-   ValueID set_vid(const ValueID vid) {
+   // tape_id is the Engine::id() that issued vid.
+   ValueID set_vid(const ValueID vid, const std::uint64_t tape_id = 0) {
       FUSION_CHECK(vid_ < 0, "Trying to overwrite Autodiff ValueID");
+      tape_id_ = tape_id;
       return vid_ = vid;
    }
 
@@ -82,16 +85,17 @@ template <typename T> class ADTensor {
    ValueID ensure_vid() const {
       Engine<T> &eng = AutodiffContext<T>::get();
 
-      if (vid_ >= 0) {
-         if (eng.has_value(vid_)) {
-            return vid_;
-         }
+      // An id from another tape may also exist on this one, where it names an
+      // unrelated value.
+      if (tape_id_ == eng.id() && eng.has_value(vid_)) {
+         return vid_;
       }
 
       vid_ = eng.track_input(base_, requires_grad_);
+      tape_id_ = eng.id();
 
       if (requires_grad_) {
-         grad_slot_id_ = eng.get_grad_slot(vid_);
+         grad_slot_ = eng.share_grad_slot(vid_);
       }
 
       return vid_;
@@ -109,16 +113,10 @@ template <typename T> class ADTensor {
    }
 
    std::optional<ADTensor<T>> grad() const {
-      if (grad_slot_id_ == -1 || !requires_grad_) {
+      if (!requires_grad_ || !grad_slot_ || !grad_slot_->has_grad()) {
          return std::nullopt;
       }
-
-      GradStore<T> &store = AutodiffContext<T>::runtime().grad_store();
-      if (!store.has(grad_slot_id_)) {
-         return std::nullopt;
-      }
-      const Tensor<T> grad = store.get(grad_slot_id_);
-      return ADTensor<T>(grad, false);
+      return ADTensor<T>(grad_slot_->grad(), false);
    }
 
    ADTensor operator+(const T scalar) const {
@@ -276,7 +274,8 @@ template <typename T> class ADTensor {
  private:
    Tensor<T> base_;
    mutable ValueID vid_{-1};
-   mutable GradSlotID grad_slot_id_{-1};
+   mutable std::uint64_t tape_id_{0};
+   mutable std::shared_ptr<GradSlot<T>> grad_slot_;
    bool requires_grad_;
 
    static bool grad_flow(const ADTensor &x, const ADTensor &y) {

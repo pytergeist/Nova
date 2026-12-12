@@ -1,34 +1,14 @@
 #ifndef FUSION_AUTODIFF_GRAD_STORE_HPP
 #define FUSION_AUTODIFF_GRAD_STORE_HPP
 
+#include <cstddef>
+#include <memory>
+#include <optional>
 #include <vector>
 
 #include "ADTypes.h"
 
 #include "Fusion/core/tensor/Tensor.hpp"
-
-struct LeafGradBinding {
-   ValueID vid;
-   GradSlotID slot;
-
-   bool operator==(const LeafGradBinding &other) const noexcept {
-      return vid == other.vid && slot == other.slot;
-   }
-};
-
-struct LeafGradBindingHash {
-   std::size_t operator()(const LeafGradBinding &b) const noexcept {
-      const std::size_t h1 = std::hash<ValueID>{}(b.vid);
-      const std::size_t h2 = std::hash<GradSlotID>{}(b.slot);
-
-      // boost::hash_combine-style mixing.
-      constexpr std::size_t kGoldenRatio = 0x9e3779b97f4a7c15ULL;
-      constexpr int kLeftShift = 6;
-      constexpr int kRightShift = 2;
-      return h1 ^
-             (h2 + kGoldenRatio + (h1 << kLeftShift) + (h1 >> kRightShift));
-   }
-};
 
 template <typename T> class GradStore {
  public:
@@ -40,8 +20,24 @@ template <typename T> class GradStore {
    ~GradStore() = default;
 
    GradSlotID allocate() {
+      if (!free_.empty()) {
+         const GradSlotID slot = free_.back();
+         free_.pop_back();
+         return slot;
+      }
       slots_.emplace_back(std::nullopt);
+      free_.reserve(slots_.size()); // so release() never allocates
       return static_cast<GradSlotID>(slots_.size() - 1);
+   }
+
+   // Drops the gradient and makes the slot available to allocate() again.
+   // `slot` must have come from allocate().
+   // noexcept: allocate() reserved room for push_back.
+   // NOLINTNEXTLINE(bugprone-exception-escape)
+   void release(const GradSlotID slot) noexcept {
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+      slots_[static_cast<std::size_t>(slot)].reset();
+      free_.push_back(slot);
    }
 
    Tensor<T> get(const GradSlotID slot) {
@@ -73,12 +69,43 @@ template <typename T> class GradStore {
       slots_.at(static_cast<std::size_t>(slot)).reset();
    }
 
-   void clear_all() { slots_.clear(); }
+   // Drops every gradient. Slots stay allocated to their current owners.
+   void clear_all() {
+      for (std::optional<Tensor<T>> &slot : slots_) {
+         slot.reset();
+      }
+   }
 
    bool empty() const { return slots_.empty(); }
 
  private:
    std::vector<std::optional<Tensor<T>>> slots_{};
+   std::vector<GradSlotID> free_;
+};
+
+// Owns one slot in a GradStore and releases it on destruction. Shared between
+// the tape that writes the gradient and the tensors that read it, so a gradient
+// lives exactly as long as something can still use it. The store must outlive
+// it.
+template <typename T> class GradSlot {
+ public:
+   explicit GradSlot(GradStore<T> &store)
+       : store_(&store), id_(store.allocate()) {}
+   ~GradSlot() { store_->release(id_); }
+
+   GradSlot(const GradSlot &) = delete;
+   GradSlot &operator=(const GradSlot &) = delete;
+   GradSlot(GradSlot &&) = delete;
+   GradSlot &operator=(GradSlot &&) = delete;
+
+   GradSlotID id() const noexcept { return id_; }
+   bool has_grad() const noexcept { return store_->has(id_); }
+   Tensor<T> grad() const { return store_->get(id_); }
+   void set_grad(const Tensor<T> &grad) { store_->set(id_, grad); }
+
+ private:
+   GradStore<T> *store_;
+   GradSlotID id_;
 };
 
 template <typename T> class AutodiffRunTime {

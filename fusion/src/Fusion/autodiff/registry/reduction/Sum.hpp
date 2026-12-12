@@ -6,6 +6,7 @@
 
 #include "Fusion/autodiff/AutodiffMeta.hpp"
 #include "Fusion/autodiff/AutodiffMode.hpp"
+#include "Fusion/autodiff/GradShape.hpp"
 #include "Fusion/autodiff/registry/Operation.hpp"
 #include "Fusion/core/tensor/Tensor.hpp"
 
@@ -23,6 +24,7 @@ template <typename T> struct Sum {
       const ReductionParam &p =
           std::any_cast<const ReductionParam &>(input.op_param);
       context.save("x", x);
+      param_ = p;
       const Tensor<T> y = x.sum(p.reduction_axis, p.keepdim);
       Out out;
       out.push_back(y);
@@ -39,16 +41,14 @@ template <typename T> struct Sum {
       const Tensor<T> &g0 = grad_out.at(0);
       FUSION_CHECK(!g0.empty(), "Sum::backward: upstream grad is empty");
       const Tensor<T> &x = context.template load<Tensor<T>>("x");
-      Tensor<T> gx;
-      if (g0.flat_size() == 1) {
-         gx = ones_like(x) * g0;
-      } else {
-         gx = g0;
-      }
+      const Tensor<T> gx = autodiff::expand_reduced(g0, x, param_);
       GradIn g;
       g.push_back(gx);
       return g;
    }
+
+ private:
+   ReductionParam param_{};
 };
 
 #endif // SUM_HPP

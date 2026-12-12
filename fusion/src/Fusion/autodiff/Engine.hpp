@@ -2,6 +2,8 @@
 #define ENGINE_HPP
 
 #include <algorithm>
+#include <atomic>
+#include <cstdint>
 #include <iostream>
 #include <memory>
 #include <ranges>
@@ -14,6 +16,8 @@
 
 #include "ADTypes.h"
 #include "AutodiffMeta.hpp"
+#include "GradShape.hpp"
+#include "GradStore.hpp"
 #include "Graph.hpp"
 #include "Sort.hpp"
 
@@ -27,6 +31,10 @@ template <typename T> class Engine {
    Engine(Engine &&) = delete;
    Engine &operator=(Engine &&) = delete;
    ~Engine() = default;
+
+   // Identifies this tape. A ValueID only has meaning on the tape that issued
+   // it. Never 0, which tensors use for "no tape".
+   std::uint64_t id() const noexcept { return id_; }
 
    bool val_buffer_is_empty() const noexcept { return val_buff_.empty(); }
 
@@ -107,28 +115,28 @@ template <typename T> class Engine {
    }
 
    void export_leaf_grads() {
-      for (auto [vid, binding] : leaf_grad_map_) {
-         const Tensor<T> &grad = grad_buff_.at(vid);
-         grad_store_.set(binding.slot, grad);
+      for (const auto &[vid, slot] : leaf_grad_map_) {
+         slot->set_grad(grad_buff_.at(vid));
       }
    }
 
    void maybe_mark_leaf(ValueID vid, const bool requires_grad) {
       if (graph_.get_produced_by(vid).nid == -1 && requires_grad) {
-         const GradSlotID slot = grad_store_.allocate();
-         const LeafGradBinding binding{.vid = vid, .slot = slot};
-         leaf_grad_map_.insert({vid, binding});
+         leaf_grad_map_.try_emplace(vid,
+                                    std::make_shared<GradSlot<T>>(grad_store_));
          requires_grad_buff_.at(static_cast<std::size_t>(vid)) = requires_grad;
       }
    }
 
    GradSlotID get_grad_slot(const ValueID vid) const {
+      return share_grad_slot(vid)->id();
+   }
+
+   // Hold the result to keep the leaf's gradient alive after this tape.
+   std::shared_ptr<GradSlot<T>> share_grad_slot(const ValueID vid) const {
       auto it = leaf_grad_map_.find(vid);
       if (it != leaf_grad_map_.end()) {
-         const LeafGradBinding binding = it->second;
-         FUSION_CHECK(vid == binding.vid,
-                      "ValueID out of sync with GradBindings");
-         return binding.slot;
+         return it->second;
       }
       throw std::runtime_error("Gradient not found in persistent grad storage");
    }
@@ -218,7 +226,13 @@ template <typename T> class Engine {
    std::vector<bool> requires_grad_buff_;
    GradStore<T> &grad_store_{};
    // TODO: make ValueID hashable so it can be used in the below unordered_set
-   std::unordered_map<ValueID, LeafGradBinding> leaf_grad_map_;
+   std::unordered_map<ValueID, std::shared_ptr<GradSlot<T>>> leaf_grad_map_;
+   std::uint64_t id_ = next_id();
+
+   static std::uint64_t next_id() noexcept {
+      static std::atomic<std::uint64_t> next{1};
+      return next++;
+   }
 
    void ensure_value_capacity(const ValueID vid) {
       if (val_buff_.size() <= static_cast<size_t>(vid)) {
@@ -369,7 +383,8 @@ template <typename T> class Engine {
       for (size_t j = 0; j < n.num_inputs(); ++j) {
          const ValueID in_vid = n.get_input(j);
          Tensor<T> &dst = grad_buff_.at(in_vid);
-         const Tensor<T> &src = gout.at(j);
+         const Tensor<T> src =
+             autodiff::unbroadcast(gout.at(j), val_buff_.at(in_vid));
 
          if (!dst.is_initialised()) {
             dst = src;

@@ -86,7 +86,7 @@ ADTensor<T> unary(const ADTensor<T> &x, const Param &params, EagerFn &&eager) {
    const ValueID out = eng.template apply_single<Op>(meta, vids);
    const Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), x.requires_grad());
-   result.set_vid(out);
+   result.set_vid(out, eng.id());
    return result;
 }
 
@@ -107,7 +107,7 @@ inline ADTensor<T> unary_meta(const ADTensor<T> &x, Meta &m,
    ValueID out = eng.template apply_single<Op>(meta, vids);
    Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), x.requires_grad());
-   result.set_vid(out);
+   result.set_vid(out, eng.id());
    return result;
 }
 
@@ -129,7 +129,7 @@ ADTensor<T> unary(const ADTensor<T> &x, EagerFn &&eager) {
    const ValueID out = eng.template apply_single<Op>(meta, vids);
    const Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), needs_grad);
-   result.set_vid(out);
+   result.set_vid(out, eng.id());
    return result;
 }
 
@@ -154,7 +154,7 @@ ADTensor<T> binary(const ADTensor<T> &x, const ADTensor<T> &y,
    const ValueID out = eng.template apply_single<Op>(meta, vids);
    const Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), needs_grad);
-   result.set_vid(out);
+   result.set_vid(out, eng.id());
    return result;
 }
 

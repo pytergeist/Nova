@@ -32,11 +32,9 @@ class SGD(
             if g_t is None:
                 continue
             if self.momentum > 0.0:
-                v_t = self.velocities[idx] * self.momentum
-
-                g_t = g_t * (1 - self.momentum)
-
-                p.tensor -= (g_t + v_t) * self.lr
+                v_t = self.velocities[idx] * self.momentum + g_t * (1 - self.momentum)
+                self.velocities[idx] = v_t
+                p.tensor -= v_t * self.lr
 
             else:
                 p.tensor -= g_t * self.lr
