@@ -1,14 +1,18 @@
 #ifndef FUSION_ALLOC_DEFAULT_ALLOCATOR_H
 #define FUSION_ALLOC_DEFAULT_ALLOCATOR_H
 
+#include "Fusion/common/NoDestructor.hpp"
+
 #include "AllocatorInterface.h"
 #include "FUAllocator.h"
 
 // The concrete pool behind default_allocator(), for inspecting its stats and
 // layout. Allocate through current_allocator(), not through this.
 inline FUAllocator &default_pool() {
-   static FUAllocator pool;
-   return pool;
+   // Never destroyed: tensors with static lifetime may still use its memory
+   // during teardown. The OS reclaims it at exit.
+   static fusion::NoDestructor<FUAllocator> pool;
+   return pool.get();
 }
 
 // Process-wide fallback allocator. Code should not call this directly to pick

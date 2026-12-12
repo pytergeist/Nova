@@ -1,6 +1,8 @@
 #include "FUAllocator.h"
 
+#include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cstddef>
 #include <memory>
 #include <span>
@@ -23,6 +25,10 @@ namespace {
 // One-past-the-end address of a [base, base + size) byte range.
 const std::byte *end_of(const std::byte *base, std::size_t size) {
    return std::to_address(std::span<const std::byte>(base, size).end());
+}
+
+bool is_aligned(const void *ptr, Alignment alignment) {
+   return std::bit_cast<std::uintptr_t>(ptr) % alignment.value == 0;
 }
 
 std::uint32_t next_allocator_id() {
@@ -65,15 +71,16 @@ bool RegionManager::erase_chunk(void *chunk_ptr) {
    return static_cast<bool>(ptr_chunk_map_.erase(chunk_ptr));
 }
 
-std::vector<Region> RegionManager::regions() const { return regions_; }
+FUAllocator::FUAllocator() : FUAllocator(std::make_unique<CPUSubAllocator>()) {}
 
-std::vector<Region> RegionManager::regions() { return regions_; }
+FUAllocator::FUAllocator(std::unique_ptr<ISubAllocator> sub_allocator)
+    : sub_allocator_(std::move(sub_allocator)), id_(next_allocator_id()) {}
 
-FUAllocator::FUAllocator()
-    : sub_allocator_(std::make_unique<CPUSubAllocator>()),
-      id_(next_allocator_id()) {}
-
-FUAllocator::~FUAllocator() = default;
+FUAllocator::~FUAllocator() {
+   for (const Region &region : region_manager_.regions()) {
+      sub_allocator_->deallocate_region(region.ptr);
+   }
+}
 
 void *FUAllocator::allocate(std::size_t size, Alignment alignment) {
    if (size == 0) {
@@ -81,13 +88,13 @@ void *FUAllocator::allocate(std::size_t size, Alignment alignment) {
    }
 
    const std::size_t requested_size = size;
-   size = round_up_pow2(size);
+   size = std::max(round_up_pow2(size), kMinAllocationSize);
 
-   ChunkID free_id = find_free_chunk_id_for_size(size);
+   ChunkID free_id = find_free_chunk(size, alignment);
 
    if (free_id == kInvalidChunkID) {
       grow_pool_for_size(size, alignment);
-      free_id = find_free_chunk_id_for_size(size);
+      free_id = find_free_chunk(size, alignment);
       if (free_id == kInvalidChunkID) {
          throw std::bad_alloc();
       }
@@ -222,7 +229,7 @@ Bucket &FUAllocator::get_or_create_bucket(std::size_t bucket_size) {
    return inserted_it->second;
 }
 
-ChunkID FUAllocator::find_free_chunk_id_for_size(std::size_t size) {
+ChunkID FUAllocator::find_free_chunk(std::size_t size, Alignment alignment) {
    const std::size_t size_class = round_up_pow2(size);
 
    for (auto it = buckets_by_size_.lower_bound(size_class);
@@ -233,7 +240,8 @@ ChunkID FUAllocator::find_free_chunk_id_for_size(std::size_t size) {
       }
       for (const ChunkID id : bucket.free_chunks) {
          const Chunk &chunk = get_chunk_from_id(id);
-         if (!chunk.in_use && chunk.size >= size) {
+         if (!chunk.in_use && chunk.size >= size &&
+             is_aligned(chunk.ptr, alignment)) {
             return id;
          }
       }
@@ -268,6 +276,8 @@ void FUAllocator::grow_pool_for_size(std::size_t size, Alignment alignment) {
 
 void *FUAllocator::allocate_bucket_region(std::size_t region,
                                           Alignment alignment) {
+   // The region outlives this request and may later serve a stricter one.
+   alignment = Alignment{std::max(alignment.value, kMinAllocationSize)};
    void *ptr = sub_allocator_->allocate_region(alignment, region);
    region_manager_.add_allocated_region(ptr, region, alignment);
 
@@ -406,30 +416,18 @@ ChunkID FUAllocator::leftmost_mergeable_chunk(ChunkID chunk_id) {
 }
 
 ChunkID FUAllocator::free_and_maybe_coalesce(ChunkID chunk_id) {
+   const ChunkID merged_id = leftmost_mergeable_chunk(chunk_id);
 
-   ChunkID current_id = leftmost_mergeable_chunk(chunk_id);
-
+   // Absorb every free chunk to the right.
    while (true) {
-      Chunk &chunk = get_chunk_from_id(current_id);
-
+      Chunk &chunk = get_chunk_from_id(merged_id);
       if (chunk.next == kInvalidChunkID) {
-         break;
+         return merged_id;
       }
 
       Chunk &next_chunk = get_chunk_from_id(chunk.next);
-
-      if (next_chunk.in_use) {
-         break;
+      if (next_chunk.in_use || merge_chunks(chunk, next_chunk) != merged_id) {
+         return merged_id;
       }
-
-      const ChunkID new_id = merge_chunks(chunk, next_chunk);
-
-      if (new_id == current_id) {
-         return current_id;
-      }
-
-      current_id = new_id;
    }
-
-   return current_id;
 }

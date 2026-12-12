@@ -2,7 +2,9 @@ add_executable(fusion_alloc_tests
         test_alloc_context.cpp
         test_region_manager.cpp
         test_pool_allocator_api.cpp
+        test_pool_allocator_alignment.cpp
         test_pool_allocator_buckets.cpp
+        test_pool_allocator_lifetime.cpp
         test_pool_allocator_split_merge.cpp
         test_pool_allocator_fuzz.cpp
         test_pool_allocator_fragmentation.cpp

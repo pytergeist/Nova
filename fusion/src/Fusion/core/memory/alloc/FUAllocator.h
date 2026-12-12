@@ -69,7 +69,9 @@
 
 class CPUSubAllocator;
 
-static constexpr std::size_t kMinAllocationSize = 64;
+// Every chunk size is a power-of-two multiple of this or a sum of them, and
+// every region starts on this boundary, so every chunk does too.
+static constexpr std::size_t kMinAllocationSize = kDefaultAlignment.value;
 
 struct Region {
    void *ptr;
@@ -91,8 +93,7 @@ class RegionManager {
    void set_chunkid(void *chunk_ptr, ChunkID chunk_id);
    bool erase_chunk(void *chunk_ptr);
 
-   std::vector<Region> regions() const;
-   std::vector<Region> regions();
+   const std::vector<Region> &regions() const noexcept { return regions_; }
 
  private:
    std::unordered_map<void *, ChunkID> ptr_chunk_map_;
@@ -103,6 +104,9 @@ class RegionManager {
 class FUAllocator final : public IAllocator {
  public:
    FUAllocator();
+   explicit FUAllocator(std::unique_ptr<ISubAllocator> sub_allocator);
+   // Returns every region to the sub-allocator, so the allocator must outlive
+   // all memory obtained from it.
    ~FUAllocator() override;
 
    FUAllocator(const FUAllocator &) = delete;
@@ -131,7 +135,7 @@ class FUAllocator final : public IAllocator {
    Chunk &get_chunk_from_id(ChunkID chunk_id);
    Bucket &get_or_create_bucket(std::size_t bucket_size);
 
-   ChunkID find_free_chunk_id_for_size(std::size_t size);
+   ChunkID find_free_chunk(std::size_t size, Alignment alignment);
    void grow_pool_for_size(std::size_t size, Alignment alignment);
 
    void *allocate_bucket_region(std::size_t region_size, Alignment alignment);
