@@ -2,7 +2,9 @@
 #define FUSION_TEST_ALLOC_TEST_HELPERS_H
 
 #include <algorithm>
+#include <bit>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <vector>
 
@@ -39,6 +41,10 @@ inline std::size_t count_free_chunks(const FUAllocator &alloc,
        std::ranges::count_if(chunks, [size](const Chunk &chunk) {
           return chunk.size == size && !chunk.in_use;
        }));
+}
+
+inline bool is_aligned(const void *ptr, const Alignment alignment) {
+   return std::bit_cast<std::uintptr_t>(ptr) % alignment.value == 0;
 }
 
 } // namespace alloc_test

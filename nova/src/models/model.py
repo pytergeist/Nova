@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING, List
 
+from nova import memory
 from nova.src.backend.topology import Builder
 from nova.src.backend.trainers import Trainer
 
@@ -24,8 +25,9 @@ class Model(Trainer):
     def __call__(self, inputs, *args, **kwargs):  # TODO: this impl is dodgy
         if not self.topology:
             raise ValueError("Model topology has not been built yet.")
-        for node in self.topology:
+        for i, node in enumerate(self.topology):
             if node.operator.trainable:
-                outputs = node.operator.forward(inputs)
+                with memory.tag(f"{node.operator.name()}_{i}"):
+                    outputs = node.operator.forward(inputs)
                 inputs = outputs
         return inputs

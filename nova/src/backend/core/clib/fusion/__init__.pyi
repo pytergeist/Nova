@@ -7,6 +7,7 @@ import numpy
 import typing
 from . import autodiff
 from . import factory
+from . import memory
 
 __all__ = [
     "CppDType",
@@ -17,6 +18,7 @@ __all__ = [
     "autodiff",
     "factory",
     "grad_tape",
+    "memory",
 ]
 
 class CppDType:

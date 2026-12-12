@@ -8,6 +8,7 @@
 #include "Fusion/autodiff/AutodiffMode.hpp"
 
 #include "factory/BindFactory.hpp"
+#include "memory/BindMemory.hpp"
 #include "random/BindRandom.hpp"
 #include "tensor/BindTensor.hpp"
 
@@ -36,6 +37,7 @@ PYBIND11_MODULE(fusion, m_ten) {
    bind_tensor<float>(m_ten, "Tensor");
    bind_factory<float>(m_ten, "factory");
    bind_random<float>(m_ten, "Random");
+   bind_memory(m_ten, "memory");
 
    py::class_<EngineScope<float>>(m_ten, "grad_tape")
        .def(py::init<>())

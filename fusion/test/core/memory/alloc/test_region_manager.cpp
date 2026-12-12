@@ -21,7 +21,7 @@ const ChunkID kSecondChunkId{9};
 } // namespace
 
 TEST(RegionManagerTest, starts_with_no_regions) {
-   RegionManager rm;
+   const RegionManager rm;
    EXPECT_TRUE(rm.regions().empty());
 }
 

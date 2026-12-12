@@ -82,6 +82,19 @@ void validate_chunk_links(const Chunk &chunk,
    validate_next_link(chunk, chunks);
 }
 
+// Every free chunk must be findable by allocate(), and free neighbours must
+// already have been merged.
+void validate_free_chunk(const FUAllocator &alloc, const Chunk &chunk,
+                         const std::vector<Chunk> &chunks) {
+   if (chunk.size == 0 || chunk.in_use) {
+      return;
+   }
+   EXPECT_TRUE(alloc.is_reusable(chunk));
+   if (chunk.next != kInvalidChunkID) {
+      EXPECT_TRUE(chunks.at(chunk.next).in_use);
+   }
+}
+
 void validate_live_chunks_disjoint(const std::vector<Chunk> &chunks) {
    std::vector<const Chunk *> live_chunks;
    for (const Chunk &chunk : chunks) {
@@ -112,6 +125,8 @@ void validate_allocator_invariants(const FUAllocator &alloc) {
    for (const Chunk &chunk : chunks) {
       validate_chunk_fields(chunk);
       validate_chunk_links(chunk, chunks);
+      validate_free_chunk(alloc, chunk, chunks);
+      EXPECT_TRUE(alloc_test::is_aligned(chunk.ptr, kDefaultAlignment));
    }
 
    validate_live_chunks_disjoint(chunks);

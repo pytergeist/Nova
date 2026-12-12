@@ -9,6 +9,7 @@
 #include <unordered_map>
 
 #include "Fusion/common/Checks.hpp"
+#include "Fusion/core/memory/profile/MemoryTag.h"
 #include "Fusion/core/tensor/CoreFactory.hpp"
 
 #include "ADTypes.h"
@@ -69,6 +70,7 @@ template <typename T> class Engine {
       FUSION_CHECK(
           requires_grad_buff_.at(seed_vid),
           "backward() Invalid call on tensor marked as requires_grad = False");
+      const fusion::memory::TagScope tag("backward");
       prepare_grad_buffers();
 
       std::vector<NodeID> order = topo_sort_for_backward();
@@ -79,6 +81,7 @@ template <typename T> class Engine {
       for (auto &it : std::views::reverse(order)) {
          INode<T> &n = graph_.get_node(NodeID{it.idx});
          FUSION_CHECK(n.has_outputs(), "node has no outputs in backward()");
+         const fusion::memory::TagScope op_tag(n.name());
          AutodiffMeta<T> grad_in;
          for (size_t i = 0; i < n.num_outputs(); ++i) {
             const ValueID out_vid = n.get_output(i);

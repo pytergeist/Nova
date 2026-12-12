@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fusion pool map</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --line: #e7e7e7; --used: #257de0; --waste: #f47230; --free: #d6d6d6;
+  --stranded: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --line: #303030; --used: #338ced; --waste: #e76624; --free: #474747;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px 16px; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1080px; margin: 0 auto; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+p { margin: 0 0 16px; color: var(--ink-2); }
+.tiles {
+  display: grid; gap: 12px; margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.tile, .card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px 16px;
+}
+.tile span, .tile small { display: block; color: var(--ink-2); }
+.tile strong { font-size: 22px; font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; }
+.legend i {
+  display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+  margin-right: 6px;
+}
+.row {
+  display: grid; grid-template-columns: 190px 1fr; gap: 12px;
+  align-items: center; padding: 4px 0;
+}
+.row > span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar { position: relative; height: 20px; }
+/* A chunk is inset 2px on the right so neighbours stay distinct. */
+.chunk {
+  position: absolute; top: 0; height: 100%; min-width: 1px; border-radius: 2px;
+  display: flex; outline-offset: 1px;
+}
+.chunk:hover, .chunk:focus-visible { outline: 2px solid var(--ink); z-index: 1; }
+.chunk div { height: 100%; }
+.chunk div:first-child { border-radius: 2px 0 0 2px; }
+.chunk div:last-child { border-radius: 0 2px 2px 0; }
+.chunk div:only-child { border-radius: 2px; }
+.used { background: var(--used); }
+.waste { background: var(--waste); }
+.free { background: var(--free); }
+.stranded { background: var(--stranded); }
+#tip {
+  position: fixed; display: none; pointer-events: none; max-width: 320px;
+  padding: 8px 10px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+  white-space: pre-line; overflow-wrap: anywhere; z-index: 2;
+}
+details { margin-top: 16px; }
+summary { cursor: pointer; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+th, td { text-align: left; padding: 4px 12px 4px 0; border-top: 1px solid var(--line); }
+td { font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fusion pool map</h1>
+  <p>Each row is one region, largest first, drawn at full width whatever its size.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="card">
+    <div class="legend" id="legend"></div>
+    <div id="regions"></div>
+    <p id="more" style="margin: 12px 0 0"></p>
+    <details>
+      <summary>Chunks as a table</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Region</th><th>Offset</th><th>State</th><th>Size (B)</th>
+          <th>Requested (B)</th><th>Tag</th></tr></thead>
+        <tbody id="table"></tbody>
+      </table></div>
+    </details>
+  </div>
+</main>
+<div id="tip" role="tooltip"></div>
+<script type="application/json" id="data">__POOL_DATA__</script>
+<script>
+const { stats, regions } = JSON.parse(document.getElementById("data").textContent);
+const MAX_ROWS = 200;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function bytes(n) {
+  const units = ["B", "KiB", "MiB", "GiB"];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i += 1; }
+  return `${i ? n.toFixed(1) : n} ${units[i]}`;
+}
+const pct = (part, whole) => (whole ? `${(100 * part / whole).toFixed(1)}%` : "0%");
+const sum = (items, key) => items.reduce((total, item) => total + item[key], 0);
+
+const chunks = regions.flatMap(r => r.chunks);
+const free = chunks.filter(c => c.state === "free");
+const stranded = chunks.filter(c => c.state === "stranded");
+const largestFree = free.reduce((max, c) => Math.max(max, c.size), 0);
+const waste = stats.allocated_bytes - stats.requested_bytes;
+
+for (const [label, value, note] of [
+  ["Reserved", bytes(stats.reserved_bytes), `${regions.length} regions`],
+  ["Allocated", bytes(stats.allocated_bytes),
+    `${pct(stats.allocated_bytes, stats.reserved_bytes)} of reserved`],
+  ["Rounding waste", bytes(waste), `${pct(waste, stats.allocated_bytes)} of allocated`],
+  ["Largest free chunk", bytes(largestFree), `of ${bytes(sum(free, "size"))} free`],
+  ["Stranded", bytes(sum(stranded, "size")), `${stranded.length} chunks`],
+]) {
+  const tile = el("div", "tile");
+  tile.append(el("span", "", label), el("strong", "", value), el("small", "", note));
+  document.getElementById("tiles").append(tile);
+}
+
+for (const [state, label] of [
+  ["used", "Used"], ["waste", "Rounding waste"], ["free", "Free"],
+  ["stranded", "⚠ Stranded (free but not reusable)"],
+]) {
+  const item = el("span");
+  item.append(el("i", state), label);
+  document.getElementById("legend").append(item);
+}
+
+const tip = document.getElementById("tip");
+function describe(chunk) {
+  const lines = [`${chunk.state}, ${bytes(chunk.size)} at offset ${chunk.offset}`];
+  if (chunk.state === "used") {
+    lines.push(`requested ${bytes(chunk.requested_size)}, ` +
+      `waste ${bytes(chunk.size - chunk.requested_size)}`, chunk.tag);
+  }
+  return lines.join("\n");
+}
+function showTip(node, text) {
+  tip.textContent = text;
+  tip.style.display = "block";
+  const box = node.getBoundingClientRect();
+  const left = Math.min(box.left, innerWidth - tip.offsetWidth - 8);
+  const below = box.bottom + 6;
+  const fits = below + tip.offsetHeight < innerHeight;
+  tip.style.left = `${Math.max(8, left)}px`;
+  tip.style.top = `${fits ? below : box.top - tip.offsetHeight - 6}px`;
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+function drawChunk(chunk, region) {
+  const node = el("div", "chunk");
+  node.style.left = `${100 * chunk.offset / region.size}%`;
+  node.style.width = `calc(${100 * chunk.size / region.size}% - 2px)`;
+  if (chunk.state === "used") {
+    const used = el("div", "used");
+    used.style.width = `${100 * chunk.requested_size / chunk.size}%`;
+    node.append(used);
+    if (chunk.requested_size < chunk.size) {
+      const wasted = el("div", "waste");
+      wasted.style.flex = "1";
+      node.append(wasted);
+    }
+  } else {
+    node.classList.add(chunk.state);
+  }
+  const text = describe(chunk);
+  node.tabIndex = 0;
+  node.setAttribute("role", "img");
+  node.setAttribute("aria-label", text);
+  node.addEventListener("pointerenter", () => showTip(node, text));
+  node.addEventListener("focus", () => showTip(node, text));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("blur", hideTip);
+  return node;
+}
+
+const numbered = regions.map((region, index) => ({ ...region, index }));
+numbered.sort((a, b) => b.size - a.size);
+const shown = numbered.slice(0, MAX_ROWS);
+for (const region of shown) {
+  const inUse = sum(region.chunks.filter(c => c.state === "used"), "size");
+  const row = el("div", "row");
+  const bar = el("div", "bar");
+  bar.append(...region.chunks.map(chunk => drawChunk(chunk, region)));
+  row.append(el("span", "",
+    `#${region.index}  ${bytes(region.size)}, ${pct(inUse, region.size)} used`), bar);
+  document.getElementById("regions").append(row);
+  for (const chunk of region.chunks) {
+    const tr = el("tr");
+    const cells = [`#${region.index}`, chunk.offset, chunk.state, chunk.size,
+      chunk.requested_size, chunk.state === "used" ? chunk.tag : ""];
+    tr.append(...cells.map(cell => el("td", "", cell)));
+    document.getElementById("table").append(tr);
+  }
+}
+if (!regions.length) {
+  document.getElementById("more").textContent = "The pool holds no memory yet.";
+} else if (shown.length < regions.length) {
+  document.getElementById("more").textContent =
+    `Showing the ${shown.length} largest of ${regions.length} regions.`;
+}
+</script>
+</body>
+</html>

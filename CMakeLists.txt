@@ -106,6 +106,8 @@ add_library(fusion_core STATIC
         ${FUSION_SRC_DIR}/core/topology/PairSort.cpp
         ${FUSION_SRC_DIR}/core/memory/alloc/FUAllocator.cpp
         ${FUSION_SRC_DIR}/core/memory/alloc/CPUSubAllocator.cpp
+        ${FUSION_SRC_DIR}/core/memory/profile/MemoryRecorder.cpp
+        ${FUSION_SRC_DIR}/core/memory/profile/MemoryTag.cpp
 )
 
 set_target_properties(fusion_core PROPERTIES POSITION_INDEPENDENT_CODE ON)

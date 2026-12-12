@@ -47,6 +47,7 @@ but not ideal for:
 Useful working invariants for `PoolAllocator`: 
 - `chunk_id` is expected to match the index in `chunks_` 
 - `size == 0` means inactive / deleted chunk
+- `requested_size` is what the caller asked for, before rounding; `size - requested_size` is waste
 - inactive chunks must satisfy: 
   - `ptr == nullptr` 
   - `requested_size == 0` 
@@ -166,6 +167,31 @@ Rules:
 This is the hook the allocator router described below plugs into: the context
 can later hold a router keyed by lifetime (`Persistent` / `Scratch` / ...)
 instead of a single allocator.
+
+## Memory profiling
+Capture is in C++ (`core/memory/profile`), analysis and export in Python (`nova.memory`):
+
+```python
+from nova import memory
+
+memory.stats()                          # counters, always on
+
+with memory.trace("step.json") as t:    # open in https://ui.perfetto.dev
+    with memory.tag("step"):
+        train_step()
+print(t.summary())                      # peak usage, and which tags were live
+
+memory.save_pool_map("pool.html")       # regions and chunks right now
+```
+
+- `FUAllocator` keeps `MemoryStats` and reports to `MemoryRecorder` while it is
+  recording. A new allocator should do the same to appear in traces.
+- `TagScope` attributes allocations to a path such as `step/backward/MatMul`. Ops
+  (`Dispatch.hpp`), backward (`Engine.hpp`) and model blocks are already tagged.
+- The recorder is a ring buffer: when full it drops the oldest events.
+- Single-threaded, like the allocator.
+- `stats()` and the pool map cover the default allocator only. Traces cover every
+  `FUAllocator`.
 
 ## Relationship to storage and layout 
 The alloc layer should **not** own layout semantics. 
@@ -307,9 +333,6 @@ Responsibilities stay clean:
 - introduce richer `AllocationRequest` metadata
 - add a `MemoryManager` / allocator router 
 - add a debug invariant validation path for pooled allocator structure 
-- decide whether `requested_size` should mean: 
-  - original user request size 
-  - or rounded allocator chunk size 
 - expand tests around: 
   - fragmentation 
   - growth policy 

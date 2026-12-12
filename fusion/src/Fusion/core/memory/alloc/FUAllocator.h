@@ -12,7 +12,8 @@
 //     next == kInvalidChunkID
 // - A non-deleted chunk must have ptr != nullptr.
 // - Free chunks must have in_use == false and requested_size == 0.
-// - Allocated chunks must have in_use == true.
+// - Allocated chunks must have in_use == true, and requested_size is the size
+//   the caller asked for (0 is treated as 1). size - requested_size is waste.
 // - merge_chunks(left, right) is directional:
 //     left survives, right is depricated.
 // - Coalescing is only valid for physically adjacent chunks; prev/next linkage
@@ -39,8 +40,6 @@
 //   duplicating merge precondition logic.
 // - Consider adding a debug_validate() routine for allocator structural
 //   invariants, bucket consistency, and non-overlap checks.
-// - Revisit whether requested_size should store the original user request or
-//   the rounded allocation size.
 // - Review bucket cleanup / structural consistency under more aggressive fuzz
 //   and fragmentation scenarios.
 // -----------------------------------------------------------------------------
@@ -51,6 +50,7 @@
 #include <array>
 #include <bit>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <map>
 #include <set>
@@ -64,11 +64,14 @@
 #include "AllocTypes.h"
 #include "AllocatorInterface.h"
 #include "CPUSubAllocator.h"
+#include "MemoryStats.h"
 #include "Pool.h"
 
 class CPUSubAllocator;
 
-static constexpr std::size_t kMinAllocationSize = 64;
+// Every chunk size is a power-of-two multiple of this or a sum of them, and
+// every region starts on this boundary, so every chunk does too.
+static constexpr std::size_t kMinAllocationSize = kDefaultAlignment.value;
 
 struct Region {
    void *ptr;
@@ -90,8 +93,7 @@ class RegionManager {
    void set_chunkid(void *chunk_ptr, ChunkID chunk_id);
    bool erase_chunk(void *chunk_ptr);
 
-   std::vector<Region> regions() const;
-   std::vector<Region> regions();
+   const std::vector<Region> &regions() const noexcept { return regions_; }
 
  private:
    std::unordered_map<void *, ChunkID> ptr_chunk_map_;
@@ -102,6 +104,9 @@ class RegionManager {
 class FUAllocator final : public IAllocator {
  public:
    FUAllocator();
+   explicit FUAllocator(std::unique_ptr<ISubAllocator> sub_allocator);
+   // Returns every region to the sub-allocator, so the allocator must outlive
+   // all memory obtained from it.
    ~FUAllocator() override;
 
    FUAllocator(const FUAllocator &) = delete;
@@ -114,6 +119,14 @@ class FUAllocator final : public IAllocator {
 
    std::vector<Chunk> chunks() const;
    std::vector<ChunkID> get_free_chunks(std::size_t bucket_size) const;
+   std::vector<Region> regions() const;
+   // Whether a free chunk can be found by allocate(), i.e. is in its bucket.
+   bool is_reusable(const Chunk &chunk) const;
+
+   // Distinguishes allocators in recorded memory events.
+   std::uint32_t id() const noexcept { return id_; }
+   const MemoryStats &stats() const noexcept { return stats_; }
+   void reset_peak_stats() noexcept { stats_.reset_peaks(); }
 
  private:
    static std::size_t round_up_pow2(std::size_t n);
@@ -122,7 +135,7 @@ class FUAllocator final : public IAllocator {
    Chunk &get_chunk_from_id(ChunkID chunk_id);
    Bucket &get_or_create_bucket(std::size_t bucket_size);
 
-   ChunkID find_free_chunk_id_for_size(std::size_t size);
+   ChunkID find_free_chunk(std::size_t size, Alignment alignment);
    void grow_pool_for_size(std::size_t size, Alignment alignment);
 
    void *allocate_bucket_region(std::size_t region_size, Alignment alignment);
@@ -143,6 +156,9 @@ class FUAllocator final : public IAllocator {
 
    std::size_t current_allocation_size_ = kMinAllocationSize;
    std::size_t chunk_counter_ = 0;
+
+   std::uint32_t id_;
+   MemoryStats stats_;
 };
 
 #endif // FUSION_ALLOC_FU_ALLOCATOR_H

@@ -1,8 +1,15 @@
 #include "FUAllocator.h"
 
+#include <algorithm>
+#include <atomic>
+#include <bit>
 #include <cstddef>
 #include <memory>
 #include <span>
+
+#include "Fusion/core/memory/profile/MemoryRecorder.h"
+
+using fusion::memory::EventKind;
 
 void RegionManager::add_allocated_region(void *ptr, std::size_t region_size,
                                          Alignment alignment) {
@@ -18,6 +25,15 @@ namespace {
 // One-past-the-end address of a [base, base + size) byte range.
 const std::byte *end_of(const std::byte *base, std::size_t size) {
    return std::to_address(std::span<const std::byte>(base, size).end());
+}
+
+bool is_aligned(const void *ptr, Alignment alignment) {
+   return std::bit_cast<std::uintptr_t>(ptr) % alignment.value == 0;
+}
+
+std::uint32_t next_allocator_id() {
+   static std::atomic<std::uint32_t> next{0};
+   return next++;
 }
 } // namespace
 
@@ -55,27 +71,30 @@ bool RegionManager::erase_chunk(void *chunk_ptr) {
    return static_cast<bool>(ptr_chunk_map_.erase(chunk_ptr));
 }
 
-std::vector<Region> RegionManager::regions() const { return regions_; }
+FUAllocator::FUAllocator() : FUAllocator(std::make_unique<CPUSubAllocator>()) {}
 
-std::vector<Region> RegionManager::regions() { return regions_; }
+FUAllocator::FUAllocator(std::unique_ptr<ISubAllocator> sub_allocator)
+    : sub_allocator_(std::move(sub_allocator)), id_(next_allocator_id()) {}
 
-FUAllocator::FUAllocator()
-    : sub_allocator_(std::make_unique<CPUSubAllocator>()) {}
-
-FUAllocator::~FUAllocator() = default;
+FUAllocator::~FUAllocator() {
+   for (const Region &region : region_manager_.regions()) {
+      sub_allocator_->deallocate_region(region.ptr);
+   }
+}
 
 void *FUAllocator::allocate(std::size_t size, Alignment alignment) {
    if (size == 0) {
       size = 1;
    }
 
-   size = round_up_pow2(size);
+   const std::size_t requested_size = size;
+   size = std::max(round_up_pow2(size), kMinAllocationSize);
 
-   ChunkID free_id = find_free_chunk_id_for_size(size);
+   ChunkID free_id = find_free_chunk(size, alignment);
 
    if (free_id == kInvalidChunkID) {
       grow_pool_for_size(size, alignment);
-      free_id = find_free_chunk_id_for_size(size);
+      free_id = find_free_chunk(size, alignment);
       if (free_id == kInvalidChunkID) {
          throw std::bad_alloc();
       }
@@ -90,13 +109,25 @@ void *FUAllocator::allocate(std::size_t size, Alignment alignment) {
    Chunk &allocated = get_chunk_from_id(allocated_id);
 
    allocated.in_use = true;
-   allocated.requested_size = size;
+   allocated.requested_size = requested_size;
 
    void *chunk_ptr = allocated.ptr; // NOLINT
-   if (chunk_ptr != nullptr) {
-      return chunk_ptr;
+   if (chunk_ptr == nullptr) {
+      throw std::bad_alloc();
    }
-   throw std::bad_alloc();
+
+   stats_.on_alloc(requested_size, allocated.size);
+   if (fusion::memory::is_recording()) {
+      allocated.tag = fusion::memory::current_tag();
+      fusion::memory::recorder().record_memory(
+          EventKind::kAlloc, id_,
+          {.ptr = chunk_ptr,
+           .requested_size = requested_size,
+           .size = allocated.size,
+           .tag = allocated.tag},
+          stats_);
+   }
+   return chunk_ptr;
 }
 
 void FUAllocator::deallocate(void *ptr) {
@@ -111,8 +142,20 @@ void FUAllocator::deallocate(void *ptr) {
       throw std::runtime_error("FUAllocator: double free detected");
    }
 
+   stats_.on_free(chunk.requested_size, chunk.size);
+   if (fusion::memory::is_recording()) {
+      fusion::memory::recorder().record_memory(
+          EventKind::kFree, id_,
+          {.ptr = ptr,
+           .requested_size = chunk.requested_size,
+           .size = chunk.size,
+           .tag = chunk.tag},
+          stats_);
+   }
+
    chunk.in_use = false;
    chunk.requested_size = 0;
+   chunk.tag = fusion::memory::kNoTag;
 
    chunk_id = free_and_maybe_coalesce(chunk_id);
    const Chunk &merged = get_chunk_from_id(chunk_id);
@@ -123,6 +166,16 @@ void FUAllocator::deallocate(void *ptr) {
 }
 
 std::vector<Chunk> FUAllocator::chunks() const { return chunks_; }
+
+std::vector<Region> FUAllocator::regions() const {
+   return region_manager_.regions();
+}
+
+bool FUAllocator::is_reusable(const Chunk &chunk) const {
+   const auto it = buckets_by_size_.find(round_down_pow2(chunk.size));
+   return it != buckets_by_size_.end() &&
+          it->second.free_chunks.contains(chunk.chunk_id);
+}
 
 std::vector<ChunkID>
 FUAllocator::get_free_chunks(std::size_t bucket_size) const {
@@ -176,7 +229,7 @@ Bucket &FUAllocator::get_or_create_bucket(std::size_t bucket_size) {
    return inserted_it->second;
 }
 
-ChunkID FUAllocator::find_free_chunk_id_for_size(std::size_t size) {
+ChunkID FUAllocator::find_free_chunk(std::size_t size, Alignment alignment) {
    const std::size_t size_class = round_up_pow2(size);
 
    for (auto it = buckets_by_size_.lower_bound(size_class);
@@ -187,7 +240,8 @@ ChunkID FUAllocator::find_free_chunk_id_for_size(std::size_t size) {
       }
       for (const ChunkID id : bucket.free_chunks) {
          const Chunk &chunk = get_chunk_from_id(id);
-         if (!chunk.in_use && chunk.size >= size) {
+         if (!chunk.in_use && chunk.size >= size &&
+             is_aligned(chunk.ptr, alignment)) {
             return id;
          }
       }
@@ -222,8 +276,21 @@ void FUAllocator::grow_pool_for_size(std::size_t size, Alignment alignment) {
 
 void *FUAllocator::allocate_bucket_region(std::size_t region,
                                           Alignment alignment) {
+   // The region outlives this request and may later serve a stricter one.
+   alignment = Alignment{std::max(alignment.value, kMinAllocationSize)};
    void *ptr = sub_allocator_->allocate_region(alignment, region);
    region_manager_.add_allocated_region(ptr, region, alignment);
+
+   stats_.on_region_acquire(region);
+   if (fusion::memory::is_recording()) {
+      fusion::memory::recorder().record_memory(
+          EventKind::kRegionAcquire, id_,
+          {.ptr = ptr,
+           .requested_size = region,
+           .size = region,
+           .tag = fusion::memory::current_tag()},
+          stats_);
+   }
    return ptr;
 }
 
@@ -349,30 +416,18 @@ ChunkID FUAllocator::leftmost_mergeable_chunk(ChunkID chunk_id) {
 }
 
 ChunkID FUAllocator::free_and_maybe_coalesce(ChunkID chunk_id) {
+   const ChunkID merged_id = leftmost_mergeable_chunk(chunk_id);
 
-   ChunkID current_id = leftmost_mergeable_chunk(chunk_id);
-
+   // Absorb every free chunk to the right.
    while (true) {
-      Chunk &chunk = get_chunk_from_id(current_id);
-
+      Chunk &chunk = get_chunk_from_id(merged_id);
       if (chunk.next == kInvalidChunkID) {
-         break;
+         return merged_id;
       }
 
       Chunk &next_chunk = get_chunk_from_id(chunk.next);
-
-      if (next_chunk.in_use) {
-         break;
+      if (next_chunk.in_use || merge_chunks(chunk, next_chunk) != merged_id) {
+         return merged_id;
       }
-
-      const ChunkID new_id = merge_chunks(chunk, next_chunk);
-
-      if (new_id == current_id) {
-         return current_id;
-      }
-
-      current_id = new_id;
    }
-
-   return current_id;
 }
