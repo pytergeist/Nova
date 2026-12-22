@@ -30,9 +30,7 @@ template <typename T> class Graph {
    const std::vector<NodeID> &node_ids() const { return node_ids_; }
 
    std::vector<ProducerInfo> &produced_by() { return produced_by_; }
-   const std::vector<ProducerInfo> &produced_by() const {
-      return produced_by_;
-   }
+   const std::vector<ProducerInfo> &produced_by() const { return produced_by_; }
 
    std::vector<std::vector<ConsumerInfo>> &consumed_by() {
       return consumed_by_;
@@ -52,6 +50,18 @@ template <typename T> class Graph {
    }
    std::vector<ConsumerInfo> &get_consumed_by(ValueID id) {
       return consumed_by_.at(id);
+   }
+
+   // Drops every node (and the tensors saved in their contexts) and resets
+   // id counters, leaving an empty graph.
+   void clear() noexcept {
+      consumed_by_.clear();
+      nodes_.clear();
+      node_ids_.clear();
+      edges_.clear();
+      produced_by_.clear();
+      node_counter_ = 0;
+      value_counter_ = 0;
    }
 
  private:

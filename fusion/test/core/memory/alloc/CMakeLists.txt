@@ -1,5 +1,6 @@
 add_executable(fusion_alloc_tests
         test_alloc_context.cpp
+        test_arena_allocator.cpp
         test_region_manager.cpp
         test_pool_allocator_api.cpp
         test_pool_allocator_buckets.cpp

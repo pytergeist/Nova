@@ -9,6 +9,7 @@
 #include <unordered_map>
 
 #include "Fusion/common/Checks.hpp"
+#include "Fusion/core/memory/alloc/AllocContext.h"
 #include "Fusion/core/tensor/CoreFactory.hpp"
 
 #include "ADTypes.h"
@@ -16,6 +17,13 @@
 #include "Graph.hpp"
 #include "Sort.hpp"
 
+// Tape memory: when a tape allocator is set (EngineScope sets it to the
+// thread's autodiff arena), everything the tape owns is allocated from it:
+// node forward results, saved context tensors and backward intermediates.
+// Values that leave the tape (materialise() outputs and leaf grads exported
+// to the GradStore) are allocated outside that scope, i.e. from the caller's
+// current allocator. Without a tape allocator, the Engine allocates from the
+// current allocator throughout.
 template <typename T> class Engine {
  public:
    Engine(GradStore<T> &grad_store) : grad_store_(grad_store) {};
@@ -31,13 +39,27 @@ template <typename T> class Engine {
 
    bool grad_buffer_is_empty() const noexcept { return grad_buff_.empty(); }
 
+   void set_tape_allocator(IAllocator *alloc) noexcept { tape_alloc_ = alloc; }
+   IAllocator *tape_allocator() const noexcept { return tape_alloc_; }
+
+   // Drops the graph and every tape buffer. Tensors tracked by this engine
+   // must be re-tracked (ensure_vid does this lazily) before reuse.
+   void clear() noexcept {
+      graph_.clear();
+      val_buff_.clear();
+      grad_buff_.clear();
+      requires_grad_buff_.clear();
+      leaf_grad_map_.clear();
+   }
+
    template <class Op>
    std::vector<ValueID> apply_multi(AutodiffMeta<T> &payload,
                                     std::vector<ValueID> &vids) {
       const NodeID nid = create_node_and_bind_inputs<Op>(payload, vids);
 
       INode<T> &node = graph_.get_node(nid);
-      const AutodiffMeta<T> out = run_forward(node, payload);
+      const AutodiffMeta<T> out =
+          on_tape([&] { return run_forward(node, payload); });
 
       FUSION_CHECK(!out.empty(),
                    "Engine::apply: forward produced empty outputs");
@@ -69,31 +91,9 @@ template <typename T> class Engine {
       FUSION_CHECK(
           requires_grad_buff_.at(seed_vid),
           "backward() Invalid call on tensor marked as requires_grad = False");
-      prepare_grad_buffers();
+      on_tape([&] { run_backward_pass(seed_vid); });
 
-      std::vector<NodeID> order = topo_sort_for_backward();
-      const AutodiffMeta<T> seed = init_seed_grad(seed_vid);
-
-      static_cast<void>(seed);
-
-      for (auto &it : std::views::reverse(order)) {
-         INode<T> &n = graph_.get_node(NodeID{it.idx});
-         FUSION_CHECK(n.has_outputs(), "node has no outputs in backward()");
-         AutodiffMeta<T> grad_in;
-         for (size_t i = 0; i < n.num_outputs(); ++i) {
-            const ValueID out_vid = n.get_output(i);
-            validate_forward_value_exists(n, out_vid);
-            ensure_output_grad_slot(out_vid);
-            grad_in.push_back(grad_buff_.at(out_vid));
-         }
-
-         const AutodiffMeta<T> grad_out = safe_apply_backward(n, grad_in);
-
-         FUSION_CHECK(grad_out.size() == n.num_inputs(),
-                      "backward arity mismatch");
-         accum_input_grads(n, grad_out);
-      }
-
+      // Outside the tape scope: exported grads outlive the tape.
       if (materialise) {
          export_leaf_grads();
       }
@@ -103,10 +103,12 @@ template <typename T> class Engine {
       }
    }
 
+   // Copies leaf grads into the GradStore (allocated from the current
+   // allocator), so they do not share storage with tape memory.
    void export_leaf_grads() {
       for (auto [vid, binding] : leaf_grad_map_) {
          const Tensor<T> &grad = grad_buff_.at(vid);
-         grad_store_.set(binding.slot, grad);
+         grad_store_.set(binding.slot, clone(grad));
       }
    }
 
@@ -214,6 +216,7 @@ template <typename T> class Engine {
    std::vector<Tensor<T>> grad_buff_{};
    std::vector<bool> requires_grad_buff_;
    GradStore<T> &grad_store_{};
+   IAllocator *tape_alloc_{nullptr};
    // TODO: make ValueID hashable so it can be used in the below unordered_set
    std::unordered_map<ValueID, LeafGradBinding> leaf_grad_map_;
 
@@ -224,6 +227,47 @@ template <typename T> class Engine {
 
       if (requires_grad_buff_.size() <= static_cast<size_t>(vid)) {
          requires_grad_buff_.resize(static_cast<size_t>(vid) + 1);
+      }
+   }
+
+   // Runs fn with the tape allocator as the current allocator (if one is set).
+   template <class F> auto on_tape(F &&fn) {
+      if (tape_alloc_ == nullptr) {
+         return std::forward<F>(fn)();
+      }
+      return fusion::alloc::with_allocator(*tape_alloc_, std::forward<F>(fn));
+   }
+
+   static Tensor<T> clone(const Tensor<T> &src) {
+      Tensor<T> out = zeros_like(src);
+      std::copy(src.begin(), src.end(), out.begin());
+      return out;
+   }
+
+   void run_backward_pass(const ValueID seed_vid) {
+      prepare_grad_buffers();
+
+      std::vector<NodeID> order = topo_sort_for_backward();
+      const AutodiffMeta<T> seed = init_seed_grad(seed_vid);
+
+      static_cast<void>(seed);
+
+      for (auto &it : std::views::reverse(order)) {
+         INode<T> &n = graph_.get_node(NodeID{it.idx});
+         FUSION_CHECK(n.has_outputs(), "node has no outputs in backward()");
+         AutodiffMeta<T> grad_in;
+         for (size_t i = 0; i < n.num_outputs(); ++i) {
+            const ValueID out_vid = n.get_output(i);
+            validate_forward_value_exists(n, out_vid);
+            ensure_output_grad_slot(out_vid);
+            grad_in.push_back(grad_buff_.at(out_vid));
+         }
+
+         const AutodiffMeta<T> grad_out = safe_apply_backward(n, grad_in);
+
+         FUSION_CHECK(grad_out.size() == n.num_inputs(),
+                      "backward arity mismatch");
+         accum_input_grads(n, grad_out);
       }
    }
 
