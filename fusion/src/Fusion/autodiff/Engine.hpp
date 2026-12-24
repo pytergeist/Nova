@@ -51,6 +51,7 @@ template <typename T> class Engine {
       grad_buff_.clear();
       requires_grad_buff_.clear();
       leaf_grad_map_.clear();
+
    }
 
    template <class Op>
@@ -113,9 +114,9 @@ template <typename T> class Engine {
       }
    }
 
-   void maybe_mark_leaf(ValueID vid, const bool requires_grad) {
+   void maybe_mark_leaf(ValueID vid, const bool requires_grad, GradSlotID existing_grad_slot) {
       if (graph_.get_produced_by(vid).nid == -1 && requires_grad) {
-         const GradSlotID slot = grad_store_.find_slot();
+         const GradSlotID slot = existing_grad_slot == -1 ? grad_store_.find_slot() : existing_grad_slot;
          const LeafGradBinding binding{.vid = vid, .slot = slot};
          leaf_grad_map_.insert({vid, binding});
          requires_grad_buff_.at(static_cast<std::size_t>(vid)) = requires_grad;
@@ -133,12 +134,12 @@ template <typename T> class Engine {
       throw std::runtime_error("Gradient not found in persistent grad storage");
    }
 
-   ValueID track_input(const Tensor<T> &raw, const bool requires_grad) {
+   ValueID track_input(const Tensor<T> &raw, const bool requires_grad, GradSlotID existing_grad_slot) {
       const ValueID vid = graph_.new_input_value();
       ensure_value_capacity(vid);
       val_buff_.at(vid) = raw;
       requires_grad_buff_.at(vid) = requires_grad;
-      maybe_mark_leaf(vid, requires_grad);
+      maybe_mark_leaf(vid, requires_grad, existing_grad_slot);
       return vid;
    }
 

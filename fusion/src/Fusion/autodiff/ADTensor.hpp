@@ -104,9 +104,9 @@ template <typename T> class ADTensor {
          }
       }
 
-      vid_ = eng.track_input(base_, requires_grad_);
+      vid_ = eng.track_input(base_, requires_grad_, grad_slot_id_);
 
-      if (requires_grad_) {
+      if (requires_grad_ && grad_slot_id_ == -1) {
          grad_slot_id_ = eng.get_grad_slot(vid_);
       }
 

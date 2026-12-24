@@ -23,8 +23,8 @@ struct GradSlot {
 
    void reset() {grad.reset();}
    void release() {
-      grad.reset();
       occupied = false;
+      grad.reset();
    }
 
    bool released_slot() const {return !occupied && !grad.has_value();};
@@ -43,7 +43,7 @@ template <typename T> class GradStore {
    ~GradStore() = default;
 
    GradSlotID allocate() {
-      slots_.emplace_back(GradSlot<T>{.occupied = false, .grad =std::nullopt});
+      slots_.emplace_back(GradSlot<T>{.occupied = true, .grad = std::nullopt});
       return static_cast<GradSlotID>(slots_.size() - 1);
    }
 
@@ -80,11 +80,13 @@ template <typename T> class GradStore {
       // slot - therefore need a gradslot where we can distinguish
       // occupied from available (both with std::nullopt)
       for (std::int64_t i = 0; i < slots_.size(); ++i) {
-         if (!slots_.at(i).released_slot()) {
+         if (slots_.at(i).released_slot()) {
+            slots_.at(i).occupied = true;
             return GradSlotID{.idx = i};
          }
       }
       const GradSlotID new_slot = this->allocate();
+
       return new_slot;
    }
 
