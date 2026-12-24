@@ -117,6 +117,7 @@ template <typename T> class Engine {
    void maybe_mark_leaf(ValueID vid, const bool requires_grad, GradSlotID existing_grad_slot) {
       if (graph_.get_produced_by(vid).nid == -1 && requires_grad) {
          const GradSlotID slot = existing_grad_slot == -1 ? grad_store_.find_slot() : existing_grad_slot;
+         grad_store_.validate_slot(slot);
          const LeafGradBinding binding{.vid = vid, .slot = slot};
          leaf_grad_map_.insert({vid, binding});
          requires_grad_buff_.at(static_cast<std::size_t>(vid)) = requires_grad;

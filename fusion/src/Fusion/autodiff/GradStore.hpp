@@ -47,8 +47,9 @@ template <typename T> class GradStore {
       return static_cast<GradSlotID>(slots_.size() - 1);
    }
 
-   // reset
-   // 
+   void validate_slot(const GradSlotID slot) const {
+      ::fusion::bounds_check(slot, slots_.size());
+   }
 
    Tensor<T> get(const GradSlotID slot) {
       FUSION_CHECK(has(slot), "No gradient available in GradStore");
@@ -70,7 +71,7 @@ template <typename T> class GradStore {
    }
 
    void set(const GradSlotID slot, const Tensor<T> &grad) {
-      ::fusion::bounds_check(slot, slots_.size());
+      validate_slot(slot);
       slots_.at(static_cast<std::size_t>(slot)) = GradSlot<T>{.occupied=true, .grad=grad};
    }
 
@@ -91,12 +92,12 @@ template <typename T> class GradStore {
    }
 
    void reset_slot(const GradSlotID slot) {
-      ::fusion::bounds_check(slot, slots_.size());
+      validate_slot(slot);
       slots_.at(static_cast<std::size_t>(slot)).reset();
    }
 
    void release_slot(const GradSlotID slot) {
-      ::fusion::bounds_check(slot, slots_.size());
+      validate_slot(slot);
       slots_.at(static_cast<std::size_t>(slot)).release();
    }
 
