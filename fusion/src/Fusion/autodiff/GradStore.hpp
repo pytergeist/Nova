@@ -119,4 +119,5 @@ template <typename T> class AutodiffRunTime {
    GradStore<T> grad_store_;
 };
 
+
 #endif // FUSION_AUTODIFF_GRAD_STORE_HPP
