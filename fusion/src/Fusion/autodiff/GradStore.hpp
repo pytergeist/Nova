@@ -8,7 +8,7 @@
 #include "Fusion/core/tensor/Tensor.hpp"
 
 struct LeafGradBinding {
-   ValueID vid;
+   ValueID vid{};
    GradSlotID slot;
 
    bool operator==(const LeafGradBinding &other) const noexcept {
@@ -16,18 +16,21 @@ struct LeafGradBinding {
    }
 };
 
-struct LeafGradBindingHash {
-   std::size_t operator()(const LeafGradBinding &b) const noexcept {
-      const std::size_t h1 = std::hash<ValueID>{}(b.vid);
-      const std::size_t h2 = std::hash<GradSlotID>{}(b.slot);
+template <typename T>
+struct GradSlot {
+   bool occupied{false};
+   std::optional<Tensor<T>> grad;
 
-      // boost::hash_combine-style mixing.
-      constexpr std::size_t kGoldenRatio = 0x9e3779b97f4a7c15ULL;
-      constexpr int kLeftShift = 6;
-      constexpr int kRightShift = 2;
-      return h1 ^
-             (h2 + kGoldenRatio + (h1 << kLeftShift) + (h1 >> kRightShift));
+   void reset() {grad.reset();}
+   void release() {
+      grad.reset();
+      occupied = false;
    }
+
+   bool released_slot() const {return !occupied && !grad.has_value();};
+   bool occupied_slot() const {return occupied && grad.has_value();};
+   bool unoccupied_slot() {return occupied && !grad.has_value();};
+
 };
 
 template <typename T> class GradStore {
@@ -40,14 +43,17 @@ template <typename T> class GradStore {
    ~GradStore() = default;
 
    GradSlotID allocate() {
-      slots_.emplace_back(std::nullopt);
+      slots_.emplace_back(GradSlot<T>{.occupied = false, .grad =std::nullopt});
       return static_cast<GradSlotID>(slots_.size() - 1);
    }
+
+   // reset
+   // 
 
    Tensor<T> get(const GradSlotID slot) {
       FUSION_CHECK(has(slot), "No gradient available in GradStore");
       const std::optional<Tensor<T>> &entry =
-          slots_.at(static_cast<std::size_t>(slot));
+          slots_.at(static_cast<std::size_t>(slot)).grad;
       FUSION_INTERNAL_ASSERT(entry.has_value(),
                              "GradStore: has() and slot state disagree");
       return *entry;
@@ -60,12 +66,26 @@ template <typename T> class GradStore {
       const auto idx = static_cast<std::size_t>(slot);
       // noexcept: index is bounds-checked in the same expression.
       // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-      return idx < slots_.size() && slots_[idx].has_value();
+      return idx < slots_.size() && slots_.at(idx).occupied_slot();
    }
 
    void set(const GradSlotID slot, const Tensor<T> &grad) {
       ::fusion::bounds_check(slot, slots_.size());
-      slots_.at(static_cast<std::size_t>(slot)) = grad;
+      slots_.at(static_cast<std::size_t>(slot)) = GradSlot<T>{.occupied=true, .grad=grad};
+   }
+
+   GradSlotID find_slot() {
+      // naive impl find faster method for searching for empty
+      // slot is being initialised after a tensor has assigned a grad
+      // slot - therefore need a gradslot where we can distinguish
+      // occupied from available (both with std::nullopt)
+      for (std::int64_t i = 0; i < slots_.size(); ++i) {
+         if (!slots_.at(i).released_slot()) {
+            return GradSlotID{.idx = i};
+         }
+      }
+      const GradSlotID new_slot = this->allocate();
+      return new_slot;
    }
 
    void reset_slot(const GradSlotID slot) {
@@ -73,12 +93,17 @@ template <typename T> class GradStore {
       slots_.at(static_cast<std::size_t>(slot)).reset();
    }
 
+   void release_slot(const GradSlotID slot) {
+      ::fusion::bounds_check(slot, slots_.size());
+      slots_.at(static_cast<std::size_t>(slot)).release();
+   }
+
    void clear_all() { slots_.clear(); }
 
    bool empty() const { return slots_.empty(); }
 
  private:
-   std::vector<std::optional<Tensor<T>>> slots_{};
+   std::vector<GradSlot<T>> slots_{};
 };
 
 template <typename T> class AutodiffRunTime {

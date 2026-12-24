@@ -8,6 +8,7 @@
 #include "AutodiffContext.hpp"
 #include "AutodiffMode.hpp"
 #include "Dispatch.hpp"
+#include "GradStore.hpp"
 #include "registry/contraction/Contraction.h"
 #include "registry/elementwise/ElementWise.h"
 #include "registry/elementwise/Transcendental.h"
@@ -48,6 +49,22 @@ template <typename T> class ADTensor {
              Base::from_dense(DenseTensor<T>(std::move(shape), dtype, device))),
          requires_grad_(requires_grad) {}
 
+   // TODO evaluate copy behaviour in ADTensor
+   ADTensor(const ADTensor &) = default;
+   ADTensor &operator=(const ADTensor &) = default;
+   ADTensor(ADTensor &&) noexcept = default;
+   ADTensor &operator=(ADTensor &&) noexcept = default;
+
+   ~ADTensor() {
+      // TODO: Right now just by investigation you make NO copies of ADTensor
+      // you need to create an RAII gradslotHandle with shared storage and
+      // release in its destructor
+      if (grad_slot_id_ != -1) {
+         GradStore<T> &store = AutodiffContext<T>::runtime().grad_store();
+         store.release_slot(grad_slot_id_);
+      }
+   }
+
    const Tensor<T> &base() const noexcept { return base_; }
    Tensor<T> &base() noexcept { return base_; }
 
@@ -77,8 +94,7 @@ template <typename T> class ADTensor {
 
    bool has_vid() const noexcept { return vid_ >= 0; }
 
-   // Lazily registers this tensor with the active engine; the ids are a
-   // cache, so this is logically const.
+   // Lazily registers this tensor with the active engine.
    ValueID ensure_vid() const {
       Engine<T> &eng = AutodiffContext<T>::get();
 
