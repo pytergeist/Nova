@@ -52,8 +52,8 @@ template <typename T> class ADTensor {
    ~ADTensor() = default;
 
    // TODO evaluate copy behaviour in ADTensor
-   ADTensor(const ADTensor &) = default;
-   ADTensor &operator=(const ADTensor &) = default;
+   ADTensor(const ADTensor &) = delete;
+   ADTensor &operator=(const ADTensor &) = delete;
    ADTensor(ADTensor &&) noexcept = default;
    ADTensor &operator=(ADTensor &&) noexcept = default;
 
