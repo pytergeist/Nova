@@ -8,6 +8,8 @@
 #include "AutodiffContext.hpp"
 #include "AutodiffMode.hpp"
 #include "Dispatch.hpp"
+#include "GradStore.hpp"
+#include "GradSlotHandle.hpp"
 #include "registry/contraction/Contraction.h"
 #include "registry/elementwise/ElementWise.h"
 #include "registry/elementwise/Transcendental.h"
@@ -47,6 +49,13 @@ template <typename T> class ADTensor {
        : base_(
              Base::from_dense(DenseTensor<T>(std::move(shape), dtype, device))),
          requires_grad_(requires_grad) {}
+   ~ADTensor() = default;
+
+   // TODO evaluate copy behaviour in ADTensor
+   ADTensor(const ADTensor &) = delete;
+   ADTensor &operator=(const ADTensor &) = delete;
+   ADTensor(ADTensor &&) noexcept = default;
+   ADTensor &operator=(ADTensor &&) noexcept = default;
 
    const Tensor<T> &base() const noexcept { return base_; }
    Tensor<T> &base() noexcept { return base_; }
@@ -77,8 +86,7 @@ template <typename T> class ADTensor {
 
    bool has_vid() const noexcept { return vid_ >= 0; }
 
-   // Lazily registers this tensor with the active engine; the ids are a
-   // cache, so this is logically const.
+   // Lazily registers this tensor with the active engine.
    ValueID ensure_vid() const {
       Engine<T> &eng = AutodiffContext<T>::get();
 
@@ -88,10 +96,11 @@ template <typename T> class ADTensor {
          }
       }
 
-      vid_ = eng.track_input(base_, requires_grad_);
+      vid_ = eng.track_input(base_, requires_grad_, grad_slot_handle_.id());
 
-      if (requires_grad_) {
-         grad_slot_id_ = eng.get_grad_slot(vid_);
+      if (requires_grad_ && !grad_slot_handle_.valid_slot()) {
+         AutodiffRunTime<T>& runtime = AutodiffContext<T>::runtime();
+         grad_slot_handle_ = GradSlotHandle<T>{runtime, eng.get_grad_slot(vid_)};
       }
 
       return vid_;
@@ -109,15 +118,15 @@ template <typename T> class ADTensor {
    }
 
    std::optional<ADTensor<T>> grad() const {
-      if (grad_slot_id_ == -1 || !requires_grad_) {
+      if (!grad_slot_handle_.valid_slot() || !requires_grad_) {
          return std::nullopt;
       }
 
       GradStore<T> &store = AutodiffContext<T>::runtime().grad_store();
-      if (!store.has(grad_slot_id_)) {
+      if (!store.has(grad_slot_handle_.id())) {
          return std::nullopt;
       }
-      const Tensor<T> grad = store.get(grad_slot_id_);
+      const Tensor<T> grad = store.get(grad_slot_handle_.id());
       return ADTensor<T>(grad, false);
    }
 
@@ -276,7 +285,7 @@ template <typename T> class ADTensor {
  private:
    Tensor<T> base_;
    mutable ValueID vid_{-1};
-   mutable GradSlotID grad_slot_id_{-1};
+   mutable GradSlotHandle<T> grad_slot_handle_;
    bool requires_grad_;
 
    static bool grad_flow(const ADTensor &x, const ADTensor &y) {
