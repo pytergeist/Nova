@@ -111,6 +111,14 @@ template <typename T> class GradStore {
 
 template <typename T> class AutodiffRunTime {
  public:
+
+   AutodiffRunTime() = default;
+   AutodiffRunTime(const AutodiffRunTime &) = delete;
+   AutodiffRunTime &operator=(const AutodiffRunTime &) = delete;
+   AutodiffRunTime(AutodiffRunTime &&) noexcept = delete;
+   AutodiffRunTime &operator=(AutodiffRunTime &&) noexcept = delete;
+   ~AutodiffRunTime() = default;
+
    GradStore<T> &grad_store() { return grad_store_; }
 
    void clear() noexcept { grad_store_.clear_all(); }

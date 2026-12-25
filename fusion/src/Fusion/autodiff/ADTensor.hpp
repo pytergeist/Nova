@@ -99,7 +99,7 @@ template <typename T> class ADTensor {
       vid_ = eng.track_input(base_, requires_grad_, grad_slot_handle_.id());
 
       if (requires_grad_ && !grad_slot_handle_.valid_slot()) {
-         const AutodiffRunTime<T>& runtime = AutodiffContext<T>::runtime();
+         AutodiffRunTime<T>& runtime = AutodiffContext<T>::runtime();
          grad_slot_handle_ = GradSlotHandle<T>{runtime, eng.get_grad_slot(vid_)};
       }
 
