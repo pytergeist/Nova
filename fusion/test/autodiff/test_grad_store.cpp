@@ -78,3 +78,11 @@ TEST(GradStoreTest, reset_removes_value_from_slot) {
    store.reset_slot(slot2);
    EXPECT_FALSE(store.has(slot2));
 }
+
+TEST(GradStoreTest, validate_slot_throws_for_out_of_bounds_id) {
+   GradStore<float> store;
+
+   EXPECT_THROW(
+       store.validate_slot(GradSlotID{7}),
+       std::out_of_range);
+}

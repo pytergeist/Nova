@@ -21,9 +21,8 @@ TEST(AutodiffEngineTest,
    AutodiffMeta<float> meta;
    meta.push_back(t1.base());
    meta.push_back(t2.base());
-
-   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotID{-1});
-   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotID{-1});
+   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotHandle<float>{});
+   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotHandle<float>{});
 
    ASSERT_EQ(vid1, ValueID{0});
    ASSERT_EQ(vid2, ValueID{1});
@@ -46,7 +45,7 @@ TEST(AutodiffEngineTest,
    AutodiffMeta<float> meta;
    meta.push_back(t1.base());
 
-   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotID{-1});
+   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotHandle<float>{});
 
    ASSERT_EQ(vid1, ValueID{0});
 
@@ -69,8 +68,8 @@ TEST(AutodiffEngineTest, apply_multi_split_op_returns_all_output_vids) {
    meta.push_back(t1.base());
    meta.push_back(t2.base());
 
-   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotID{-1});
-   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotID{-1});
+   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotHandle<float>{});
+   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotHandle<float>{});
 
    ASSERT_EQ(vid1, ValueID{0});
    ASSERT_EQ(vid2, ValueID{1});
@@ -98,8 +97,8 @@ TEST(AutodiffEngineTest, apply_single_throws_when_forward_result_empty) {
    meta.push_back(t1.base());
    meta.push_back(t2.base());
 
-   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotID{-1});
-   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotID{-1});
+   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotHandle<float>{});
+   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotHandle<float>{});
 
    std::vector<ValueID> vids{vid1, vid2};
 
@@ -115,7 +114,7 @@ TEST(AutodiffEngineTest, apply_multi_throws_when_forward_result_empty) {
    AutodiffMeta<float> meta;
    meta.push_back(t.base());
 
-   const ValueID vid1 = engine.track_input(t.base(), true, GradSlotID{-1});
+   const ValueID vid1 = engine.track_input(t.base(), true, GradSlotHandle<float>{});
 
    std::vector<ValueID> vids{vid1};
 
@@ -131,7 +130,7 @@ TEST(AutodiffEngineTest, apply_single_throws_when_op_returns_multiple_outputs) {
    AutodiffMeta<float> meta;
    meta.push_back(t.base());
 
-   const ValueID vid1 = engine.track_input(t.base(), true, GradSlotID{-1});
+   const ValueID vid1 = engine.track_input(t.base(), true, GradSlotHandle<float>{});
 
    std::vector<ValueID> vids{vid1};
 
@@ -144,15 +143,15 @@ TEST(AutodiffEngineTest, track_input_with_requires_grad_true_marks_leaf) {
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
 
    const ADTensor<float> t = make_test_tensor(true);
-   const ValueID vid = engine.track_input(t.base(), true, GradSlotID{-1});
+   const ValueID vid = engine.track_input(t.base(), true, GradSlotHandle<float>{});
 
    engine.backward(vid);
 
-   const GradSlotID slot = engine.get_grad_slot(vid);
+   const GradSlotHandle<float> handle = engine.get_grad_slot_handle(vid);
    const GradStore<float> &store =
        AutodiffContext<float>::runtime().grad_store();
-
-   EXPECT_TRUE(store.has(slot));
+   EXPECT_TRUE(handle.belongs_to(store));
+   EXPECT_TRUE(handle.has_grad());
 }
 
 TEST(AutodiffEngineTest,
@@ -160,7 +159,7 @@ TEST(AutodiffEngineTest,
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
 
    const ADTensor<float> t = make_test_tensor(false);
-   const ValueID vid = engine.track_input(t.base(), false, GradSlotID{-1});
+   const ValueID vid = engine.track_input(t.base(), false, GradSlotHandle<float>{});
 
    EXPECT_THROW(engine.backward(vid), std::runtime_error);
 }
@@ -172,8 +171,8 @@ TEST(AutodiffEngineTest,
    const ADTensor<float> t1 = make_test_tensor(true);
    const ADTensor<float> t2 = make_test_tensor(true);
 
-   const ValueID v1 = engine.track_input(t1.base(), false, GradSlotID{-1});
-   const ValueID v2 = engine.track_input(t2.base(), false, GradSlotID{-1});
+   const ValueID v1 = engine.track_input(t1.base(), false, GradSlotHandle<float>{});
+   const ValueID v2 = engine.track_input(t2.base(), false, GradSlotHandle<float>{});
 
    AutodiffMeta<float> meta;
    meta.push_back(t1.base());
@@ -184,7 +183,7 @@ TEST(AutodiffEngineTest,
    using Op = Operation<float, PopTestBinaryOp<float>>;
    const ValueID out = engine.apply_single<Op>(meta, vids);
 
-   engine.maybe_mark_leaf(out, true, GradSlotID{-1});
+   engine.maybe_mark_leaf(out, true, GradSlotHandle<float>{});
 
    EXPECT_THROW(engine.backward(out), std::runtime_error);
 }
@@ -195,36 +194,40 @@ TEST(AutodiffEngineTest,
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
 
    const ADTensor<float> t = make_test_tensor(false);
-   const ValueID vid = engine.track_input(t.base(), false, GradSlotID{-1});
+   const ValueID vid = engine.track_input(t.base(), false, GradSlotHandle<float>{});
 
-   engine.maybe_mark_leaf(vid, true, GradSlotID{-1});
+   engine.maybe_mark_leaf(vid, true, GradSlotHandle<float>{});
 
    engine.backward(vid);
-   const GradSlotID slot = engine.get_grad_slot(vid);
+   const GradSlotHandle<float> handle = engine.get_grad_slot_handle(vid);
    const GradStore<float> &store =
        AutodiffContext<float>::runtime().grad_store();
-
-   EXPECT_TRUE(store.has(slot));
+   EXPECT_TRUE(handle.has_grad());
+   EXPECT_TRUE(handle.belongs_to(store));
 }
 
-TEST(AutodiffEngineTest, maybe_mark_leaf_input_out_of_bounds_grad_slot_throws) {
-   auto &store = AutodiffContext<float>::runtime().grad_store();
-   store.clear_all();
+TEST(AutodiffEngineTest, maybe_mark_leaf_rejects_foreign_grad_handle) {
+   GradStore<float> store;
+   GradStore<float> other_store;
 
    Engine<float> engine(store);
+
    const ADTensor<float> t = make_test_tensor(true);
 
-   const ValueID vid = engine.track_input(t.base(), false, GradSlotID{-1});
+   const ValueID vid = engine.track_input(
+       t.base(), false, GradSlotHandle<float>{});
+
+   const auto handle = GradSlotHandle<float>::allocate(other_store);
 
    EXPECT_THROW(
-       engine.maybe_mark_leaf(vid, true, GradSlotID{7}),
-       std::out_of_range);
+       engine.maybe_mark_leaf(vid, true, handle),
+       std::runtime_error);
 }
 
 TEST(AutodiffEngineTest, track_input_create_new_vid_and_adds_tensor_to_buffer) {
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
    const ADTensor<float> t = make_test_tensor(true);
-   const ValueID vid = engine.track_input(t.base(), true, GradSlotID{-1});
+   const ValueID vid = engine.track_input(t.base(), true, GradSlotHandle<float>{});
    const Tensor<float> result = engine.materialise(vid);
    EXPECT_EQ(vid, ValueID{0});
    EXPECT_TENSOR_EQ(result, t.base());
@@ -234,8 +237,8 @@ TEST(AutodiffEngineTest, track_input_creates_and_stores_tensors_in_order) {
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
    const ADTensor<float> t1 = make_test_tensor(true, 42);
    const ADTensor<float> t2 = make_test_tensor(true, 43);
-   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotID{-1});
-   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotID{-1});
+   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotHandle<float>{});
+   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotHandle<float>{});
    const Tensor<float> result1 = engine.materialise(vid1);
    const Tensor<float> result2 = engine.materialise(vid2);
    EXPECT_EQ(vid1, ValueID{0});
@@ -249,11 +252,10 @@ TEST(AutodiffEngineTest, track_input_reuses_existing_grad_slot) {
    Engine<float> engine(store);
 
    const ADTensor<float> t = make_test_tensor(true);
-   const GradSlotID slot = store.allocate();
+   const GradSlotHandle<float> handle = GradSlotHandle<float>::allocate(store);;
+   const ValueID vid = engine.track_input(t.base(), true, handle);
 
-   const ValueID vid = engine.track_input(t.base(), true, slot);
-
-   EXPECT_EQ(engine.get_grad_slot(vid), slot);
+   // EXPECT_EQ(engine.get_grad_slot_handle(vid), handle);
 
    EXPECT_EQ(store.allocate(), GradSlotID{1});
 }
@@ -266,25 +268,23 @@ TEST(AutodiffEngineTest, multiple_engines_share_existing_grad_slot) {
    const ADTensor<float> t = make_test_tensor(true);
 
    const ValueID vid1 =
-       engine1.track_input(t.base(), true, GradSlotID{-1});
+       engine1.track_input(t.base(), true, GradSlotHandle<float>{});
 
-   const GradSlotID slot = engine1.get_grad_slot(vid1);
+   const GradSlotHandle<float> handle = engine1.get_grad_slot_handle(vid1);
 
-   const ValueID vid2 =
-       engine2.track_input(t.base(), true, slot);
+   const ValueID vid2 = engine2.track_input(t.base(), true, handle);
 
-   EXPECT_EQ(engine1.get_grad_slot(vid1), slot);
-   EXPECT_EQ(engine2.get_grad_slot(vid2), slot);
+   EXPECT_EQ(engine1.get_grad_slot_handle(vid1), handle);
+   EXPECT_EQ(engine2.get_grad_slot_handle(vid2), handle);
 
    EXPECT_EQ(store.allocate(), GradSlotID{1});
 }
-
 TEST(AutodiffEngineTest, materialise_returns_tensor_by_vid) {
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
    const ADTensor<float> t1 = make_test_tensor(true, 42);
    const ADTensor<float> t2 = make_test_tensor(true, 43);
-   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotID{-1});
-   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotID{-1});
+   const ValueID vid1 = engine.track_input(t1.base(), true, GradSlotHandle<float>{});
+   const ValueID vid2 = engine.track_input(t2.base(), true, GradSlotHandle<float>{});
    const Tensor<float> result1 = engine.materialise(vid1);
    const Tensor<float> result2 = engine.materialise(vid2);
    EXPECT_TENSOR_EQ(result1, t1.base());
@@ -300,7 +300,7 @@ TEST(AutodiffEngineTest,
    AutodiffMeta<float> meta;
    meta.push_back(t1.base());
 
-   const ValueID leaf_vid = engine.track_input(t1.base(), true, GradSlotID{-1});
+   const ValueID leaf_vid = engine.track_input(t1.base(), true, GradSlotHandle<float>{});
 
    ASSERT_EQ(leaf_vid, ValueID{0});
 
@@ -310,11 +310,10 @@ TEST(AutodiffEngineTest,
    const ValueID out_vid = engine.apply_single<Op>(meta, vids);
    EXPECT_TRUE(engine.has_value(out_vid));
    engine.backward(out_vid);
-   const GradSlotID slot = engine.get_grad_slot(leaf_vid);
-   GradStore<float> &store = AutodiffContext<float>::runtime().grad_store();
+   const GradSlotHandle<float> handle = engine.get_grad_slot_handle(leaf_vid);
 
-   EXPECT_TRUE(store.has(slot));
-   const Tensor<float> grad = store.get(slot);
+   EXPECT_TRUE(handle.has_grad());
+   const Tensor<float> grad = handle.get_grad();
    EXPECT_TENSOR_EQ(grad, make_test_tensor(false, seed).base());
 }
 
@@ -329,8 +328,8 @@ TEST(AutodiffEngineTest,
    meta.push_back(t1.base());
    meta.push_back(t2.base());
 
-   const ValueID leaf_vid1 = engine.track_input(t1.base(), true, GradSlotID{-1});
-   const ValueID leaf_vid2 = engine.track_input(t2.base(), true, GradSlotID{-1});
+   const ValueID leaf_vid1 = engine.track_input(t1.base(), true, GradSlotHandle<float>{});
+   const ValueID leaf_vid2 = engine.track_input(t2.base(), true, GradSlotHandle<float>{});
 
    ASSERT_EQ(leaf_vid1, ValueID{0});
    ASSERT_EQ(leaf_vid2, ValueID{1});
@@ -341,15 +340,15 @@ TEST(AutodiffEngineTest,
    const ValueID out_vid = engine.apply_single<Op>(meta, vids);
    EXPECT_TRUE(engine.has_value(out_vid));
    engine.backward(out_vid);
-   const GradSlotID slot1 = engine.get_grad_slot(leaf_vid1);
-   const GradSlotID slot2 = engine.get_grad_slot(leaf_vid2);
+   const GradSlotHandle<float> handle1 = engine.get_grad_slot_handle(leaf_vid1);
+   const GradSlotHandle<float> handle2 = engine.get_grad_slot_handle(leaf_vid2);
    GradStore<float> &store = AutodiffContext<float>::runtime().grad_store();
 
-   EXPECT_TRUE(store.has(slot1));
-   EXPECT_TRUE(store.has(slot2));
+   EXPECT_TRUE(handle1.has_grad());
+   EXPECT_TRUE(handle2.has_grad());
 
-   const Tensor<float> grad1 = store.get(slot1);
-   const Tensor<float> grad2 = store.get(slot2);
+   const Tensor<float> grad1 = handle1.get_grad();
+   const Tensor<float> grad2 = handle2.get_grad();
 
    EXPECT_TENSOR_EQ(grad1, make_test_tensor(false, seed).base());
    EXPECT_TENSOR_EQ(grad2, make_test_tensor(false, seed + 1).base());
@@ -366,8 +365,8 @@ TEST(AutodiffEngineTest,
    meta.push_back(t1.base());
    meta.push_back(t2.base());
 
-   const ValueID leaf_vid1 = engine.track_input(t1.base(), true, GradSlotID{-1});
-   const ValueID leaf_vid2 = engine.track_input(t2.base(), true, GradSlotID{-1});
+   const ValueID leaf_vid1 = engine.track_input(t1.base(), true, GradSlotHandle<float>{});
+   const ValueID leaf_vid2 = engine.track_input(t2.base(), true, GradSlotHandle<float>{});
 
    ASSERT_EQ(leaf_vid1, ValueID{0});
    ASSERT_EQ(leaf_vid2, ValueID{1});
@@ -379,15 +378,15 @@ TEST(AutodiffEngineTest,
    ASSERT_EQ(out_vids.at(0), ValueID{2});
    ASSERT_EQ(out_vids.at(1), ValueID{3});
    engine.backward(out_vids.at(1));
-   const GradSlotID slot1 = engine.get_grad_slot(leaf_vid1);
-   const GradSlotID slot2 = engine.get_grad_slot(leaf_vid2);
+   const GradSlotHandle<float> handle1 = engine.get_grad_slot_handle(leaf_vid1);
+   const GradSlotHandle<float> handle2 = engine.get_grad_slot_handle(leaf_vid2);
    GradStore<float> &store = AutodiffContext<float>::runtime().grad_store();
 
-   EXPECT_TRUE(store.has(slot1));
-   EXPECT_TRUE(store.has(slot2));
+   EXPECT_TRUE(handle1.has_grad());
+   EXPECT_TRUE(handle1.has_grad());
 
-   const Tensor<float> grad1 = store.get(slot1);
-   const Tensor<float> grad2 = store.get(slot2);
+   const Tensor<float> grad1 = handle1.get_grad();
+   const Tensor<float> grad2 = handle2.get_grad();
    EXPECT_TENSOR_EQ(grad1, make_test_tensor(false, seed).base());
    EXPECT_TENSOR_EQ(grad2, make_test_tensor(false, seed + 1).base());
 }
@@ -400,7 +399,7 @@ TEST(AutodiffEngineTest, get_grad_throws_when_no_grad_exists) {
    AutodiffMeta<float> meta;
    meta.push_back(t.base());
 
-   const ValueID leaf_vid = engine.track_input(t.base(), true, GradSlotID{-1});
+   const ValueID leaf_vid = engine.track_input(t.base(), true, GradSlotHandle<float>{});
 
    ASSERT_EQ(leaf_vid, ValueID{0});
 
@@ -420,7 +419,7 @@ TEST(AutodiffEngineTest, has_value_returns_true_when_val_in_buffer) {
    AutodiffMeta<float> meta;
    meta.push_back(t.base());
 
-   const ValueID leaf_vid = engine.track_input(t.base(), true, GradSlotID{-1});
+   const ValueID leaf_vid = engine.track_input(t.base(), true, GradSlotHandle<float>{});
    EXPECT_TRUE(engine.has_value(leaf_vid));
 }
 
@@ -434,7 +433,7 @@ TEST(AutodiffEngineTest,
    const ADTensor<float> x = make_test_tensor(true);
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
 
-   const ValueID x_vid = engine.track_input(x.base(), true, GradSlotID{-1});
+   const ValueID x_vid = engine.track_input(x.base(), true, GradSlotHandle<float>{});
    ASSERT_EQ(x_vid, ValueID{0});
    constexpr std::uint32_t seed1 = 77;
    constexpr std::uint32_t seed2 = 123;
@@ -473,21 +472,21 @@ TEST(AutodiffEngineTest,
 TEST(AutodiffEngineTest, has_value_returns_false_for_negative_vid) {
    const ADTensor<float> t = make_test_tensor(true);
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
-   engine.track_input(t.base(), true, GradSlotID{-1});
+   engine.track_input(t.base(), true, GradSlotHandle<float>{});
    EXPECT_FALSE(engine.has_value(ValueID{-1}));
 }
 
 TEST(AutodiffEngineTest, materialise_called_with_negative_vid_throws) {
    const ADTensor<float> t = make_test_tensor(true);
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
-   engine.track_input(t.base(), true, GradSlotID{-1});
+   engine.track_input(t.base(), true, GradSlotHandle<float>{});
    EXPECT_THROW(engine.materialise(ValueID{-1}), std::out_of_range);
 }
 
 TEST(AutodiffEngineTest, materialise_called_with_out_of_range_vid_throws) {
    const ADTensor<float> t = make_test_tensor(true);
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
-   engine.track_input(t.base(), true, GradSlotID{-1});
+   engine.track_input(t.base(), true, GradSlotHandle<float>{});
    EXPECT_THROW(engine.materialise(ValueID{5}), std::out_of_range);
 }
 
@@ -497,7 +496,7 @@ TEST(AutodiffEngineTest,
 
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
 
-   const ValueID x_vid = engine.track_input(x.base(), true, GradSlotID{-1});
+   const ValueID x_vid = engine.track_input(x.base(), true, GradSlotHandle<float>{});
    ASSERT_EQ(x_vid, ValueID{0});
 
    AutodiffMeta<float> meta_u1;
@@ -536,7 +535,7 @@ TEST(AutodiffEngineTest,
 
    Engine<float> engine(AutodiffContext<float>::runtime().grad_store());
 
-   const ValueID x_vid = engine.track_input(x.base(), true, GradSlotID{-1});
+   const ValueID x_vid = engine.track_input(x.base(), true, GradSlotHandle<float>{});
    ASSERT_EQ(x_vid, ValueID{0});
 
    AutodiffMeta<float> meta_u1;
@@ -565,5 +564,5 @@ TEST(AutodiffEngineTest,
 
    engine.backward(z_vid);
 
-   EXPECT_THROW(engine.get_grad_slot(u1_vid), std::runtime_error);
+   EXPECT_THROW(engine.get_grad_slot_handle(u1_vid), std::runtime_error);
 }

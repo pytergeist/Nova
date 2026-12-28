@@ -7,15 +7,6 @@
 
 #include "Fusion/core/tensor/Tensor.hpp"
 
-struct LeafGradBinding {
-   ValueID vid{};
-   GradSlotID slot;
-
-   bool operator==(const LeafGradBinding &other) const noexcept {
-      return vid == other.vid && slot == other.slot;
-   }
-};
-
 template <typename T>
 struct GradSlot {
    bool occupied{false};

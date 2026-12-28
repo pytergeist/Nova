@@ -8,7 +8,6 @@
 #include "AutodiffContext.hpp"
 #include "AutodiffMode.hpp"
 #include "Dispatch.hpp"
-#include "GradStore.hpp"
 #include "GradSlotHandle.hpp"
 #include "registry/contraction/Contraction.h"
 #include "registry/elementwise/ElementWise.h"
@@ -96,11 +95,10 @@ template <typename T> class ADTensor {
          }
       }
 
-      vid_ = eng.track_input(base_, requires_grad_, grad_slot_handle_.id());
+      vid_ = eng.track_input(base_, requires_grad_, grad_slot_handle_);
 
       if (requires_grad_ && !grad_slot_handle_.valid_slot()) {
-         AutodiffRunTime<T>& runtime = AutodiffContext<T>::runtime();
-         grad_slot_handle_ = GradSlotHandle<T>{runtime, eng.get_grad_slot(vid_)};
+         grad_slot_handle_ = eng.get_grad_slot_handle(vid_);
       }
 
       return vid_;
@@ -118,16 +116,10 @@ template <typename T> class ADTensor {
    }
 
    std::optional<ADTensor<T>> grad() const {
-      if (!grad_slot_handle_.valid_slot() || !requires_grad_) {
+      if (!requires_grad_ || !grad_slot_handle_.has_grad()) {
          return std::nullopt;
       }
-
-      GradStore<T> &store = AutodiffContext<T>::runtime().grad_store();
-      if (!store.has(grad_slot_handle_.id())) {
-         return std::nullopt;
-      }
-      const Tensor<T> grad = store.get(grad_slot_handle_.id());
-      return ADTensor<T>(grad, false);
+      return ADTensor<T>(grad_slot_handle_.get_grad(), false);
    }
 
    ADTensor operator+(const T scalar) const {
