@@ -108,7 +108,7 @@ template <typename T> class Engine {
    // Copies leaf grads into the GradStore (allocated from the current
    // allocator), so they do not share storage with tape memory.
    void export_leaf_grads() {
-      for (auto [vid, binding] : leaf_grad_map_) {
+      for (auto& [vid, binding] : leaf_grad_map_) {
          const Tensor<T> &grad = grad_buff_.at(vid);
          binding.handle.set_grad(clone(grad));
       }
@@ -134,7 +134,7 @@ template <typename T> class Engine {
    GradSlotHandle<T> get_grad_slot_handle(const ValueID vid) const {
       auto it = leaf_grad_map_.find(vid);
       if (it != leaf_grad_map_.end()) {
-         const LeafGradBinding<T> binding = it->second;
+         const LeafGradBinding<T>& binding = it->second;
          FUSION_CHECK(vid == binding.vid,
                       "ValueID out of sync with GradBindings");
          return binding.handle;

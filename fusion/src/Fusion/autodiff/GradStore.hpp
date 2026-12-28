@@ -63,7 +63,13 @@ template <typename T> class GradStore {
 
    void set(const GradSlotID slot, const Tensor<T> &grad) {
       validate_slot(slot);
-      slots_.at(static_cast<std::size_t>(slot)) = GradSlot<T>{.occupied=true, .grad=grad};
+
+      auto &entry = slots_.at(static_cast<std::size_t>(slot));
+
+      FUSION_CHECK(entry.occupied,
+                   "Cannot write gradient to a released slot");
+
+      entry.grad = grad;
    }
 
    GradSlotID find_slot() {
@@ -92,7 +98,14 @@ template <typename T> class GradStore {
       slots_.at(static_cast<std::size_t>(slot)).release();
    }
 
-   void clear_all() { slots_.clear(); }
+   void clear_all() {
+      for (const auto &slot : slots_) {
+         FUSION_CHECK(!slot.occupied,
+                      "Cannot clear GradStore with reserved slots");
+      }
+
+      slots_.clear();
+   }
 
    bool empty() const { return slots_.empty(); }
 
@@ -112,7 +125,7 @@ template <typename T> class AutodiffRunTime {
 
    GradStore<T> &grad_store() { return grad_store_; }
 
-   void clear() noexcept { grad_store_.clear_all(); }
+   void clear() { grad_store_.clear_all(); }
 
  private:
    GradStore<T> grad_store_;

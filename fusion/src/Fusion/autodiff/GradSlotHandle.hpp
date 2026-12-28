@@ -48,7 +48,13 @@ template <typename T> class GradSlotHandle {
 
    static GradSlotHandle allocate(GradStore<T> &store) {
       const GradSlotID slot = store.find_slot();
-      return GradSlotHandle{store, slot};
+
+      try {
+         return GradSlotHandle{store, slot};
+      } catch (...) {
+         store.release_slot(slot);
+         throw;
+      }
    }
 
    bool valid_slot() const noexcept { return static_cast<bool>(slot_); }
