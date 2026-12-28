@@ -4,7 +4,7 @@
 
 #include <vector>
 
-#include "Fusion/core/tensor/DenseTensor.hpp"
+#include "Fusion/core/tensor/DenseTensor.h"
 
 // TODO: create a make_tensor helper
 

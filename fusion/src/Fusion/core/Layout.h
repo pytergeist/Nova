@@ -1,5 +1,5 @@
-#ifndef LAYOUT_HPP
-#define LAYOUT_HPP
+#ifndef LAYOUT_H
+#define LAYOUT_H
 
 #include <vector>
 
@@ -34,4 +34,4 @@ inline bool calc_contiguous(const std::vector<std::size_t> &shape,
    return true;
 }
 } // namespace fusion::core
-#endif // LAYOUT_HPP
+#endif // LAYOUT_H

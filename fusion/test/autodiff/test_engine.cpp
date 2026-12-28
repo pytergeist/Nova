@@ -2,7 +2,7 @@
 
 #include "fixtures.h"
 
-#include "Fusion/autodiff/Engine.hpp"
+#include "Fusion/autodiff/Engine.h"
 
 TEST(AutodiffEngineTest,
      default_constructed_engine_has_empty_grad_and_val_buffers) {

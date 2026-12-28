@@ -6,7 +6,7 @@
 
 #include "Fusion/core/memory/alloc/AllocContext.h"
 #include "Fusion/core/memory/alloc/DefaultAllocator.h"
-#include "Fusion/core/memory/storage/TensorBuffer.hpp"
+#include "Fusion/core/memory/storage/TensorBuffer.h"
 
 using fusion::alloc::AllocScope;
 using fusion::alloc::current_allocator;

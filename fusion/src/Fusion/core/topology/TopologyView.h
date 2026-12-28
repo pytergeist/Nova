@@ -1,7 +1,7 @@
 #ifndef FUSION_CORE_TOPOLOGY_TOPOLOGY_VIEW
 #define FUSION_CORE_TOPOLOGY_TOPOLOGY_VIEW
 
-#include "PairIndex.hpp"
+#include "PairIndex.h"
 
 // TODO: this needs to be moved inside planning system
 enum class PairIndexFormat { EdgeList, PairCRS, PairBlockedCRS };

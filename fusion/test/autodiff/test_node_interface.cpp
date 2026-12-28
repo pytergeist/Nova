@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 #include <typeinfo>
 
-#include "Fusion/autodiff/NodeInterface.hpp"
-#include "Fusion/autodiff/registry/elementwise/Add.hpp"
-#include "Fusion/autodiff/registry/elementwise/Sqrt.hpp"
+#include "Fusion/autodiff/NodeInterface.h"
+#include "Fusion/autodiff/registry/elementwise/Add.h"
+#include "Fusion/autodiff/registry/elementwise/Sqrt.h"
 
 #include "fixtures.h"
 

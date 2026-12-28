@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "Fusion/core/memory/alloc/AllocatorInterface.h"
-#include "Fusion/core/memory/storage/TensorBuffer.hpp"
+#include "Fusion/core/memory/storage/TensorBuffer.h"
 
 class CountingAllocator final : public IAllocator {
  public:

@@ -1,5 +1,5 @@
-#ifndef FUSION_CORE_PLANNING_OP_CONTEXT_BUILDERS_HPP
-#define FUSION_CORE_PLANNING_OP_CONTEXT_BUILDERS_HPP
+#ifndef FUSION_CORE_PLANNING_OP_CONTEXT_BUILDERS_H
+#define FUSION_CORE_PLANNING_OP_CONTEXT_BUILDERS_H
 
 #include <cstddef>
 #include <utility>
@@ -216,4 +216,4 @@ ContractionContext make_matmul_context(const DenseTensor<T> &lhs,
 
 } // namespace fusion::planning
 
-#endif // FUSION_CORE_PLANNING_OP_CONTEXT_BUILDERS_HPP
+#endif // FUSION_CORE_PLANNING_OP_CONTEXT_BUILDERS_H

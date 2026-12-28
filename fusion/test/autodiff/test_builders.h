@@ -3,8 +3,8 @@
 
 #include <vector>
 
-#include "Fusion/autodiff/ADTensor.hpp"
-#include "Fusion/core/tensor/DenseTensor.hpp"
+#include "Fusion/autodiff/ADTensor.h"
+#include "Fusion/core/tensor/DenseTensor.h"
 #include "Fusion/core/device/Device.h"
 
 namespace test_builders {

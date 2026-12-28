@@ -5,10 +5,10 @@
 #include <cstdint>
 #include <vector>
 
-#include "Fusion/common/ByteCast.hpp"
+#include "Fusion/common/ByteCast.h"
 #include "Fusion/compiler/planning/OpContextBuilders.h"
-#include "Fusion/core/tensor/DenseTensor.hpp"
-#include "Fusion/execution/iter/DenseIter.hpp"
+#include "Fusion/core/tensor/DenseTensor.h"
+#include "Fusion/execution/iter/DenseIter.h"
 
 namespace {
 

@@ -1,11 +1,11 @@
-#ifndef DEVICE_HPP
-#define DEVICE_HPP
+#ifndef DEVICE_H
+#define DEVICE_H
 
 #include <cstdint>
 
 #include "DeviceType.h"
-#include "Fusion/common/Checks.hpp"
-#include "Fusion/common/Log.hpp"
+#include "Fusion/common/Checks.h"
+#include "Fusion/common/Log.h"
 #include "Fusion/common/error/Check.h"
 
 struct Device final {
@@ -45,4 +45,4 @@ struct Device final {
    }
 };
 
-#endif // DEVICE_HPP
+#endif // DEVICE_H

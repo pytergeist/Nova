@@ -5,7 +5,7 @@
 #include <span>
 
 #include "Fusion/core/memory/alloc/AllocContext.h"
-#include "Fusion/core/memory/storage/TensorBuffer.hpp"
+#include "Fusion/core/memory/storage/TensorBuffer.h"
 #include "counting_allocator.h"
 
 namespace {

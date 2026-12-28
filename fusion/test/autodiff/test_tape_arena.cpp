@@ -3,7 +3,7 @@
 #include <optional>
 #include <vector>
 
-#include "Fusion/autodiff/ADTensor.hpp"
+#include "Fusion/autodiff/ADTensor.h"
 #include "Fusion/core/memory/alloc/DefaultAllocator.h"
 
 #include "fixtures.h"

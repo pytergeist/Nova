@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "Fusion/autodiff/AutodiffMeta.hpp"
+#include "Fusion/autodiff/AutodiffMeta.h"
 
-#include "Fusion/core/tensor/DenseTensor.hpp"
+#include "Fusion/core/tensor/DenseTensor.h"
 
 #include "fixtures.h"
 

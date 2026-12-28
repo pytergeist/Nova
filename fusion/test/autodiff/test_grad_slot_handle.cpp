@@ -2,7 +2,7 @@
 
 #include "fixtures.h"
 
-#include "Fusion/autodiff/GradSlotHandle.hpp"
+#include "Fusion/autodiff/GradSlotHandle.h"
 
 
 TEST(GradStoreTest, clear_all_on_empty_store_succeeds) {
