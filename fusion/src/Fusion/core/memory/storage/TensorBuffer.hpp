@@ -170,6 +170,7 @@ class TensorBuffer {
             // Deleter is noexcept: logging may allocate/throw, so swallow.
             try {
                fusionlog::logi("Alloc non null");
+               // TODO: figure out correct catch semantics here
             } catch (...) { // NOLINT(bugprone-empty-catch)
             }
          }

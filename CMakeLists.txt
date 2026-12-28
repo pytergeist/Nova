@@ -219,7 +219,6 @@ pybind11_add_module(fusion
 )
 
 target_link_libraries(fusion PRIVATE
-#        fusion_simulation
         fusion_autodiff
         fusion_ops
         fusion_compiler
@@ -246,7 +245,6 @@ if(NOVA_BUILD_CLI)
           ${FUSION_SRC_DIR}/main.cpp
   )
   target_link_libraries(FusionExecutable PRIVATE fusion_core)
-  target_link_libraries(FusionExecutable PRIVATE fusion_simulation)
 endif()
 
 ## ============================================================

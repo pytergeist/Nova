@@ -75,7 +75,7 @@ TEST(AutodiffDispatchTest,
    bool eager_called = false;
    auto eager = [&](const ADTensor<float> &x, const ADTensor<float> & /*y*/) {
       eager_called = true;
-      return x;
+      return ADTensor<float>(x.base(), false);
    };
 
    ADTensor<float> out =
@@ -91,7 +91,7 @@ TEST(AutodiffDispatchTest, unary_dispatch_uses_eager_when_not_requires_grad) {
    bool eager_called = false;
    auto eager = [&](const ADTensor<float> &x) {
       eager_called = true;
-      return x;
+      return ADTensor<float>(x.base(), false);
    };
 
    ADTensor<float> out =
@@ -108,7 +108,7 @@ TEST(AutodiffDispatchTest,
    bool eager_called = false;
    auto eager = [&](const ADTensor<float> &x, const TestParam & /*p*/) {
       eager_called = true;
-      return x;
+      return ADTensor<float>(x.base(), false);
    };
 
    ADTensor<float> out =
@@ -126,7 +126,7 @@ TEST(AutodiffDispatchTest,
    bool eager_called = false;
    auto eager = [&](const ADTensor<float> &x) {
       eager_called = true;
-      return x;
+      return ADTensor<float>(x.base(), false);
    };
 
    const autodiff::NoGradGuard _;
@@ -146,7 +146,7 @@ TEST(
    bool eager_called = false;
    auto eager = [&](const ADTensor<float> & /*x*/, const ADTensor<float> &y) {
       eager_called = true;
-      return y;
+      return ADTensor<float>(y.base(), false);
    };
 
    const autodiff::NoGradGuard _;
@@ -167,7 +167,7 @@ TEST(
    bool eager_called = false;
    auto eager = [&](const ADTensor<float> & /*x*/, const ADTensor<float> &y) {
       eager_called = true;
-      return y;
+      return ADTensor<float>(y.base(), false);
    };
 
    const autodiff::NoGradGuard _;
