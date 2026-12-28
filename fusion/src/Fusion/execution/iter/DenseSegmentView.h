@@ -6,8 +6,8 @@
 #include <cstdint>
 #include <utility>
 
-#include "Fusion/common/ByteCast.hpp"
-#include "Fusion/common/Checks.hpp"
+#include "Fusion/common/ByteCast.h"
+#include "Fusion/common/Checks.h"
 
 namespace fusion::dense::iter {
 

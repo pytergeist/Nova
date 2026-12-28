@@ -2,7 +2,7 @@
 
 #include "fixtures.h"
 
-#include "Fusion/autodiff/Graph.hpp"
+#include "Fusion/autodiff/Graph.h"
 
 TEST_F(GraphTest, default_constructed_graph_is_empty) {
    EXPECT_TRUE(h.graph.nodes().empty());

@@ -6,7 +6,7 @@
 #include <thread>
 #include <vector>
 
-#include "Fusion/core/runtime/ThreadSafeQueue.hpp"
+#include "Fusion/core/runtime/ThreadSafeQueue.h"
 
 // RAII helper: joins all threads on destruction
 class JoinThreads {

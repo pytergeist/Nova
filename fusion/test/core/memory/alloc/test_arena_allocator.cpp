@@ -5,7 +5,7 @@
 
 #include "Fusion/core/memory/alloc/AllocContext.h"
 #include "Fusion/core/memory/alloc/ArenaAllocator.h"
-#include "Fusion/core/memory/storage/TensorBuffer.hpp"
+#include "Fusion/core/memory/storage/TensorBuffer.h"
 
 namespace {
 constexpr std::size_t kSmallBlock = 256;

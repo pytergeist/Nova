@@ -3,13 +3,13 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/pytypes.h>
 
-#include "Fusion/autodiff/AutodiffBridge.hpp"
-#include "Fusion/autodiff/AutodiffContext.hpp"
-#include "Fusion/autodiff/AutodiffMode.hpp"
+#include "Fusion/autodiff/AutodiffBridge.h"
+#include "Fusion/autodiff/AutodiffContext.h"
+#include "Fusion/autodiff/AutodiffMode.h"
 
-#include "factory/BindFactory.hpp"
-#include "random/BindRandom.hpp"
-#include "tensor/BindTensor.hpp"
+#include "factory/BindFactory.h"
+#include "random/BindRandom.h"
+#include "tensor/BindTensor.h"
 
 namespace py = pybind11;
 

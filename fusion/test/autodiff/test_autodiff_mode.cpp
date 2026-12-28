@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 
-#include "Fusion/autodiff/ADTensor.hpp"
-#include "Fusion/autodiff/AutodiffContext.hpp"
-#include "Fusion/autodiff/AutodiffMode.hpp"
-#include "Fusion/autodiff/Engine.hpp"
+#include "Fusion/autodiff/ADTensor.h"
+#include "Fusion/autodiff/AutodiffContext.h"
+#include "Fusion/autodiff/AutodiffMode.h"
+#include "Fusion/autodiff/Engine.h"
 
 #include "fixtures.h"
 

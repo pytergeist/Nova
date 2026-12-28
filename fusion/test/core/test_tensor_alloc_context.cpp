@@ -6,8 +6,8 @@
 
 #include "Fusion/core/memory/alloc/AllocContext.h"
 #include "Fusion/core/memory/alloc/DefaultAllocator.h"
-#include "Fusion/core/tensor/CoreFactory.hpp"
-#include "Fusion/core/tensor/DenseTensor.hpp"
+#include "Fusion/core/tensor/CoreFactory.h"
+#include "Fusion/core/tensor/DenseTensor.h"
 
 using fusion::alloc::AllocScope;
 using fusion::alloc::with_allocator;

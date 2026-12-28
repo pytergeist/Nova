@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include "Fusion/autodiff/ADTensor.hpp"
-#include "Fusion/autodiff/AutodiffMode.hpp"
+#include "Fusion/autodiff/ADTensor.h"
+#include "Fusion/autodiff/AutodiffMode.h"
 
 #include "fixtures.h"
 #include "test_builders.h"

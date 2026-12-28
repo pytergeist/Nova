@@ -2,7 +2,7 @@
 
 #include "fixtures.h"
 
-#include "Fusion/autodiff/GradStore.hpp"
+#include "Fusion/autodiff/GradStore.h"
 
 TEST(TestGradStore, allocate_add_nullopt_to_slots) {
    GradStore<float> store;

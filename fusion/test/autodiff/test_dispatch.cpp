@@ -2,7 +2,7 @@
 
 #include "fixtures.h"
 
-#include "Fusion/autodiff/Dispatch.hpp"
+#include "Fusion/autodiff/Dispatch.h"
 
 namespace {
 struct TestParam {

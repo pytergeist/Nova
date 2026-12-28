@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include "Fusion/autodiff/AutodiffContext.hpp"
-#include "Fusion/autodiff/Engine.hpp"
+#include "Fusion/autodiff/AutodiffContext.h"
+#include "Fusion/autodiff/Engine.h"
 
 #include "fixtures.h"
 

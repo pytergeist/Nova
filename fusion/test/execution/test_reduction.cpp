@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "Fusion/core/tensor/DenseTensor.hpp"
+#include "Fusion/core/tensor/DenseTensor.h"
 
 TEST(ExecutionCPUReductionTest,
      tag_fallback_reduction_accumulates_into_output) {

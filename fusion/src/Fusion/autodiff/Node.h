@@ -1,0 +1,42 @@
+#ifndef NODE_HPP
+#define NODE_HPP
+
+#include <memory>
+
+#include "AutodiffMeta.h"
+#include "registry/Operation.h"
+
+template <typename T, class Op> class Node {
+ public:
+   using In = Op::In;
+   using Out = Op::Out;
+   using GradIn = Op::GradIn;
+   using GradOut = Op::GradOut;
+
+   Node() = default;
+   Node(Op op) : op_(std::move(op)) {};
+
+   static constexpr std::string_view KName = OpTraits<typename Op::tag>::name;
+   static constexpr OpSchema KSchema = OpTraits<typename Op::tag>::schema;
+
+   void set_inputs(In inputs) { inputs_ = std::move(inputs); };
+
+   Out run_forward(In &input) {
+      fwd_done_ = true;
+      return op_.forward(ctx_, input);
+   }
+
+   GradIn run_backward(GradOut &grad_out) {
+      bwd_done_ = true;
+      return op_.backward(ctx_, grad_out);
+   }
+
+ private:
+   Op op_{};
+   Context<T> ctx_{};
+   In inputs_{};
+   bool fwd_done_{false};
+   bool bwd_done_{false};
+};
+
+#endif // NODE_HPP

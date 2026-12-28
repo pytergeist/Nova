@@ -4,7 +4,7 @@
 
 #include <span>
 
-#include "Fusion/autodiff/ADTensor.hpp"
+#include "Fusion/autodiff/ADTensor.h"
 
 #include "fixtures.h"
 #include "test_builders.h"
