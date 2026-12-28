@@ -1,5 +1,5 @@
-#ifndef FUSION_OPS_INDEXED_PAIR_VECTOR_HPP
-#define FUSION_OPS_INDEXED_PAIR_VECTOR_HPP
+#ifndef FUSION_OPS_INDEXED_PAIR_VECTOR_H
+#define FUSION_OPS_INDEXED_PAIR_VECTOR_H
 
 #include "Fusion/core/tensor/AoSoATensor.h"
 
@@ -14,4 +14,4 @@ AoSoATensor<T> pair_delta3_from_meta(const AoSoATensor<T> &x, ParticlesT &p,
    return out;
 }
 
-#endif // FUSION_OPS_INDEXED_PAIR_VECTOR_HPP
+#endif // FUSION_OPS_INDEXED_PAIR_VECTOR_H

@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_SIMD_TAGS_HPP
-#define FUSION_CPU_SIMD_TAGS_HPP
+#ifndef FUSION_CPU_SIMD_TAGS_H
+#define FUSION_CPU_SIMD_TAGS_H
 
 #include <cmath>
 #include <type_traits>
@@ -82,4 +82,4 @@ struct ReciprocalSIMD {
    }
 };
 
-#endif // FUSION_CPU_SIMD_TAGS_HPP
+#endif // FUSION_CPU_SIMD_TAGS_H

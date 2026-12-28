@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_BLAS_CBLAS_HPP
-#define FUSION_CPU_BLAS_CBLAS_HPP
+#ifndef FUSION_CPU_BLAS_CBLAS_H
+#define FUSION_CPU_BLAS_CBLAS_H
 
 #include <cstddef>
 #include <span>
@@ -53,4 +53,4 @@ inline void batched_gemm_rowmajor_nn(const float *baseA, const float *baseB,
 
 } // namespace fusion::blas::backend
 
-#endif // FUSION_CPU_BLAS_CBLAS_HPP
+#endif // FUSION_CPU_BLAS_CBLAS_H

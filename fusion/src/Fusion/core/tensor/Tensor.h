@@ -1,5 +1,5 @@
-#ifndef FUSION_CORE_TENSOR_HPP
-#define FUSION_CORE_TENSOR_HPP
+#ifndef FUSION_CORE_TENSOR_H
+#define FUSION_CORE_TENSOR_H
 
 #include <stdexcept>
 #include <type_traits>
@@ -329,4 +329,4 @@ Tensor<T> tensor_scalar_t(T scalar, DType dtype = DType::FLOAT32,
    return Tensor<T>::from_dense(scalar_t(scalar, dtype, device));
 }
 
-#endif // FUSION_CORE_TENSOR_HPP
+#endif // FUSION_CORE_TENSOR_H

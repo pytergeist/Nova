@@ -1,5 +1,5 @@
-#ifndef ENGINE_HPP
-#define ENGINE_HPP
+#ifndef ENGINE_H
+#define ENGINE_H
 
 #include <algorithm>
 #include <iostream>
@@ -432,4 +432,4 @@ template <typename T> class Engine {
    }
 };
 
-#endif // ENGINE_HPP
+#endif // ENGINE_H

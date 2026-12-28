@@ -1,5 +1,5 @@
-#ifndef FUSION_COMMON_NO_DESTRUCTOR_HPP
-#define FUSION_COMMON_NO_DESTRUCTOR_HPP
+#ifndef FUSION_COMMON_NO_DESTRUCTOR_H
+#define FUSION_COMMON_NO_DESTRUCTOR_H
 
 #include <array>
 #include <cstddef>
@@ -38,4 +38,4 @@ template <typename T> class NoDestructor {
 
 } // namespace fusion
 
-#endif // FUSION_COMMON_NO_DESTRUCTOR_HPP
+#endif // FUSION_COMMON_NO_DESTRUCTOR_H

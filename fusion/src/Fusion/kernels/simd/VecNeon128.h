@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_VEC_NEON128_HPP
-#define FUSION_CPU_VEC_NEON128_HPP
+#ifndef FUSION_CPU_VEC_NEON128_H
+#define FUSION_CPU_VEC_NEON128_H
 
 #include <cmath>
 #include <cstddef>
@@ -294,4 +294,4 @@ inline void div_contiguous_scalar(T *__restrict dst, const T *__restrict a,
 
 #endif
 
-#endif // FUSION_CPU_VEC_NEON128_HPP
+#endif // FUSION_CPU_VEC_NEON128_H

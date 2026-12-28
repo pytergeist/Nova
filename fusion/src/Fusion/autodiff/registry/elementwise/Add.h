@@ -1,5 +1,5 @@
-#ifndef ADD_HPP
-#define ADD_HPP
+#ifndef ADD_H
+#define ADD_H
 
 #include <string_view>
 #include <vector>
@@ -48,4 +48,4 @@ template <typename T> struct Add {
    }
 };
 
-#endif // ADD_HPP
+#endif // ADD_H

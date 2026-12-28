@@ -1,5 +1,5 @@
-#ifndef SUM_HPP
-#define SUM_HPP
+#ifndef SUM_H
+#define SUM_H
 
 #include <string_view>
 #include <vector>
@@ -51,4 +51,4 @@ template <typename T> struct Sum {
    }
 };
 
-#endif // SUM_HPP
+#endif // SUM_H

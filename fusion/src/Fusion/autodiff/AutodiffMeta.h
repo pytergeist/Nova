@@ -1,5 +1,5 @@
-#ifndef AUTODIFF_META_HPP
-#define AUTODIFF_META_HPP
+#ifndef AUTODIFF_META_H
+#define AUTODIFF_META_H
 
 #include <any>
 #include <vector>
@@ -51,4 +51,4 @@ template <typename T> struct AutodiffMeta {
 };
 // NOLINTEND(misc-non-private-member-variables-in-classes)
 
-#endif // AUTODIFF_META_HPP
+#endif // AUTODIFF_META_H

@@ -1,5 +1,5 @@
-#ifndef AD_TENSOR_HPP
-#define AD_TENSOR_HPP
+#ifndef AD_TENSOR_H
+#define AD_TENSOR_H
 
 #include <memory>
 #include <utility>
@@ -343,4 +343,4 @@ template <typename T> class ADTensor {
    }
 };
 
-#endif // AD_TENSOR_HPP
+#endif // AD_TENSOR_H

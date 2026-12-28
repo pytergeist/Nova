@@ -1,5 +1,5 @@
-#ifndef FUSION_CORE_TOPOLOGY_CRS_HPP
-#define FUSION_CORE_TOPOLOGY_CRS_HPP
+#ifndef FUSION_CORE_TOPOLOGY_CRS_H
+#define FUSION_CORE_TOPOLOGY_CRS_H
 
 #include <cassert>
 #include <vector>
@@ -159,4 +159,4 @@ struct BlockedCRS {
    std::vector<std::uint32_t> e_idx;
 };
 
-#endif // FUSION_CORE_TOPOLOGY_CRS_HPP
+#endif // FUSION_CORE_TOPOLOGY_CRS_H

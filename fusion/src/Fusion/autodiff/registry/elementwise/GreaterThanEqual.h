@@ -1,5 +1,5 @@
-#ifndef GREATER_THAN_EQUAL_HPP
-#define GREATER_THAN_EQUAL_HPP
+#ifndef GREATER_THAN_EQUAL_H
+#define GREATER_THAN_EQUAL_H
 
 #include <string_view>
 #include <vector>
@@ -54,4 +54,4 @@ template <typename T> struct GreaterThanEqual {
    }
 };
 
-#endif // GREATER_THAN_EQUAL_HPP
+#endif // GREATER_THAN_EQUAL_H

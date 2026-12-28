@@ -1,5 +1,5 @@
-#ifndef FUSION_LOG_HPP
-#define FUSION_LOG_HPP
+#ifndef FUSION_LOG_H
+#define FUSION_LOG_H
 
 #include <algorithm>
 #include <chrono>
@@ -163,4 +163,4 @@ template <typename... Args> logd(Args &&...) -> logd<Args...>;
 
 } // namespace fusionlog
 
-#endif // FUSION_LOG_HPP
+#endif // FUSION_LOG_H

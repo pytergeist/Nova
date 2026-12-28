@@ -1,5 +1,5 @@
-#ifndef SWAPAXES_POLICY_HPP
-#define SWAPAXES_POLICY_HPP
+#ifndef SWAPAXES_POLICY_H
+#define SWAPAXES_POLICY_H
 
 #include <string_view>
 
@@ -51,4 +51,4 @@ template <typename T> struct SwapAxes {
    }
 };
 
-#endif // SWAPAXES_POLICY_HPP
+#endif // SWAPAXES_POLICY_H

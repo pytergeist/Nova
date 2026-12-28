@@ -1,5 +1,5 @@
-#ifndef FUSION_OPS_REDUCTION_REDUCE_HPP
-#define FUSION_OPS_REDUCTION_REDUCE_HPP
+#ifndef FUSION_OPS_REDUCTION_REDUCE_H
+#define FUSION_OPS_REDUCTION_REDUCE_H
 
 #include "ReductionOp.h"
 
@@ -19,4 +19,4 @@ DenseTensor<T> mean(const DenseTensor<T> &x, const std::size_t axis,
 
 } // namespace fusion::ops::reduction
 
-#endif // FUSION_OPS_REDUCTION_REDUCE_HPP
+#endif // FUSION_OPS_REDUCTION_REDUCE_H

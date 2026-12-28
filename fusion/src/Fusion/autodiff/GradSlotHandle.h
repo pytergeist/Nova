@@ -1,5 +1,5 @@
-#ifndef FUSION_AUTODIFF_GRAD_SLOT_HANDLE_HPP
-#define FUSION_AUTODIFF_GRAD_SLOT_HANDLE_HPP
+#ifndef FUSION_AUTODIFF_GRAD_SLOT_HANDLE_H
+#define FUSION_AUTODIFF_GRAD_SLOT_HANDLE_H
 
 #include <memory>
 
@@ -101,4 +101,4 @@ template <typename T> struct LeafGradBinding {
    }
 };
 
-#endif // FUSION_AUTODIFF_GRAD_SLOT_HANDLE_HPP
+#endif // FUSION_AUTODIFF_GRAD_SLOT_HANDLE_H

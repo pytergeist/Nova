@@ -1,5 +1,5 @@
-#ifndef BIND_TENSOR_HPP
-#define BIND_TENSOR_HPP
+#ifndef BIND_TENSOR_H
+#define BIND_TENSOR_H
 
 #include <numeric>
 #include <pybind11/operators.h>
@@ -238,4 +238,4 @@ template <typename T> void bind_tensor(py::module_ &m, const char *name) {
        .def("rank", &PyT::rank);
 }
 
-#endif // BIND_TENSOR_HPP
+#endif // BIND_TENSOR_H

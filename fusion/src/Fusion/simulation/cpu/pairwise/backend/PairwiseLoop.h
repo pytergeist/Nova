@@ -1,5 +1,5 @@
-#ifndef FUSION_PHYSICS_CPU_PAIRWISE_LOOP_HPP
-#define FUSION_PHYSICS_CPU_PAIRWISE_LOOP_HPP
+#ifndef FUSION_PHYSICS_CPU_PAIRWISE_LOOP_H
+#define FUSION_PHYSICS_CPU_PAIRWISE_LOOP_H
 
 #include <cstddef>
 #include <cstdint>
@@ -70,4 +70,4 @@ void block_crs_traverse(const ParticleT &particles, const PairBlockedCRS &crs,
 
 } // namespace pairwise
 
-#endif // FUSION_PHYSICS_CPU_PAIRWISE_LOOP_HPP
+#endif // FUSION_PHYSICS_CPU_PAIRWISE_LOOP_H

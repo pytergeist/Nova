@@ -1,5 +1,5 @@
-#ifndef POW_HPP
-#define POW_HPP
+#ifndef POW_H
+#define POW_H
 
 #include <string_view>
 #include <vector>
@@ -51,4 +51,4 @@ template <typename T> struct Pow {
    }
 };
 
-#endif // POW_HPP
+#endif // POW_H

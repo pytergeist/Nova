@@ -1,5 +1,5 @@
-#ifndef FUSION_AUTODIFF_AUTODIFF_CONTEXT_HPP
-#define FUSION_AUTODIFF_AUTODIFF_CONTEXT_HPP
+#ifndef FUSION_AUTODIFF_AUTODIFF_CONTEXT_H
+#define FUSION_AUTODIFF_AUTODIFF_CONTEXT_H
 
 #include <vector>
 
@@ -128,4 +128,4 @@ template <typename T> struct EngineScope {
    bool active_{false};
 };
 
-#endif // FUSION_AUTODIFF_AUTODIFF_CONTEXT_HPP
+#endif // FUSION_AUTODIFF_AUTODIFF_CONTEXT_H

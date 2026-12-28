@@ -1,5 +1,5 @@
-#ifndef FUSION_AUTODIFF_AD_FACTORY_HPP
-#define FUSION_AUTODIFF_AD_FACTORY_HPP
+#ifndef FUSION_AUTODIFF_AD_FACTORY_H
+#define FUSION_AUTODIFF_AD_FACTORY_H
 
 #include <cstddef>
 #include <cstdint>
@@ -85,4 +85,4 @@ using fusion::factory::ad_ones_like;
 using fusion::factory::ad_zeros;
 using fusion::factory::ad_zeros_like;
 
-#endif // FUSION_AUTODIFF_AD_FACTORY_HPP
+#endif // FUSION_AUTODIFF_AD_FACTORY_H

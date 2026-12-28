@@ -1,5 +1,5 @@
-#ifndef SORT_HPP
-#define SORT_HPP
+#ifndef SORT_H
+#define SORT_H
 
 #include <queue>
 #include <vector>
@@ -76,4 +76,4 @@ template <typename T> class Sort {
    std::size_t numNodes_;
 };
 
-#endif // SORT_HPP
+#endif // SORT_H

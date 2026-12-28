@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_BLAS_TAGS_HPP
-#define FUSION_CPU_BLAS_TAGS_HPP
+#ifndef FUSION_CPU_BLAS_TAGS_H
+#define FUSION_CPU_BLAS_TAGS_H
 
 #include <cstddef>
 

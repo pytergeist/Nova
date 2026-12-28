@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_VEC_FALLBACK_HPP
-#define FUSION_CPU_VEC_FALLBACK_HPP
+#ifndef FUSION_CPU_VEC_FALLBACK_H
+#define FUSION_CPU_VEC_FALLBACK_H
 
 #include <cmath>
 #include <cstddef>
@@ -161,4 +161,4 @@ void maximum_contiguous_scalar(T *__restrict dst, const T *__restrict a,
 
 } // namespace simd
 
-#endif // FUSION_CPU_VEC_FALLBACK_HPP
+#endif // FUSION_CPU_VEC_FALLBACK_H

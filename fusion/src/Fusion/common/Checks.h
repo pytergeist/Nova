@@ -1,5 +1,5 @@
-#ifndef CHECKS_HPP
-#define CHECKS_HPP
+#ifndef CHECKS_H
+#define CHECKS_H
 
 #include <source_location>
 #include <sstream>
@@ -89,4 +89,4 @@ using detail::allow_scalar_binary;
 using detail::bounds_check;
 } // namespace fusion
 
-#endif // CHECKS_HPP
+#endif // CHECKS_H

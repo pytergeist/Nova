@@ -1,5 +1,5 @@
-#ifndef BIND_FACTORY_HPP
-#define BIND_FACTORY_HPP
+#ifndef BIND_FACTORY_H
+#define BIND_FACTORY_H
 
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -52,4 +52,4 @@ template <typename T> void bind_factory(py::module_ &m, const char *name) {
        py::arg("other"));
 }
 
-#endif // BIND_FACTORY_HPP
+#endif // BIND_FACTORY_H

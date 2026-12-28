@@ -1,5 +1,5 @@
-#ifndef FUSION_PHYSICS_CPU_PAIRWISE_LOOP_HPP
-#define FUSION_PHYSICS_CPU_PAIRWISE_LOOP_HPP
+#ifndef FUSION_KERNELS_SIMD_BACKEND_TOPO_VEC_LOOP_H
+#define FUSION_KERNELS_SIMD_BACKEND_TOPO_VEC_LOOP_H
 
 #include <cstddef>
 #include <cstdint>
@@ -69,4 +69,4 @@ void block_crs_traverse(const ParticleT &particles, const PairBlockedCRS &crs,
 }
 
 } // namespace simd::topo::detail
-#endif // FUSION_PHYSICS_CPU_PAIRWISE_LOOP_HPP
+#endif // FUSION_KERNELS_SIMD_BACKEND_TOPO_VEC_LOOP_H

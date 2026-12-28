@@ -1,5 +1,5 @@
-#ifndef RECIPROCAL_HPP
-#define RECIPROCAL_HPP
+#ifndef RECIPROCAL_H
+#define RECIPROCAL_H
 
 #include <string_view>
 #include <vector>
@@ -42,4 +42,4 @@ template <typename T> struct Reciprocal {
    }
 };
 
-#endif // RECIPROCAL_HPP
+#endif // RECIPROCAL_H

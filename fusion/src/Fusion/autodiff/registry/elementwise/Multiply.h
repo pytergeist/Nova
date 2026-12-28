@@ -1,5 +1,5 @@
-#ifndef MULTIPLY_HPP
-#define MULTIPLY_HPP
+#ifndef MULTIPLY_H
+#define MULTIPLY_H
 
 #include <string_view>
 
@@ -50,4 +50,4 @@ template <typename T> struct Multiply {
    }
 };
 
-#endif // MULTIPLY_HPP
+#endif // MULTIPLY_H

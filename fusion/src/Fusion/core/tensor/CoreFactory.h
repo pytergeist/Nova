@@ -1,5 +1,5 @@
-#ifndef FUSION_CORE_TENSOR_CORE_FACTORY_HPP
-#define FUSION_CORE_TENSOR_CORE_FACTORY_HPP
+#ifndef FUSION_CORE_TENSOR_CORE_FACTORY_H
+#define FUSION_CORE_TENSOR_CORE_FACTORY_H
 
 // Factories for Tensor / DenseTensor / SoA / AoSoA (no autodiff). Split out of
 // TensorFactory.h so autodiff internals can use them without including
@@ -196,4 +196,4 @@ using fusion::factory::zeros;
 using fusion::factory::zeros_like;
 using fusion::factory::zeros_like_raw;
 
-#endif // FUSION_CORE_TENSOR_CORE_FACTORY_HPP
+#endif // FUSION_CORE_TENSOR_CORE_FACTORY_H

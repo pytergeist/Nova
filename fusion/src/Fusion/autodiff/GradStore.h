@@ -1,5 +1,5 @@
-#ifndef FUSION_AUTODIFF_GRAD_STORE_HPP
-#define FUSION_AUTODIFF_GRAD_STORE_HPP
+#ifndef FUSION_AUTODIFF_GRAD_STORE_H
+#define FUSION_AUTODIFF_GRAD_STORE_H
 
 #include <vector>
 
@@ -132,4 +132,4 @@ template <typename T> class AutodiffRunTime {
 };
 
 
-#endif // FUSION_AUTODIFF_GRAD_STORE_HPP
+#endif // FUSION_AUTODIFF_GRAD_STORE_H

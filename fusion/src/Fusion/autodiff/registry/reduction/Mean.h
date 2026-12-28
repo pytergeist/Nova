@@ -1,5 +1,5 @@
-#ifndef MEAN_HPP
-#define MEAN_HPP
+#ifndef MEAN_H
+#define MEAN_H
 
 #include <string_view>
 #include <vector>
@@ -53,4 +53,4 @@ template <typename T> struct Mean {
    }
 };
 
-#endif // MEAN_HPP
+#endif // MEAN_H

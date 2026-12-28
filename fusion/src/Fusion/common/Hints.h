@@ -1,5 +1,5 @@
-#ifndef HINTS_HPP
-#define HINTS_HPP
+#ifndef HINTS_H
+#define HINTS_H
 
 #include <cstddef>
 
@@ -26,4 +26,4 @@ template <typename T, std::size_t Align> inline T *assume_aligned(T *ptr) {
 
 } // namespace fusion::detail
 
-#endif // HINTS_HPP
+#endif // HINTS_H

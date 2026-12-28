@@ -1,5 +1,5 @@
-#ifndef DISPATCH_HPP
-#define DISPATCH_HPP
+#ifndef DISPATCH_H
+#define DISPATCH_H
 
 #include <memory>
 
@@ -150,4 +150,4 @@ ADTensor<T> binary(const ADTensor<T> &x, const ADTensor<T> &y,
 
 } // namespace autodiff
 
-#endif // DISPATCH_HPP
+#endif // DISPATCH_H

@@ -1,5 +1,5 @@
-#ifndef AUTODIFF_BRIDGE_HPP
-#define AUTODIFF_BRIDGE_HPP
+#ifndef AUTODIFF_BRIDGE_H
+#define AUTODIFF_BRIDGE_H
 
 #include "AutodiffContext.h"
 #include "AutodiffMode.h"
@@ -13,4 +13,4 @@ template <typename T> void set_autodiff_enabled(bool on) {
    AutodiffContext<T>::set(on ? &kDefaultEngine : nullptr);
 }
 
-#endif // AUTODIFF_BRIDGE_HPP
+#endif // AUTODIFF_BRIDGE_H

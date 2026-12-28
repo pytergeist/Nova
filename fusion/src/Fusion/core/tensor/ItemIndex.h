@@ -1,5 +1,5 @@
-#ifndef FUSION_CORE_TENSOR_ITEM_INDEX_HPP
-#define FUSION_CORE_TENSOR_ITEM_INDEX_HPP
+#ifndef FUSION_CORE_TENSOR_ITEM_INDEX_H
+#define FUSION_CORE_TENSOR_ITEM_INDEX_H
 
 #include <cstddef>
 #include <cstdint>
@@ -10,4 +10,4 @@ struct ItemIndex {
    std::uint64_t item;
 };
 
-#endif // FUSION_CORE_TENSOR_ITEM_INDEX_HPP
+#endif // FUSION_CORE_TENSOR_ITEM_INDEX_H

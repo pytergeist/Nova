@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_BLAS_GEMM_HPP
-#define FUSION_CPU_BLAS_GEMM_HPP
+#ifndef FUSION_CPU_BLAS_GEMM_H
+#define FUSION_CPU_BLAS_GEMM_H
 
 #include <cstddef>
 #include <type_traits>
@@ -31,4 +31,4 @@ inline void batched_gemm_rowmajor_nn(const T *baseA, const T *baseB, T *baseC,
 
 } // namespace fusion::blas
 
-#endif // FUSION_CPU_BLAS_GEMM_HPP
+#endif // FUSION_CPU_BLAS_GEMM_H

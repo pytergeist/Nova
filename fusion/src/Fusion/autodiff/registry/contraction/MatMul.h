@@ -1,5 +1,5 @@
-#ifndef MATMUL_HPP
-#define MATMUL_HPP
+#ifndef MATMUL_H
+#define MATMUL_H
 
 #include <string_view>
 #include <vector>
@@ -62,4 +62,4 @@ template <typename T> struct MatMul {
    }
 };
 
-#endif // MATMUL_HPP
+#endif // MATMUL_H

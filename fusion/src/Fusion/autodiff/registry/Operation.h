@@ -1,5 +1,5 @@
-#ifndef OPERATION_HPP
-#define OPERATION_HPP
+#ifndef OPERATION_H
+#define OPERATION_H
 
 #include <any>
 #include <string>
@@ -72,4 +72,4 @@ template <typename T, class Op> class Operation {
    Op op_;
 };
 
-#endif // OPERATION_HPP
+#endif // OPERATION_H

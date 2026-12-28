@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_SIMD_TRAITS_HPP
-#define FUSION_CPU_SIMD_TRAITS_HPP
+#ifndef FUSION_CPU_SIMD_TRAITS_H
+#define FUSION_CPU_SIMD_TRAITS_H
 
 #include <cstddef>
 
@@ -198,4 +198,4 @@ template <typename T> struct simd_traits<ReciprocalSIMD, T> {
    }
 };
 
-#endif // FUSION_CPU_SIMD_TRAITS_HPP
+#endif // FUSION_CPU_SIMD_TRAITS_H

@@ -1,5 +1,5 @@
-#ifndef SQRT_HPP
-#define SQRT_HPP
+#ifndef SQRT_H
+#define SQRT_H
 
 #include <string_view>
 #include <vector>
@@ -45,4 +45,4 @@ template <typename T> struct Sqrt {
    }
 };
 
-#endif // SQRT_HPP
+#endif // SQRT_H

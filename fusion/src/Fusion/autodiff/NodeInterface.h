@@ -1,5 +1,5 @@
-#ifndef INODE_HPP
-#define INODE_HPP
+#ifndef INODE_H
+#define INODE_H
 
 #include <memory>
 #include <utility>
@@ -169,4 +169,4 @@ template <typename T> class INode {
    std::unique_ptr<NodeConcept> self_;
 };
 
-#endif // INODE_HPP
+#endif // INODE_H

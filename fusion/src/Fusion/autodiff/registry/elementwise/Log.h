@@ -1,5 +1,5 @@
-#ifndef LOG_HPP
-#define LOG_HPP
+#ifndef LOG_H
+#define LOG_H
 
 #include <string_view>
 #include <vector>
@@ -45,4 +45,4 @@ template <typename T> struct Log {
    }
 };
 
-#endif // LOG_HPP
+#endif // LOG_H

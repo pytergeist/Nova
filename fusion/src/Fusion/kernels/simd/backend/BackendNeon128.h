@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_NEON128_BACKEND_HPP
-#define FUSION_CPU_NEON128_BACKEND_HPP
+#ifndef FUSION_CPU_NEON128_BACKEND_H
+#define FUSION_CPU_NEON128_BACKEND_H
 
 #include <array>
 #include <cstddef>
@@ -99,4 +99,4 @@ template <> struct Neon128<float> {
    }
 };
 
-#endif // FUSION_CPU_NEON128_BACKEND_HPP
+#endif // FUSION_CPU_NEON128_BACKEND_H

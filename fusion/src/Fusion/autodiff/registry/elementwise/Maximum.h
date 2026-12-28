@@ -1,5 +1,5 @@
-#ifndef MAXIMUM_HPP
-#define MAXIMUM_HPP
+#ifndef MAXIMUM_H
+#define MAXIMUM_H
 
 #include <string_view>
 #include <vector>
@@ -51,4 +51,4 @@ template <typename T> struct Maximum {
    }
 };
 
-#endif // MAXIMUM_HPP
+#endif // MAXIMUM_H

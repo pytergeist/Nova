@@ -1,5 +1,5 @@
-#ifndef FUSION_STORAGE_AOSOA_TENSOR_HPP
-#define FUSION_STORAGE_AOSOA_TENSOR_HPP
+#ifndef FUSION_STORAGE_AOSOA_TENSOR_H
+#define FUSION_STORAGE_AOSOA_TENSOR_H
 
 #include <cstddef>
 #include <span>
@@ -170,4 +170,4 @@ template <typename T> class AoSoATensor {
    }
 };
 
-#endif // FUSION_STORAGE_AOSOA_TENSOR_HPP
+#endif // FUSION_STORAGE_AOSOA_TENSOR_H

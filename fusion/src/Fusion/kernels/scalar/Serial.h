@@ -1,5 +1,5 @@
-#ifndef SERIAL_HPP
-#define SERIAL_HPP
+#ifndef SERIAL_H
+#define SERIAL_H
 
 #include <cmath>
 #include <numeric>
@@ -179,4 +179,4 @@ std::vector<T> diagonal2D(const DenseTensor<T> &a,
 
 } // namespace serial
 
-#endif // SERIAL_HPP
+#endif // SERIAL_H

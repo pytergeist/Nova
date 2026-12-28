@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_BLAS_TRAITS_HPP
-#define FUSION_CPU_BLAS_TRAITS_HPP
+#ifndef FUSION_CPU_BLAS_TRAITS_H
+#define FUSION_CPU_BLAS_TRAITS_H
 
 #include <iostream>
 #include <type_traits>
@@ -77,4 +77,4 @@ template <typename T> struct blas_traits<BatchedGemmBLAS, T> {
 
 } // namespace fusion::blas
 
-#endif // FUSION_CPU_BLAS_TRAITS_HPP
+#endif // FUSION_CPU_BLAS_TRAITS_H

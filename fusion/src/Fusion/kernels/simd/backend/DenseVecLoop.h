@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_VEC_LOOP_HPP
-#define FUSION_CPU_VEC_LOOP_HPP
+#ifndef FUSION_CPU_VEC_LOOP_H
+#define FUSION_CPU_VEC_LOOP_H
 
 #include <cstddef>
 
@@ -201,4 +201,4 @@ void reduce_contiguous_apply(T *__restrict dst, const T *__restrict a,
 
 
 
-#endif // FUSION_CPU_VEC_LOOP_HPP
+#endif // FUSION_CPU_VEC_LOOP_H

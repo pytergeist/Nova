@@ -1,5 +1,5 @@
-#ifndef FUSION_CORE_ITER_DENSE_ITER_HPP
-#define FUSION_CORE_ITER_DENSE_ITER_HPP
+#ifndef FUSION_CORE_ITER_DENSE_ITER_H
+#define FUSION_CORE_ITER_DENSE_ITER_H
 
 #include <array>
 #include <cstddef>
@@ -160,4 +160,4 @@ void for_each_outer_then_inner(const DenseIterPlanView &view,
 
 } // namespace fusion::dense::iter
 
-#endif // FUSION_CORE_ITER_DENSE_ITER_HPP
+#endif // FUSION_CORE_ITER_DENSE_ITER_H

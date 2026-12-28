@@ -1,5 +1,5 @@
-#ifndef DEVICE_HPP
-#define DEVICE_HPP
+#ifndef DEVICE_H
+#define DEVICE_H
 
 #include <cstdint>
 
@@ -45,4 +45,4 @@ struct Device final {
    }
 };
 
-#endif // DEVICE_HPP
+#endif // DEVICE_H

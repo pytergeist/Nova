@@ -1,5 +1,5 @@
-#ifndef EXP_HPP
-#define EXP_HPP
+#ifndef EXP_H
+#define EXP_H
 
 #include <string_view>
 #include <vector>
@@ -45,4 +45,4 @@ template <typename T> struct Exp {
    }
 };
 
-#endif // EXP_HPP
+#endif // EXP_H

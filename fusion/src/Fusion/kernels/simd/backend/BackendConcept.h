@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_BACKEND_CONCEPT_HPP
-#define FUSION_CPU_BACKEND_CONCEPT_HPP
+#ifndef FUSION_CPU_BACKEND_CONCEPT_H
+#define FUSION_CPU_BACKEND_CONCEPT_H
 
 #include <concepts>
 #include <cstddef>
@@ -71,4 +71,4 @@ concept BackendConcept =
     BackendCore<B> && BackendLoadStore<B> && BackendComparison<B> &&
     BackendArithmetic<B> && BackendTranscendental<B> && BackendReduction<B>;
 
-#endif // FUSION_CPU_BACKEND_CONCEPT_HPP
+#endif // FUSION_CPU_BACKEND_CONCEPT_H

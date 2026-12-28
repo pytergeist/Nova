@@ -1,5 +1,5 @@
-#ifndef AUTODIFF_MODE_HPP
-#define AUTODIFF_MODE_HPP
+#ifndef AUTODIFF_MODE_H
+#define AUTODIFF_MODE_H
 
 #include "AutodiffContext.h"
 #include "GradStore.h"
@@ -43,4 +43,4 @@ bool should_trace(const ADTensor<T> &x, const ADTensor<T> &y) {
 
 } // namespace autodiff
 
-#endif // AUTODIFF_MODE_HPP
+#endif // AUTODIFF_MODE_H

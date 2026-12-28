@@ -1,5 +1,5 @@
-#ifndef FUSION_COMMON_BYTE_CAST_HPP
-#define FUSION_COMMON_BYTE_CAST_HPP
+#ifndef FUSION_COMMON_BYTE_CAST_H
+#define FUSION_COMMON_BYTE_CAST_H
 
 #include <cstddef>
 
@@ -29,4 +29,4 @@ template <typename T> const T *from_bytes(const std::byte *ptr) noexcept {
 
 } // namespace fusion
 
-#endif // FUSION_COMMON_BYTE_CAST_HPP
+#endif // FUSION_COMMON_BYTE_CAST_H

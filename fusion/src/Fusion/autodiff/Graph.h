@@ -1,5 +1,5 @@
-#ifndef GRAPH_HPP
-#define GRAPH_HPP
+#ifndef GRAPH_H
+#define GRAPH_H
 
 #include <memory>
 
@@ -157,4 +157,4 @@ template <typename T> class Graph {
    }
 };
 
-#endif // GRAPH_HPP
+#endif // GRAPH_H

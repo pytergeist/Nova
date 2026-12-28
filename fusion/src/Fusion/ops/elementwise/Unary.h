@@ -1,5 +1,5 @@
-#ifndef FUSION_OPS_ALIGNED_UNARY_HPP
-#define FUSION_OPS_ALIGNED_UNARY_HPP
+#ifndef FUSION_OPS_ALIGNED_UNARY_H
+#define FUSION_OPS_ALIGNED_UNARY_H
 
 #include "Fusion/compiler/planning/OpContextBuilders.h"
 #include "Fusion/ops/OperandValidation.h"
@@ -21,4 +21,4 @@ template <typename T> DenseTensor<T> exp(const DenseTensor<T> &x) {
 
 } // namespace fusion::ops::aligned
 
-#endif // FUSION_OPS_ALIGNED_UNARY_HPP
+#endif // FUSION_OPS_ALIGNED_UNARY_H

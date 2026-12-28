@@ -1,5 +1,5 @@
-#ifndef FUSION_CPU_BLAS_FALLBACK_HPP
-#define FUSION_CPU_BLAS_FALLBACK_HPP
+#ifndef FUSION_CPU_BLAS_FALLBACK_H
+#define FUSION_CPU_BLAS_FALLBACK_H
 
 #include <cstddef>
 
@@ -39,4 +39,4 @@ inline void batched_gemm_rowmajor_nn(const T *baseA, const T *baseB, T *baseC,
 
 } // namespace fusion::blas::backend
 
-#endif // FUSION_CPU_BLAS_FALLBACK_HPP
+#endif // FUSION_CPU_BLAS_FALLBACK_H

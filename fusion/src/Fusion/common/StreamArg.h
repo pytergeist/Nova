@@ -1,5 +1,5 @@
-#ifndef FUSION_COMMON_STREAM_ARG_HPP
-#define FUSION_COMMON_STREAM_ARG_HPP
+#ifndef FUSION_COMMON_STREAM_ARG_H
+#define FUSION_COMMON_STREAM_ARG_H
 
 #include <iterator>
 #include <string_view>
@@ -28,4 +28,4 @@ template <typename Arg> decltype(auto) streamable(Arg &&arg) {
 
 } // namespace fusion::detail
 
-#endif // FUSION_COMMON_STREAM_ARG_HPP
+#endif // FUSION_COMMON_STREAM_ARG_H

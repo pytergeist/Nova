@@ -1,5 +1,5 @@
-#ifndef FUSION_CORE_ITER_TOPO_ITER_HPP
-#define FUSION_CORE_ITER_TOPO_ITER_HPP
+#ifndef FUSION_CORE_ITER_TOPO_ITER_H
+#define FUSION_CORE_ITER_TOPO_ITER_H
 
 #include <cstddef>
 
@@ -56,4 +56,4 @@ void gather_index_tag(const GatherIndexMeta<T, ParticlesT> &meta,
 
 } // namespace fusion::topo::iter
 
-#endif // FUSION_CORE_ITER_TOPO_ITER_HPP
+#endif // FUSION_CORE_ITER_TOPO_ITER_H

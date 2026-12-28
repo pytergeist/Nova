@@ -1,5 +1,5 @@
-#ifndef DIVIDE_HPP
-#define DIVIDE_HPP
+#ifndef DIVIDE_H
+#define DIVIDE_H
 
 #include <string_view>
 #include <vector>
@@ -51,4 +51,4 @@ template <typename T> struct Divide {
    }
 };
 
-#endif // DIVIDE_HPP
+#endif // DIVIDE_H

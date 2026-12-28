@@ -1,5 +1,5 @@
-#ifndef FUSION_OPS_ALIGNED_COMPARISON_HPP
-#define FUSION_OPS_ALIGNED_COMPARISON_HPP
+#ifndef FUSION_OPS_ALIGNED_COMPARISON_H
+#define FUSION_OPS_ALIGNED_COMPARISON_H
 
 #include <string_view>
 #include <vector>
@@ -28,4 +28,4 @@ DenseTensor<T> maximum(const DenseTensor<T> &x, const DenseTensor<T> &y) {
 
 } // namespace fusion::ops::aligned
 
-#endif // FUSION_OPS_ALIGNED_COMPARISON_HPP
+#endif // FUSION_OPS_ALIGNED_COMPARISON_H

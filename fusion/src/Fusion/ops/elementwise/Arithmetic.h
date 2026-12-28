@@ -1,5 +1,5 @@
-#ifndef FUSION_OPS_ALIGNED_ARITHMETIC_HPP
-#define FUSION_OPS_ALIGNED_ARITHMETIC_HPP
+#ifndef FUSION_OPS_ALIGNED_ARITHMETIC_H
+#define FUSION_OPS_ALIGNED_ARITHMETIC_H
 
 #include <string_view>
 
@@ -59,4 +59,4 @@ void sub_inplace(DenseTensor<T> &x, const DenseTensor<T> &y) {
 
 } // namespace fusion::ops::aligned
 
-#endif // FUSION_OPS_ALIGNED_ARITHMETIC_HPP
+#endif // FUSION_OPS_ALIGNED_ARITHMETIC_H

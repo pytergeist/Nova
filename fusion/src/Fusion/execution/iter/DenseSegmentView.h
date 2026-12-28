@@ -1,5 +1,5 @@
-#ifndef FUSION_CORE_ITER_DENSE_SEGMENT_VIEW_HPP
-#define FUSION_CORE_ITER_DENSE_SEGMENT_VIEW_HPP
+#ifndef FUSION_CORE_ITER_DENSE_SEGMENT_VIEW_H
+#define FUSION_CORE_ITER_DENSE_SEGMENT_VIEW_H
 
 #include <array>
 #include <cstddef>
@@ -78,4 +78,4 @@ struct DenseSegmentView {
 
 } // namespace fusion::dense::iter
 
-#endif // FUSION_CORE_ITER_DENSE_SEGMENT_VIEW_HPP
+#endif // FUSION_CORE_ITER_DENSE_SEGMENT_VIEW_H

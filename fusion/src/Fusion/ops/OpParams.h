@@ -1,5 +1,5 @@
-#ifndef OP_PARAMS_HPP
-#define OP_PARAMS_HPP
+#ifndef OP_PARAMS_H
+#define OP_PARAMS_H
 
 #include <cstddef>
 
@@ -13,4 +13,4 @@ struct ReductionParam {
    bool keepdim{};
 };
 
-#endif // OP_PARAMS_HPP
+#endif // OP_PARAMS_H

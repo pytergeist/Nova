@@ -1,5 +1,5 @@
-#ifndef FUSION_STORAGE_SOA_TENSOR_HPP
-#define FUSION_STORAGE_SOA_TENSOR_HPP
+#ifndef FUSION_STORAGE_SOA_TENSOR_H
+#define FUSION_STORAGE_SOA_TENSOR_H
 
 #include <span>
 
@@ -112,4 +112,4 @@ template <typename T> class SoATensor {
    }
 };
 
-#endif // FUSION_STORAGE_SOA_TENSOR_HPP
+#endif // FUSION_STORAGE_SOA_TENSOR_H

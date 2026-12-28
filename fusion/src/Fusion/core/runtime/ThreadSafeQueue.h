@@ -1,5 +1,5 @@
-#ifndef THREAD_SAFE_QUEUE_HPP
-#define THREAD_SAFE_QUEUE_HPP
+#ifndef THREAD_SAFE_QUEUE_H
+#define THREAD_SAFE_QUEUE_H
 
 #include <condition_variable>
 #include <mutex>
@@ -60,4 +60,4 @@ template <typename T> class ThreadSafeQueue {
    }
 };
 
-#endif // THREAD_SAFE_QUEUE_HPP
+#endif // THREAD_SAFE_QUEUE_H

@@ -1,5 +1,5 @@
-#ifndef FUSION_OPS_ALIGNED_GEMM_HPP
-#define FUSION_OPS_ALIGNED_GEMM_HPP
+#ifndef FUSION_OPS_ALIGNED_GEMM_H
+#define FUSION_OPS_ALIGNED_GEMM_H
 
 #include "ContractionOp.h"
 
@@ -60,4 +60,4 @@ DenseTensor<T> swapaxes(const DenseTensor<T> &x, const int axis1,
 
 } // namespace fusion::ops::contraction
 
-#endif // FUSION_OPS_ALIGNED_GEMM_HPP
+#endif // FUSION_OPS_ALIGNED_GEMM_H
