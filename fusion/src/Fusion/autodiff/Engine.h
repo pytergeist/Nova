@@ -172,41 +172,50 @@ template <typename T> class Engine {
 
    bool has_value(const ValueID vid) const {
       return val_buff_.contains(vid) &&
-             graph_knows(vid) &&
+             graph_.contains_value(vid) &&
              val_buff_.at(vid).is_initialised();
    }
 
    void dump_graph(std::ostream &os) const {
-      for (size_t i = 0; i < graph_.nodes().size(); ++i) {
-         const INode<T> &n = graph_.get_node(NodeID{static_cast<int32_t>(i)});
-         os << "Node " << i << " [" << n.name() << "]\n";
+      for (const NodeID nid : graph_.node_ids()) {
+         const INode<T> &node = graph_.get_node(nid);
+         os << "Node " << nid.idx
+            << " [" << node.name() << "]\n";
       }
 
-      const size_t n = std::min(grad_buff_.size(), graph_.produced_by().size());
-      for (size_t i = 0; i < n; ++i) {
-         const INode<T> &prod = graph_.get_produced_by(i);
-         NodeID nid = prod.nid;
-         if (nid.is_valid() && static_cast<size_t>(nid.idx) < graph_.nodes().size()) {
-            os << "Node idx: " << nid.idx
-               << " Node Op: " << graph_.get_node(nid).name() << " ";
-            if (val_buff_[i].empty()) {
-               os << "[no val]\n";
-            } else {
-               std::cout << "Node Val: ";
-               for (size_t j = 0; j < val_buff_[i].size(); ++j) {
-                  os << val_buff_[i][j] << " ";
-               }
-            }
-            if (grad_buff_[i].empty()) {
-               os << "[no grad]\n";
-            } else {
-               std::cout << "Node Grad: ";
-               for (size_t j = 0; j < grad_buff_[i].size(); ++j) {
-                  os << grad_buff_[i][j] << " ";
-               }
-               os << "\n";
-            }
+      const auto n = graph_.produced_by().size();
+
+      for (std::size_t i = 0; i < n; ++i) {
+         const ValueID vid{static_cast<std::int64_t>(i)};
+         const NodeID nid = graph_.get_produced_by(vid).nid;
+
+         if (!graph_.contains_node(nid)) {
+            continue;
          }
+
+         os << "Node idx: " << nid.idx
+            << " Node Op: " << graph_.get_node(nid).name()
+            << "\n";
+
+         if (val_buff_.contains(vid) &&
+             val_buff_.at(vid).is_initialised()) {
+            os << "Node Val: ";
+
+            for (const auto &v : val_buff_.at(vid)) {
+               os << v << " ";
+            }
+            os << "\n";
+             }
+
+         if (grad_buff_.contains(vid) &&
+             grad_buff_.at(vid).is_initialised()) {
+            os << "Node Grad: ";
+
+            for (const auto &g : grad_buff_.at(vid)) {
+               os << g << " ";
+            }
+            os << "\n";
+             }
       }
    }
 
@@ -247,8 +256,8 @@ template <typename T> class Engine {
 
       static_cast<void>(seed);
 
-      for (auto &it : std::views::reverse(order)) {
-         INode<T> &n = graph_.get_node(NodeID{it.idx});
+      for (auto &nid : std::views::reverse(order)) {
+         INode<T> &n = graph_.get_node(nid);
          FUSION_CHECK(n.has_outputs(), "node has no outputs in backward()");
          AutodiffMeta<T> grad_in;
          for (size_t i = 0; i < n.num_outputs(); ++i) {
@@ -264,10 +273,6 @@ template <typename T> class Engine {
                       "backward arity mismatch");
          accum_input_grads(n, grad_out);
       }
-   }
-
-   bool graph_knows(ValueID vid) const noexcept {
-      return static_cast<size_t>(vid.idx) < graph_.produced_by().size();
    }
 
    bool value_requires_grad(ValueID vid) const noexcept {
@@ -356,9 +361,7 @@ template <typename T> class Engine {
    }
 
    std::vector<NodeID> topo_sort_for_backward() {
-      Sort<T> sort_(graph_.nodes().size());
-      return sort_.topological_sort(graph_.nodes(), graph_.produced_by(),
-                                    graph_.consumed_by(), graph_.node_ids());
+      return Sort<T>::topological_sort(graph_);
    }
 
    AutodiffMeta<T> init_seed_grad(ValueID vid) {

@@ -5,7 +5,7 @@
 #include "Fusion/autodiff/Graph.h"
 
 TEST_F(GraphTest, default_constructed_graph_is_empty) {
-   EXPECT_TRUE(h.graph.nodes().empty());
+   EXPECT_TRUE(h.graph.empty_nodes());
    EXPECT_TRUE(h.graph.node_ids().empty());
    EXPECT_TRUE(h.graph.produced_by().empty());
    EXPECT_TRUE(h.graph.consumed_by().empty());
@@ -44,7 +44,7 @@ TEST_F(GraphTest, new_input_value_resizes_produced_by_table) {
    const ValueID vid0 = h.new_input_value();
    const ValueID vid1 = h.new_input_value();
 
-   const std::vector<ProducerInfo> produced_by = h.graph.produced_by();
+   const IDTable<ValueID, ProducerInfo> produced_by = h.graph.produced_by();
    ASSERT_GE(produced_by.size(), 2);
 
    EXPECT_LT(static_cast<size_t>(vid0.idx), produced_by.size());
@@ -153,7 +153,7 @@ TEST_F(GraphTest, add_edge_stores_valid_edge) {
 TEST_F(GraphTest, build_node_adds_node_to_storage) {
    const NodeID nid = h.build_node<Operation<float, TestUnaryOp<float>>>();
 
-   ASSERT_EQ(h.graph.nodes().size(), 1);
+   ASSERT_EQ(h.graph.node_count(), 1);
    ASSERT_EQ(h.graph.node_ids().size(), 1);
    EXPECT_EQ(h.graph.node_ids().at(0), nid);
 }

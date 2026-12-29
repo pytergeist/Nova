@@ -126,6 +126,14 @@ public:
       }
    }
 
+   template <typename... Args>
+   reference emplace_back(Args&&... args) {
+      return storage_.emplace_back(std::forward<Args>(args)...);
+   }
+
+   reference back() {return storage_.back();}
+   const_reference back() const {return storage_.back();}
+
    auto begin() noexcept { return storage_.begin(); }
    auto end() noexcept { return storage_.end(); }
 
