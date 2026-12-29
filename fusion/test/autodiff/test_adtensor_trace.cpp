@@ -21,7 +21,7 @@ TEST(ADTensorTraceTest, ensure_vid_inside_active_context_registers_value) {
    scope.enter();
    ADTensor<float> x = test_builders::ad_square_inputs(true);
    EXPECT_TRUE(AutodiffContext<float>::has());
-   EXPECT_EQ(x.vid(), -1);
+   EXPECT_EQ(x.vid(), ValueID{-1});
    x.ensure_vid();
    EXPECT_TRUE(x.has_vid());
 }
@@ -33,7 +33,7 @@ TEST(ADTensorTraceTest,
    scope.enter();
    ADTensor<float> x = test_builders::ad_square_inputs(true);
    EXPECT_TRUE(AutodiffContext<float>::has());
-   EXPECT_EQ(x.vid(), -1);
+   EXPECT_EQ(x.vid(), ValueID{-1});
    x.ensure_vid();
    EXPECT_EQ(x.vid(), ValueID{0});
    x.ensure_vid();
@@ -46,7 +46,7 @@ TEST(ADTensorTraceTest, ensure_vid_inside_active_context_sets_has_vid_true) {
    scope.enter();
    ADTensor<float> x = test_builders::ad_square_inputs(true);
    EXPECT_TRUE(AutodiffContext<float>::has());
-   EXPECT_EQ(x.vid(), -1);
+   EXPECT_EQ(x.vid(), ValueID{-1});
    x.ensure_vid();
    EXPECT_TRUE(x.has_vid());
 }
@@ -57,7 +57,7 @@ TEST(ADTensorTraceTest, backward_on_leaf_tensor_exposes_seed_gradient) {
    scope.enter();
    ADTensor<float> x = test_builders::ad_square_inputs(true);
    EXPECT_TRUE(AutodiffContext<float>::has());
-   EXPECT_EQ(x.vid(), -1);
+   EXPECT_EQ(x.vid(), ValueID{-1});
    x.ensure_vid();
    x.backward();
    EXPECT_TRUE(x.grad().has_value());

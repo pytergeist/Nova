@@ -21,7 +21,7 @@ template <typename T> class Sort {
          auto inp = nodes.at(i).inputs();
          // inspect O(?) for this impl
          for (size_t j = 0; j < inp.size(); j++) {
-            if (produced_by.at(inp.at(j)).nid != kNoNode) {
+            if (produced_by.at(inp.at(j).idx).nid.is_valid()) {
                increment++;
             }
             inDegree.at(i) = increment;
@@ -51,13 +51,13 @@ template <typename T> class Sort {
          const NodeID nid = q.front();
          q.pop();
          result.push_back(nid);
-         auto outputs = nodes.at(nid).outputs();
+         auto outputs = nodes.at(nid.idx).outputs();
          for (std::size_t j = 0; j < outputs.size(); ++j) {
             const std::vector<ConsumerInfo> &children =
-                consumed_by.at(outputs.at(j));
+                consumed_by.at(outputs.at(j).idx);
             for (auto k : children) {
-               in_degree.at(k.nid)--;
-               if (in_degree.at(k.nid) == 0) {
+               --in_degree.at(k.nid.idx);
+               if (in_degree.at(k.nid.idx) == 0) {
                   q.push(k.nid);
                }
             }

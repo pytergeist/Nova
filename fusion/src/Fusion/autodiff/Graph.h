@@ -39,17 +39,17 @@ template <typename T> class Graph {
       return consumed_by_;
    }
 
-   INode<T> &get_node(NodeID id) { return nodes_.at(id); }
+   INode<T> &get_node(NodeID id) { return nodes_.at(id.idx); }
 
-   ProducerInfo get_produced_by(ValueID id) const {
-      return produced_by_.at(id);
+   ProducerInfo get_produced_by(ValueID vid) const {
+      return produced_by_.at(vid.idx);
    }
 
-   std::vector<ConsumerInfo> get_consumed_by(ValueID id) const {
-      return consumed_by_.at(id);
+   std::vector<ConsumerInfo> get_consumed_by(ValueID vid) const {
+      return consumed_by_.at(vid.idx);
    }
-   std::vector<ConsumerInfo> &get_consumed_by(ValueID id) {
-      return consumed_by_.at(id);
+   std::vector<ConsumerInfo> &get_consumed_by(ValueID vid) {
+      return consumed_by_.at(vid.idx);
    }
 
    // Drops every node (and the tensors saved in their contexts) and resets
@@ -89,26 +89,26 @@ template <typename T> class Graph {
 
    ValueID new_input_value() {
       ValueID vid{value_counter_++};
-      if (produced_by_.size() <= static_cast<std::size_t>(vid)) {
-         produced_by_.resize(static_cast<std::size_t>(vid) + 1);
+      if (produced_by_.size() <= static_cast<std::size_t>(vid.idx)) {
+         produced_by_.resize(static_cast<std::size_t>(vid.idx) + 1);
       }
-      produced_by_.at(vid) = ProducerInfo{.nid = kNoNode, .out_slot = 0};
+      produced_by_.at(vid.idx) = ProducerInfo{.nid = kNoNode, .out_slot = 0};
       return vid;
    };
 
    ValueID new_intermediate_value() {
       ValueID vid{value_counter_++};
 
-      if (produced_by_.size() <= static_cast<std::size_t>(vid)) {
-         produced_by_.resize(static_cast<std::size_t>(vid) + 1);
+      if (produced_by_.size() <= static_cast<std::size_t>(vid.idx)) {
+         produced_by_.resize(static_cast<std::size_t>(vid.idx) + 1);
       }
-      if (consumed_by_.size() <= static_cast<std::size_t>(vid)) {
-         consumed_by_.resize(static_cast<std::size_t>(vid) + 1);
+      if (consumed_by_.size() <= static_cast<std::size_t>(vid.idx)) {
+         consumed_by_.resize(static_cast<std::size_t>(vid.idx) + 1);
       }
       return vid;
    }
 
-   void add_edge(NodeID src_nid, NodeID dst_nid) {
+   void add_edge(const NodeID src_nid, const NodeID dst_nid) {
       if (src_nid == kNoNode || dst_nid == kNoNode) {
          return;
       }
@@ -121,13 +121,13 @@ template <typename T> class Graph {
          ValueID vid{value_counter_++};
          node.set_output(i, vid);
 
-         if (produced_by_.size() <= static_cast<size_t>(vid)) {
-            produced_by_.resize(static_cast<size_t>(vid) + 1);
+         if (produced_by_.size() <= static_cast<size_t>(vid.idx)) {
+            produced_by_.resize(static_cast<size_t>(vid.idx) + 1);
          }
-         if (consumed_by_.size() <= static_cast<size_t>(vid)) {
-            consumed_by_.resize(static_cast<size_t>(vid) + 1);
+         if (consumed_by_.size() <= static_cast<size_t>(vid.idx)) {
+            consumed_by_.resize(static_cast<size_t>(vid.idx) + 1);
          }
-         produced_by_.at(vid) = ProducerInfo{.nid = nid, .out_slot = i};
+         produced_by_.at(vid.idx) = ProducerInfo{.nid = nid, .out_slot = i};
       }
    }
 
@@ -142,18 +142,18 @@ template <typename T> class Graph {
    }
 
    void append_consumer_table(NodeID dst_nid, ValueID vid, size_t slot) {
-      if (consumed_by_.size() <= static_cast<size_t>(vid)) {
-         consumed_by_.resize(static_cast<size_t>(vid) + 1);
+      if (consumed_by_.size() <= static_cast<size_t>(vid.idx)) {
+         consumed_by_.resize(static_cast<size_t>(vid.idx) + 1);
       }
-      consumed_by_.at(vid).push_back(
+      consumed_by_.at(vid.idx).push_back(
           ConsumerInfo{.nid = dst_nid, .in_slot = slot});
    }
 
    void set_produced_by(ValueID vid, NodeID nid, size_t out_slot) {
-      if (produced_by_.size() <= static_cast<size_t>(vid)) {
-         produced_by_.resize(static_cast<size_t>(vid) + 1);
+      if (produced_by_.size() <= static_cast<size_t>(vid.idx)) {
+         produced_by_.resize(static_cast<size_t>(vid.idx) + 1);
       }
-      produced_by_.at(vid) = ProducerInfo{.nid = nid, .out_slot = out_slot};
+      produced_by_.at(vid.idx) = ProducerInfo{.nid = nid, .out_slot = out_slot};
    }
 };
 

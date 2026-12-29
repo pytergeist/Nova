@@ -47,16 +47,16 @@ TEST_F(GraphTest, new_input_value_resizes_produced_by_table) {
    const std::vector<ProducerInfo> produced_by = h.graph.produced_by();
    ASSERT_GE(produced_by.size(), 2);
 
-   EXPECT_LT(static_cast<size_t>(vid0), produced_by.size());
-   EXPECT_LT(static_cast<size_t>(vid1), produced_by.size());
+   EXPECT_LT(static_cast<size_t>(vid0.idx), produced_by.size());
+   EXPECT_LT(static_cast<size_t>(vid1.idx), produced_by.size());
 }
 
 TEST_F(GraphTest,
        new_intermediate_value_resizes_produced_by_and_consumed_by_tables) {
    const ValueID vid = h.new_intermediate_value();
 
-   EXPECT_LT(static_cast<size_t>(vid), h.graph.produced_by().size());
-   EXPECT_LT(static_cast<size_t>(vid), h.graph.consumed_by().size());
+   EXPECT_LT(static_cast<size_t>(vid.idx), h.graph.produced_by().size());
+   EXPECT_LT(static_cast<size_t>(vid.idx), h.graph.consumed_by().size());
 }
 
 TEST_F(GraphTest,
@@ -106,7 +106,7 @@ TEST_F(GraphTest, append_consumer_table_resizes_consumed_by_if_needed) {
 
    h.append_consumer_table(NodeID{1}, vid, 0);
 
-   ASSERT_GT(h.graph.consumed_by().size(), static_cast<size_t>(vid));
+   ASSERT_GT(h.graph.consumed_by().size(), static_cast<size_t>(vid.idx));
    ASSERT_EQ(h.graph.get_consumed_by(vid).size(), 1);
 }
 
@@ -126,7 +126,7 @@ TEST_F(GraphTest, set_produced_by_resizes_produced_by_if_needed) {
    const NodeID producer_nid{9};
    h.set_produced_by(vid, producer_nid, 0);
 
-   ASSERT_GT(h.graph.produced_by().size(), static_cast<size_t>(vid));
+   ASSERT_GT(h.graph.produced_by().size(), static_cast<size_t>(vid.idx));
 
    const ProducerInfo producer = h.graph.get_produced_by(vid);
    EXPECT_EQ(producer.nid, NodeID{9});
