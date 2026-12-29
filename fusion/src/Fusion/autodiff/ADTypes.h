@@ -18,7 +18,7 @@ template <> struct std::hash<TensorID> {
 };
 
 struct NodeID {
-   std::int64_t idx;
+   std::int64_t idx{-1};
    bool operator==(const NodeID&) const noexcept = default;
    bool is_valid() const noexcept { return idx >= 0; }
    bool is_sentinel() const noexcept { return idx == -1; }

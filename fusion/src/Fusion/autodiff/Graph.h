@@ -51,24 +51,22 @@ template <typename T> class Graph {
       return produced_by_.at(vid);
    }
 
-   std::vector<ConsumerInfo> get_consumed_by(ValueID vid) const {
+   const std::vector<ConsumerInfo> &get_consumed_by(ValueID vid) const {
       return consumed_by_.at(vid);
    }
    std::vector<ConsumerInfo> &get_consumed_by(ValueID vid) {
       return consumed_by_.at(vid);
    }
 
-   bool contains_value(const ValueID vid) const noexcept {
-      return static_cast<size_t>(vid.idx) < produced_by_.size();
+   bool contains_value(ValueID vid) const noexcept {
+      return produced_by_.contains(vid);
    }
 
    bool contains_node(NodeID nid) const noexcept {
       return nodes_.contains(nid);
    }
 
-   bool empty_nodes() const noexcept {
-      return nodes_.empty();
-   }
+   bool empty_nodes() const noexcept { return nodes_.empty(); }
 
    // Drops every node (and the tensors saved in their contexts) and resets
    // id counters, leaving an empty graph.
