@@ -116,7 +116,7 @@ template <typename T> class Engine {
 
    void maybe_mark_leaf(ValueID vid, const bool requires_grad,
                         const GradSlotHandle<T> &existing_grad_handle) {
-      if (graph_.get_produced_by(vid).nid == -1 && requires_grad) {
+      if (graph_.get_produced_by(vid).nid.is_sentinel() && requires_grad) {
          const GradSlotHandle<T> handle =
              !existing_grad_handle.valid_slot()
                  ? GradSlotHandle<T>::allocate(grad_store_)
@@ -127,7 +127,7 @@ template <typename T> class Engine {
 
          const LeafGradBinding<T> binding{.vid = vid, .handle = handle};
          leaf_grad_map_.insert({vid, binding});
-         requires_grad_buff_.at(static_cast<std::size_t>(vid)) = requires_grad;
+         requires_grad_buff_.at(vid) = requires_grad;
       }
    }
 
@@ -157,88 +157,81 @@ template <typename T> class Engine {
    //    return val_buff_.at(vid);
    // }
    Tensor<T> materialise(ValueID vid) {
-      ::fusion::bounds_check(vid, val_buff_.size());
       const Tensor<T> &src = val_buff_.at(vid);
 
       std::vector<T> data(src.begin(), src.end());
-      return Tensor<T>::from_dense(DenseTensor<T>(src.shape(), std::move(data),
-                                                  src.dtype(), src.device()));
+
+      return Tensor<T>::from_dense(
+          DenseTensor<T>(src.shape(), std::move(data),
+                         src.dtype(), src.device()));
    }
 
    Tensor<T> get_grad(ValueID vid) {
-      ::fusion::bounds_check(vid, grad_buff_.size());
       return grad_buff_.at(vid);
    }
 
    bool has_value(const ValueID vid) const {
-      if (vid < 0) {
-         return false;
-      }
-      const auto idx = static_cast<std::size_t>(vid);
-      if (idx >= val_buff_.size()) {
-         return false;
-      }
-      if (!graph_knows(vid)) {
-         return false;
-      }
-      if (!val_buff_.at(idx).is_initialised()) {
-         return false;
-      }
-      return true;
+      return val_buff_.contains(vid) &&
+             graph_.contains_value(vid) &&
+             val_buff_.at(vid).is_initialised();
    }
 
    void dump_graph(std::ostream &os) const {
-      for (size_t i = 0; i < graph_.nodes().size(); ++i) {
-         const INode<T> &n = graph_.get_node(NodeID{static_cast<int32_t>(i)});
-         os << "Node " << i << " [" << n.name() << "]\n";
+      for (const NodeID nid : graph_.node_ids()) {
+         const INode<T> &node = graph_.get_node(nid);
+         os << "Node " << nid.idx
+            << " [" << node.name() << "]\n";
       }
 
-      const size_t n = std::min(grad_buff_.size(), graph_.produced_by().size());
-      for (size_t i = 0; i < n; ++i) {
-         const INode<T> &prod = graph_.get_produced_by(i);
-         NodeID nid = prod.nid;
-         if (nid >= 0 && static_cast<size_t>(nid) < graph_.nodes().size()) {
-            os << "Node idx: " << nid
-               << " Node Op: " << graph_.get_node(nid).name() << " ";
-            if (val_buff_[i].empty()) {
-               os << "[no val]\n";
-            } else {
-               std::cout << "Node Val: ";
-               for (size_t j = 0; j < val_buff_[i].size(); ++j) {
-                  os << val_buff_[i][j] << " ";
-               }
-            }
-            if (grad_buff_[i].empty()) {
-               os << "[no grad]\n";
-            } else {
-               std::cout << "Node Grad: ";
-               for (size_t j = 0; j < grad_buff_[i].size(); ++j) {
-                  os << grad_buff_[i][j] << " ";
-               }
-               os << "\n";
-            }
+      const auto n = graph_.produced_by().size();
+
+      for (std::size_t i = 0; i < n; ++i) {
+         const ValueID vid{static_cast<std::int64_t>(i)};
+         const NodeID nid = graph_.get_produced_by(vid).nid;
+
+         if (!graph_.contains_node(nid)) {
+            continue;
          }
+
+         os << "Node idx: " << nid.idx
+            << " Node Op: " << graph_.get_node(nid).name()
+            << "\n";
+
+         if (val_buff_.contains(vid) &&
+             val_buff_.at(vid).is_initialised()) {
+            os << "Node Val: ";
+
+            for (const auto &v : val_buff_.at(vid)) {
+               os << v << " ";
+            }
+            os << "\n";
+             }
+
+         if (grad_buff_.contains(vid) &&
+             grad_buff_.at(vid).is_initialised()) {
+            os << "Node Grad: ";
+
+            for (const auto &g : grad_buff_.at(vid)) {
+               os << g << " ";
+            }
+            os << "\n";
+             }
       }
    }
 
  private:
    Graph<T> graph_{};
-   std::vector<Tensor<T>> val_buff_{};
-   std::vector<Tensor<T>> grad_buff_{};
-   std::vector<bool> requires_grad_buff_;
+   IDTable<ValueID, Tensor<T>> val_buff_{};
+   IDTable<ValueID, Tensor<T>> grad_buff_{};
+   IDTable<ValueID, bool> requires_grad_buff_;
    GradStore<T> &grad_store_{};
    IAllocator *tape_alloc_{nullptr};
    // TODO: make ValueID hashable so it can be used in the below unordered_set
    std::unordered_map<ValueID, LeafGradBinding<T>> leaf_grad_map_{};
 
    void ensure_value_capacity(const ValueID vid) {
-      if (val_buff_.size() <= static_cast<size_t>(vid)) {
-         val_buff_.resize(static_cast<size_t>(vid) + 1);
-      }
-
-      if (requires_grad_buff_.size() <= static_cast<size_t>(vid)) {
-         requires_grad_buff_.resize(static_cast<size_t>(vid) + 1);
-      }
+      val_buff_.ensure_size_for(vid);
+      requires_grad_buff_.ensure_size_for(vid);
    }
 
    // Runs fn with the tape allocator as the current allocator (if one is set).
@@ -263,8 +256,8 @@ template <typename T> class Engine {
 
       static_cast<void>(seed);
 
-      for (auto &it : std::views::reverse(order)) {
-         INode<T> &n = graph_.get_node(NodeID{it.idx});
+      for (auto &nid : std::views::reverse(order)) {
+         INode<T> &n = graph_.get_node(nid);
          FUSION_CHECK(n.has_outputs(), "node has no outputs in backward()");
          AutodiffMeta<T> grad_in;
          for (size_t i = 0; i < n.num_outputs(); ++i) {
@@ -282,19 +275,9 @@ template <typename T> class Engine {
       }
    }
 
-   bool graph_knows(ValueID vid) const noexcept {
-      return static_cast<size_t>(vid) < graph_.produced_by().size();
-   }
-
    bool value_requires_grad(ValueID vid) const noexcept {
-      if (vid < 0) {
-         return false;
-      }
-
-      const auto idx = static_cast<std::size_t>(vid);
-      // noexcept: index is bounds-checked in the same expression.
-      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
-      return idx < requires_grad_buff_.size() && requires_grad_buff_[idx];
+      return requires_grad_buff_.contains(vid) &&
+             requires_grad_buff_.at(vid);
    }
 
    bool
@@ -304,8 +287,7 @@ template <typename T> class Engine {
    }
 
    const Tensor<T> &grad(ValueID vid) const {
-      ::fusion::bounds_check(vid, grad_buff_.size());
-      return grad_buff_[vid];
+      return grad_buff_.at(vid);
    }
 
    void set_grad_buff_size() { grad_buff_.resize(val_buff_.size()); }
@@ -328,7 +310,7 @@ template <typename T> class Engine {
          graph_.append_consumer_table(dst, vid, i);
 
          const NodeID src = graph_.get_produced_by(vid).nid;
-         if (src != -1) {
+         if (src.is_valid()) {
             graph_.add_edge(src, dst);
          }
       }
@@ -379,9 +361,7 @@ template <typename T> class Engine {
    }
 
    std::vector<NodeID> topo_sort_for_backward() {
-      Sort<T> sort_(graph_.nodes().size());
-      return sort_.topological_sort(graph_.nodes(), graph_.produced_by(),
-                                    graph_.consumed_by(), graph_.node_ids());
+      return Sort<T>::topological_sort(graph_);
    }
 
    AutodiffMeta<T> init_seed_grad(ValueID vid) {
@@ -391,14 +371,16 @@ template <typename T> class Engine {
       return v;
    }
 
-   void validate_forward_value_exists(const INode<T> &n,
-                                      ValueID out_vid) const {
-      FUSION_CHECK(static_cast<size_t>(out_vid) < val_buff_.size(),
+   void validate_forward_value_exists(
+       const INode<T> &n, ValueID out_vid) const {
+
+      FUSION_CHECK(val_buff_.contains(out_vid),
                    std::string("val index OOB in backward: ") +
-                       std::string(n.name()));
+                   std::string(n.name()));
+
       FUSION_CHECK(val_buff_.at(out_vid).is_initialised(),
                    std::string("val missing for node output: ") +
-                       std::string(n.name()));
+                   std::string(n.name()));
    }
 
    void ensure_output_grad_slot(ValueID out_vid) {

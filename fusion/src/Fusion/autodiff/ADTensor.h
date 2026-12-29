@@ -79,17 +79,17 @@ template <typename T> class ADTensor {
    ValueID vid() const { return vid_; }
 
    ValueID set_vid(const ValueID vid) {
-      FUSION_CHECK(vid_ < 0, "Trying to overwrite Autodiff ValueID");
+      FUSION_CHECK(vid_.is_sentinel(), "Trying to overwrite Autodiff ValueID");
       return vid_ = vid;
    }
 
-   bool has_vid() const noexcept { return vid_ >= 0; }
+   bool has_vid() const noexcept { return vid_.is_valid(); }
 
    // Lazily registers this tensor with the active engine.
    ValueID ensure_vid() const {
       Engine<T> &eng = AutodiffContext<T>::get();
 
-      if (vid_ >= 0) {
+      if (vid_.is_valid()) {
          if (eng.has_value(vid_)) {
             return vid_;
          }
@@ -276,7 +276,7 @@ template <typename T> class ADTensor {
 
  private:
    Tensor<T> base_;
-   mutable ValueID vid_{-1};
+   mutable ValueID vid_;
    mutable GradSlotHandle<T> grad_slot_handle_;
    bool requires_grad_;
 

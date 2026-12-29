@@ -14,6 +14,7 @@ add_executable(fusion_autodiff_tests
         test_node_interface.cpp
         test_tape_arena.cpp
         test_grad_slot_handle.cpp
+        test_id_table.cpp
 
 )
 
