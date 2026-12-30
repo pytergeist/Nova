@@ -99,7 +99,8 @@ TEST(TapeArenaTest, escaped_tape_tensor_makes_exit_fail) {
       ADTensor<float> z = x * y;
       z.backward();
       // Engine-internal grad buffer: tape memory, must not outlive the tape.
-      escaped = scope.eng().get_grad(x.vid());
+      ValueID vid = scope.eng().find_value_id(x.tensor_id()).value();
+      escaped = scope.eng().get_grad(vid);
       EXPECT_EQ(alloc_of(*escaped), &arena());
 
       EXPECT_THROW(scope.exit(), std::exception);

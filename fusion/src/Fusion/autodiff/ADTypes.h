@@ -7,8 +7,8 @@
 #include <vector>
 
 struct TensorID {
-   std::int64_t idx{-1};
-   explicit operator std::int64_t() const noexcept { return idx; }
+   std::int64_t idx;
+   bool operator==(const TensorID&) const noexcept = default;
 };
 
 template <> struct std::hash<TensorID> {
@@ -67,12 +67,12 @@ struct Edge {
 
 struct ProducerInfo {
    NodeID nid;
-   std::size_t out_slot;
+   std::size_t out_slot{};
 };
 
 struct ConsumerInfo {
    NodeID nid;
-   std::size_t in_slot;
+   std::size_t in_slot{};
 };
 
 template <typename ID, typename T>
