@@ -50,10 +50,7 @@ template <typename T> class AutodiffContext {
 
    static void clear_runtime() noexcept { runtime().clear(); }
 
-   static ArenaAllocator &tape_arena() {
-      return arena_pool_.acquire();
 
-   }
    static ArenaPool& tape_pool() {
       return arena_pool_;
    }

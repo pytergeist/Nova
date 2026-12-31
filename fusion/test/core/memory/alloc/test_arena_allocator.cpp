@@ -74,7 +74,7 @@ TEST(ArenaAllocatorTest, deallocate_only_decrements_live_count) {
    const std::size_t used = arena.used_bytes();
    arena.deallocate(p);
    EXPECT_EQ(arena.live_allocations(), 0);
-   EXPECT_EQ(arena.used_bytes(), used); // memory is not reclaimed until reset
+   EXPECT_EQ(arena.used_bytes(), used); // memory is not reclaimed until rewind
 }
 
 TEST(ArenaAllocatorTest, deallocate_without_live_allocations_throws) {
@@ -84,15 +84,15 @@ TEST(ArenaAllocatorTest, deallocate_without_live_allocations_throws) {
    EXPECT_THROW(arena.deallocate(p), std::exception);
 }
 
-TEST(ArenaAllocatorTest, reset_with_live_allocations_throws) {
+TEST(ArenaAllocatorTest, rewind_with_live_allocations_throws) {
    ArenaAllocator arena({.initial_block_bytes = kSmallBlock});
    void *p = arena.allocate(8, kAlign16);
-   EXPECT_THROW(arena.reset(), std::exception);
+   EXPECT_THROW(arena.rewind(), std::exception);
    arena.deallocate(p);
-   EXPECT_NO_THROW(arena.reset());
+   EXPECT_NO_THROW(arena.rewind());
 }
 
-TEST(ArenaAllocatorTest, reset_rewinds_and_keeps_blocks_for_reuse) {
+TEST(ArenaAllocatorTest, rewind_keeps_blocks_for_reuse) {
    ArenaAllocator arena({.initial_block_bytes = kSmallBlock});
    void *first = arena.allocate(200, kAlign16);
    void *second = arena.allocate(200, kAlign16);
@@ -101,7 +101,7 @@ TEST(ArenaAllocatorTest, reset_rewinds_and_keeps_blocks_for_reuse) {
    const std::size_t blocks = arena.block_count();
    const std::size_t capacity = arena.capacity_bytes();
 
-   arena.reset();
+   arena.rewind();
    EXPECT_EQ(arena.used_bytes(), 0);
 
    // Same workload again: identical addresses, no new blocks.
@@ -124,5 +124,6 @@ TEST(ArenaAllocatorTest, works_as_scoped_allocator_for_buffers) {
       EXPECT_EQ(arena.live_allocations(), 1);
    }
    EXPECT_EQ(arena.live_allocations(), 0);
-   EXPECT_NO_THROW(arena.reset());
+   EXPECT_NO_THROW(arena.rewind());
 }
+
