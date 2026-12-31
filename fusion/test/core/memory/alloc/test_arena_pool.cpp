@@ -107,27 +107,31 @@ TEST(ArenaPoolTest, double_release_throws_without_changing_pool) {
    pool.release(reused);
 }
 
-TEST(ArenaPoolTest, release_with_live_allocations_throws_and_can_be_retried) {
+TEST(ArenaPoolTest,
+     release_with_live_allocations_throws_and_can_be_retried) {
    ArenaPool pool;
    ArenaAllocator &first = pool.acquire();
    void *p = first.allocate(kBytes, kAlignment);
    const std::size_t used = first.used_bytes();
 
    EXPECT_THROW(pool.release(first), std::exception);
-   EXPECT_EQ(pool.active_count(), 1U);
+   EXPECT_EQ(pool.active_count(), 0U);
+   EXPECT_EQ(pool.retired_count(), 1U);
    EXPECT_EQ(first.live_allocations(), 1U);
    EXPECT_EQ(first.used_bytes(), used);
 
-   // A failed release must not make this arena available for reuse.
    ArenaAllocator &second = pool.acquire();
    EXPECT_NE(&second, &first);
-   EXPECT_EQ(pool.active_count(), 2U);
+   EXPECT_EQ(pool.active_count(), 1U);
+   EXPECT_EQ(pool.retired_count(), 1U);
    EXPECT_EQ(pool.arena_count(), 2U);
 
    first.deallocate(p);
+
    EXPECT_NO_THROW(pool.release(first));
    EXPECT_EQ(first.used_bytes(), 0U);
    EXPECT_EQ(pool.active_count(), 1U);
+   EXPECT_EQ(pool.retired_count(), 0U);
 
    ArenaAllocator &reused = pool.acquire();
    EXPECT_EQ(&reused, &first);
@@ -136,7 +140,9 @@ TEST(ArenaPoolTest, release_with_live_allocations_throws_and_can_be_retried) {
 
    pool.release(reused);
    pool.release(second);
+
    EXPECT_EQ(pool.active_count(), 0U);
+   EXPECT_EQ(pool.retired_count(), 0U);
 }
 
 TEST(ArenaPoolTest, arena_addresses_remain_stable_when_pool_grows) {

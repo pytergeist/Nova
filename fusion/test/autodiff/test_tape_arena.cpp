@@ -108,13 +108,17 @@ TEST(TapeArenaTest, escaped_tape_tensor_makes_exit_fail) {
    const AutodiffContextReset reset;
    const ADTensor<float> x = test_builders::ad_square_inputs(true);
    const ADTensor<float> y = test_builders::ad_linear_inputs(true);
+
    const std::size_t active_before = pool().active_count();
+   const std::size_t retired_before = pool().retired_count();
 
    std::optional<Tensor<float>> escaped;
    ArenaAllocator *arena = nullptr;
+
    {
       EngineScope<float> scope{};
       scope.enter();
+
       arena = arena_of(scope);
       ASSERT_NE(arena, nullptr);
 
@@ -123,29 +127,50 @@ TEST(TapeArenaTest, escaped_tape_tensor_makes_exit_fail) {
 
       const auto vid = scope.eng().find_value_id(x.tensor_id());
       ASSERT_TRUE(vid.has_value());
+
       escaped = scope.eng().get_grad(*vid);
       EXPECT_EQ(alloc_of(*escaped), arena);
 
       EXPECT_THROW(scope.exit(), std::exception);
+
       EXPECT_FALSE(scope.active());
       EXPECT_FALSE(AutodiffContext<float>::has());
       EXPECT_EQ(scope.eng().tape_allocator(), nullptr);
-      EXPECT_EQ(pool().active_count(), active_before + 1);
+
+      EXPECT_EQ(pool().active_count(), active_before);
+      EXPECT_EQ(pool().retired_count(), retired_before + 1);
       EXPECT_GT(arena->live_allocations(), 0U);
    }
 
    {
       EngineScope<float> other{};
       other.enter();
+
       EXPECT_NE(arena_of(other), arena);
+      EXPECT_EQ(pool().retired_count(), retired_before + 1);
+
       other.exit();
    }
 
    escaped.reset();
    EXPECT_EQ(arena->live_allocations(), 0U);
-   EXPECT_NO_THROW(pool().release(*arena));
+
+   // The next acquisition automatically reclaims the retired arena.
+   const std::size_t arena_count = pool().arena_count();
+
+   {
+      EngineScope<float> recovered{};
+      recovered.enter();
+
+      EXPECT_EQ(pool().retired_count(), retired_before);
+      EXPECT_EQ(pool().arena_count(), arena_count);
+      EXPECT_EQ(arena->used_bytes(), 0U);
+
+      recovered.exit();
+   }
+
    EXPECT_EQ(pool().active_count(), active_before);
-   EXPECT_EQ(arena->used_bytes(), 0U);
+   EXPECT_EQ(pool().retired_count(), retired_before);
 }
 
 TEST(TapeArenaTest, nested_tapes_rewind_independently) {
