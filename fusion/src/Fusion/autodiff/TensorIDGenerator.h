@@ -5,18 +5,15 @@
 
 #include "ADTypes.h"
 
-
 class TensorIDGenerator {
 
-   public:
-      static TensorID next() noexcept {
+ public:
+   static TensorID next() noexcept {
+      return TensorID{tensor_id_.fetch_add(1, std::memory_order_relaxed)};
+   }
 
-         return TensorID{.idx = tensor_id_.fetch_add(1, std::memory_order_relaxed)};
-      }
-
-   private:
-      inline static std::atomic<std::int64_t> tensor_id_{0};
-
+ private:
+   inline static std::atomic<std::int64_t> tensor_id_{0};
 };
 
 #endif // FUSION_AUTODIFF_TENSOR_ID_GENERATOR

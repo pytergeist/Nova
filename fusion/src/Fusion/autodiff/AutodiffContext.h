@@ -105,10 +105,6 @@ template <typename T> struct EngineScope {
       active_ = true;
    }
 
-   // Pops the engine and drops all tape state (the tape is spent; entering
-   // again starts an empty tape). Leaf grads remain readable via the
-   // GradStore. When the last active tape on this thread exits, the arena is
-   // reset, which fails loudly if any tape tensor is still referenced.
    void exit() {
       if (!active_) {
          return;

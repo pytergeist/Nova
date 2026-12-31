@@ -165,6 +165,7 @@ template <typename T> class Engine {
    ValueID track_input(const Tensor<T> &raw, const TensorID tid,
                        const bool requires_grad,
                        GradSlotHandle<T> existing_grad_handle) {
+      FUSION_CHECK(!has_tensor(tid), "Tensor already registered");
       const ValueID vid = graph_.new_input_value();
       ensure_value_capacity(vid);
       val_buff_.at(vid) = raw;

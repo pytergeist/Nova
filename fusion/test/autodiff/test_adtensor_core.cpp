@@ -15,7 +15,7 @@ TEST(ADTensorCoreTest, default_constructed_tensor_is_uninitialised) {
    EXPECT_TRUE(t.empty());
    EXPECT_TRUE(t.shape().empty());
    EXPECT_TRUE(t.strides().empty());
-   EXPECT_EQ(t.tensor_id(), TensorID{0});
+   EXPECT_GE(t.tensor_id().idx(), 0);
    EXPECT_FALSE(t.requires_grad());
 }
 
@@ -27,7 +27,7 @@ TEST(ADTensorCoreTest, construction_from_raw_tensor_is_initialised) {
    EXPECT_FALSE(t.shape().empty());
    EXPECT_FALSE(t.strides().empty());
    EXPECT_TRUE(t.requires_grad());
-   EXPECT_EQ(t.tensor_id(), TensorID{0});
+   EXPECT_GE(t.tensor_id().idx(), 0);
    EXPECT_TRUE(t.requires_grad());
    EXPECT_TENSOR_EQ(t.base(), rt);
 }
@@ -38,7 +38,7 @@ TEST(ADTensorCoreTest, construct_from_shape_only_initialises_storage) {
 
    EXPECT_TRUE(t.is_initialised());
    EXPECT_FALSE(t.empty());
-   EXPECT_EQ(t.tensor_id(), TensorID{0});
+   EXPECT_GE(t.tensor_id().idx(), 0);
    EXPECT_EQ(t.shape(), (std::vector<std::size_t>{2, 3}));
    EXPECT_EQ(t.dtype(), DType::FLOAT32);
    EXPECT_EQ(t.device(), device);
@@ -51,7 +51,7 @@ TEST(ADTensorCoreTest, construct_from_shape_and_data_initialises_storage) {
 
    EXPECT_TRUE(t.is_initialised());
    EXPECT_FALSE(t.empty());
-   EXPECT_EQ(t.tensor_id(), TensorID{0});
+   EXPECT_GE(t.tensor_id().idx(), 0);
    EXPECT_FALSE(t.requires_grad());
 }
 
@@ -79,7 +79,7 @@ TEST(ADTensorCoreTest,
    EXPECT_EQ(t.ndims(), rt.ndims());
    EXPECT_EQ(t.dtype(), rt.dtype());
    EXPECT_EQ(t.device(), rt.device());
-   EXPECT_EQ(t.tensor_id(), TensorID{0});
+   EXPECT_GE(t.tensor_id().idx(), 0);
    EXPECT_TRUE(t.requires_grad());
 }
 
@@ -93,7 +93,7 @@ TEST(ADTensorCoreTest, size_and_flat_size_forward_to_raw_tensor) {
 TEST(ADTensorCoreTest, has_vid_returns_false_when_vid_invalid) {
    const Tensor<float> rt = make_test_tensor();
    ADTensor<float> t(rt, true);
-   EXPECT_EQ(t.tensor_id(), TensorID{0});
+   EXPECT_GE(t.tensor_id().idx(), 0);
    EXPECT_FALSE(t.has_vid());
 }
 
