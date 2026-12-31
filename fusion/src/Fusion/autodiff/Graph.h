@@ -24,9 +24,6 @@ template <typename T> class Graph {
 
    ~Graph() = default;
 
-   // IDTable<NodeID, INode<T>> &nodes() { return nodes_; }
-   // const IDTable<NodeID, INode<T>> &nodes() const { return nodes_; }
-
    std::vector<NodeID> &node_ids() { return node_ids_; }
    const std::vector<NodeID> &node_ids() const { return node_ids_; }
 

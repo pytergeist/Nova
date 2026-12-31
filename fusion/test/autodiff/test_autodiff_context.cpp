@@ -114,18 +114,31 @@ TEST(EngineScopeTest,
    EXPECT_TRUE(scope1.active());
    EXPECT_TRUE(AutodiffContext<float>::has());
 
-   const Engine<float> &engine1 = AutodiffContext<float>::get();
-
-   scope1.exit();
-
    const Engine<float> &engine2 = AutodiffContext<float>::get();
 
-   EXPECT_TRUE(scope2.active());
-   EXPECT_NE(&engine1, &engine2);
    scope2.exit();
+
+   const Engine<float> &engine1 = AutodiffContext<float>::get();
+
+   EXPECT_TRUE(scope1.active());
+   EXPECT_NE(&engine1, &engine2);
+   scope1.exit();
    EXPECT_FALSE(AutodiffContext<float>::has());
    EXPECT_THROW(AutodiffContext<float>::get(), std::runtime_error);
 }
 
-// to test:
-// test new exit?
+TEST(EngineScopeTest,
+     multiple_engine_scope_throws_when_exited_in_non_lifo_order) {
+   const AutodiffContextReset reset;
+
+   EngineScope<float> scope1{};
+   scope1.enter();
+   EngineScope<float> scope2{};
+   scope2.enter();
+
+   EXPECT_TRUE(scope1.active());
+   EXPECT_TRUE(scope2.active());
+   EXPECT_TRUE(AutodiffContext<float>::has());
+
+   EXPECT_THROW(scope1.exit(), std::runtime_error);
+}

@@ -82,7 +82,7 @@ void ArenaAllocator::deallocate(void *p) {
    --live_;
 }
 
-void ArenaAllocator::reset() {
+void ArenaAllocator::rewind() {
    FUSION_CHECK(live_ == 0, "ArenaAllocator::reset: " + std::to_string(live_) +
                                 " allocation(s) still live; a tensor outlived "
                                 "the arena's scope");

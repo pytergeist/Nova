@@ -41,6 +41,25 @@ template <typename T> class Engine {
 
    bool grad_buffer_is_empty() const noexcept { return grad_buff_.empty(); }
 
+   bool has_tensor(const TensorID tid) const {
+      return tensor_value_map_.contains(tid);
+   }
+
+   std::optional<ValueID> find_value_id(const TensorID tid) const {
+      const auto it = tensor_value_map_.find(tid);
+
+      if (it == tensor_value_map_.end()) {
+         return std::nullopt;
+      }
+
+      return it->second;
+   }
+
+   void bind_output(const TensorID tid, const ValueID vid) {
+      FUSION_CHECK(has_value(vid), "Invalid output ValueID");
+      associate_tensor_value_ids(tid, vid);
+   }
+
    void set_tape_allocator(IAllocator *alloc) noexcept { tape_alloc_ = alloc; }
    IAllocator *tape_allocator() const noexcept { return tape_alloc_; }
 
@@ -51,6 +70,7 @@ template <typename T> class Engine {
       val_buff_.clear();
       grad_buff_.clear();
       requires_grad_buff_.clear();
+      tensor_value_map_.clear();
       leaf_grad_map_.clear();
    }
 
@@ -108,7 +128,7 @@ template <typename T> class Engine {
    // Copies leaf grads into the GradStore (allocated from the current
    // allocator), so they do not share storage with tape memory.
    void export_leaf_grads() {
-      for (auto& [vid, binding] : leaf_grad_map_) {
+      for (auto &[vid, binding] : leaf_grad_map_) {
          const Tensor<T> &grad = grad_buff_.at(vid);
          binding.handle.set_grad(clone(grad));
       }
@@ -134,7 +154,7 @@ template <typename T> class Engine {
    GradSlotHandle<T> get_grad_slot_handle(const ValueID vid) const {
       auto it = leaf_grad_map_.find(vid);
       if (it != leaf_grad_map_.end()) {
-         const LeafGradBinding<T>& binding = it->second;
+         const LeafGradBinding<T> &binding = it->second;
          FUSION_CHECK(vid == binding.vid,
                       "ValueID out of sync with GradBindings");
          return binding.handle;
@@ -142,13 +162,16 @@ template <typename T> class Engine {
       throw std::runtime_error("Gradient not found in persistent grad storage");
    }
 
-   ValueID track_input(const Tensor<T> &raw, const bool requires_grad,
+   ValueID track_input(const Tensor<T> &raw, const TensorID tid,
+                       const bool requires_grad,
                        GradSlotHandle<T> existing_grad_handle) {
+      FUSION_CHECK(!has_tensor(tid), "Tensor already registered");
       const ValueID vid = graph_.new_input_value();
       ensure_value_capacity(vid);
       val_buff_.at(vid) = raw;
       requires_grad_buff_.at(vid) = requires_grad;
       maybe_mark_leaf(vid, requires_grad, existing_grad_handle);
+      associate_tensor_value_ids(tid, vid);
       return vid;
    }
 
@@ -161,26 +184,21 @@ template <typename T> class Engine {
 
       std::vector<T> data(src.begin(), src.end());
 
-      return Tensor<T>::from_dense(
-          DenseTensor<T>(src.shape(), std::move(data),
-                         src.dtype(), src.device()));
+      return Tensor<T>::from_dense(DenseTensor<T>(src.shape(), std::move(data),
+                                                  src.dtype(), src.device()));
    }
 
-   Tensor<T> get_grad(ValueID vid) {
-      return grad_buff_.at(vid);
-   }
+   Tensor<T> get_grad(ValueID vid) { return grad_buff_.at(vid); }
 
    bool has_value(const ValueID vid) const {
-      return val_buff_.contains(vid) &&
-             graph_.contains_value(vid) &&
+      return val_buff_.contains(vid) && graph_.contains_value(vid) &&
              val_buff_.at(vid).is_initialised();
    }
 
    void dump_graph(std::ostream &os) const {
       for (const NodeID nid : graph_.node_ids()) {
          const INode<T> &node = graph_.get_node(nid);
-         os << "Node " << nid.idx
-            << " [" << node.name() << "]\n";
+         os << "Node " << nid.idx << " [" << node.name() << "]\n";
       }
 
       const auto n = graph_.produced_by().size();
@@ -194,28 +212,25 @@ template <typename T> class Engine {
          }
 
          os << "Node idx: " << nid.idx
-            << " Node Op: " << graph_.get_node(nid).name()
-            << "\n";
+            << " Node Op: " << graph_.get_node(nid).name() << "\n";
 
-         if (val_buff_.contains(vid) &&
-             val_buff_.at(vid).is_initialised()) {
+         if (val_buff_.contains(vid) && val_buff_.at(vid).is_initialised()) {
             os << "Node Val: ";
 
             for (const auto &v : val_buff_.at(vid)) {
                os << v << " ";
             }
             os << "\n";
-             }
+         }
 
-         if (grad_buff_.contains(vid) &&
-             grad_buff_.at(vid).is_initialised()) {
+         if (grad_buff_.contains(vid) && grad_buff_.at(vid).is_initialised()) {
             os << "Node Grad: ";
 
             for (const auto &g : grad_buff_.at(vid)) {
                os << g << " ";
             }
             os << "\n";
-             }
+         }
       }
    }
 
@@ -226,12 +241,20 @@ template <typename T> class Engine {
    IDTable<ValueID, bool> requires_grad_buff_;
    GradStore<T> &grad_store_{};
    IAllocator *tape_alloc_{nullptr};
-   // TODO: make ValueID hashable so it can be used in the below unordered_set
+   std::unordered_map<TensorID, ValueID> tensor_value_map_;
    std::unordered_map<ValueID, LeafGradBinding<T>> leaf_grad_map_{};
 
    void ensure_value_capacity(const ValueID vid) {
       val_buff_.ensure_size_for(vid);
       requires_grad_buff_.ensure_size_for(vid);
+   }
+
+   void associate_tensor_value_ids(TensorID tid, ValueID vid) {
+      const auto [it, inserted] = tensor_value_map_.emplace(tid, vid);
+
+      FUSION_INTERNAL_ASSERT(
+          inserted || it->second == vid,
+          "TensorID already associated with a different ValueID");
    }
 
    // Runs fn with the tape allocator as the current allocator (if one is set).
@@ -276,8 +299,7 @@ template <typename T> class Engine {
    }
 
    bool value_requires_grad(ValueID vid) const noexcept {
-      return requires_grad_buff_.contains(vid) &&
-             requires_grad_buff_.at(vid);
+      return requires_grad_buff_.contains(vid) && requires_grad_buff_.at(vid);
    }
 
    bool
@@ -286,9 +308,7 @@ template <typename T> class Engine {
           vids, [this](const ValueID vid) { return value_requires_grad(vid); });
    }
 
-   const Tensor<T> &grad(ValueID vid) const {
-      return grad_buff_.at(vid);
-   }
+   const Tensor<T> &grad(ValueID vid) const { return grad_buff_.at(vid); }
 
    void set_grad_buff_size() { grad_buff_.resize(val_buff_.size()); }
 
@@ -371,16 +391,16 @@ template <typename T> class Engine {
       return v;
    }
 
-   void validate_forward_value_exists(
-       const INode<T> &n, ValueID out_vid) const {
+   void validate_forward_value_exists(const INode<T> &n,
+                                      ValueID out_vid) const {
 
       FUSION_CHECK(val_buff_.contains(out_vid),
                    std::string("val index OOB in backward: ") +
-                   std::string(n.name()));
+                       std::string(n.name()));
 
       FUSION_CHECK(val_buff_.at(out_vid).is_initialised(),
                    std::string("val missing for node output: ") +
-                   std::string(n.name()));
+                       std::string(n.name()));
    }
 
    void ensure_output_grad_slot(ValueID out_vid) {

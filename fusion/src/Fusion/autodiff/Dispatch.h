@@ -4,10 +4,13 @@
 #include <memory>
 
 #include "AutodiffContext.h"
+#include "AutodiffMode.h"
 #include "AutodiffMeta.h"
 #include "Engine.h"
 
 // TODO: find a way around using const_cast to remove cv qualifier
+
+template<typename T> class ADTensor;
 
 namespace autodiff {
 
@@ -82,7 +85,7 @@ ADTensor<T> unary(const ADTensor<T> &x, const Param &params, EagerFn &&eager) {
    const ValueID out = eng.template apply_single<Op>(meta, vids);
    const Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), x.requires_grad());
-   result.set_vid(out);
+   eng.bind_output(result.tensor_id(), out);
    return result;
 }
 
@@ -101,7 +104,7 @@ inline ADTensor<T> unary_meta(const ADTensor<T> &x, Meta &m,
    ValueID out = eng.template apply_single<Op>(meta, vids);
    Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), x.requires_grad());
-   result.set_vid(out);
+   eng.bind_output(result.tensor_id(), out);
    return result;
 }
 
@@ -121,7 +124,7 @@ ADTensor<T> unary(const ADTensor<T> &x, EagerFn &&eager) {
    const ValueID out = eng.template apply_single<Op>(meta, vids);
    const Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), needs_grad);
-   result.set_vid(out);
+   eng.bind_output(result.tensor_id(), out);
    return result;
 }
 
@@ -144,7 +147,7 @@ ADTensor<T> binary(const ADTensor<T> &x, const ADTensor<T> &y,
    const ValueID out = eng.template apply_single<Op>(meta, vids);
    const Tensor<T> raw = eng.materialise(out);
    ADTensor<T> result(std::move(raw), needs_grad);
-   result.set_vid(out);
+   eng.bind_output(result.tensor_id(), out);
    return result;
 }
 

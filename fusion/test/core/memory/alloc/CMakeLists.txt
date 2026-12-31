@@ -7,6 +7,7 @@ add_executable(fusion_alloc_tests
         test_pool_allocator_split_merge.cpp
         test_pool_allocator_fuzz.cpp
         test_pool_allocator_fragmentation.cpp
+        test_arena_pool.cpp
 )
 
 target_include_directories(fusion_alloc_tests PRIVATE

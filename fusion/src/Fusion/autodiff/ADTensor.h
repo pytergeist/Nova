@@ -9,6 +9,7 @@
 #include "AutodiffMode.h"
 #include "Dispatch.h"
 #include "GradSlotHandle.h"
+#include "TensorIDGenerator.h"
 #include "registry/contraction/Contraction.h"
 #include "registry/elementwise/ElementWise.h"
 #include "registry/elementwise/Transcendental.h"
@@ -75,33 +76,28 @@ template <typename T> class ADTensor {
    std::size_t flat_size() const { return base_.flat_size(); }
    std::size_t rank() const { return base_.rank(); }
 
-   ValueID vid() { return vid_; }
-   ValueID vid() const { return vid_; }
+   TensorID tensor_id() const { return tensor_id_;};
 
-   ValueID set_vid(const ValueID vid) {
-      FUSION_CHECK(vid_.is_sentinel(), "Trying to overwrite Autodiff ValueID");
-      return vid_ = vid;
+   bool has_vid() const {
+      return AutodiffContext<T>::has() &&
+             AutodiffContext<T>::get().has_tensor(tensor_id_);
    }
 
-   bool has_vid() const noexcept { return vid_.is_valid(); }
-
-   // Lazily registers this tensor with the active engine.
    ValueID ensure_vid() const {
       Engine<T> &eng = AutodiffContext<T>::get();
 
-      if (vid_.is_valid()) {
-         if (eng.has_value(vid_)) {
-            return vid_;
-         }
+      if (const auto existing_vid = eng.find_value_id(tensor_id_)) {
+         return *existing_vid;
       }
 
-      vid_ = eng.track_input(base_, requires_grad_, grad_slot_handle_);
+      const ValueID vid = eng.track_input(
+          base_, tensor_id_, requires_grad_, grad_slot_handle_);
 
       if (requires_grad_ && !grad_slot_handle_.valid_slot()) {
-         grad_slot_handle_ = eng.get_grad_slot_handle(vid_);
+         grad_slot_handle_ = eng.get_grad_slot_handle(vid);
       }
 
-      return vid_;
+      return vid;
    }
 
    bool requires_grad() const noexcept { return requires_grad_; }
@@ -276,9 +272,9 @@ template <typename T> class ADTensor {
 
  private:
    Tensor<T> base_;
-   mutable ValueID vid_;
    mutable GradSlotHandle<T> grad_slot_handle_;
    bool requires_grad_;
+   TensorID tensor_id_{TensorIDGenerator::next()};
 
    static bool grad_flow(const ADTensor &x, const ADTensor &y) {
       return x.requires_grad() || y.requires_grad();

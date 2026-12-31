@@ -45,7 +45,7 @@ class ArenaAllocator final : public IAllocator {
    void deallocate(void *p) override;
 
    // Rewinds all blocks. Fails if any allocation is still live.
-   void reset();
+   void rewind();
 
    std::size_t live_allocations() const noexcept { return live_; }
    std::size_t block_count() const noexcept { return blocks_.size(); }
