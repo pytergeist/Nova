@@ -4,9 +4,9 @@
 #include "AllocatorInterface.h"
 #include "FUAllocator.h"
 
-// TODO: this will be refactored to be AllocContext on addition of scope
-// specific allocators such as Arena (for autodiff cst) & Slab (for physics
-// sims)
+// Process-wide fallback allocator. Code should not call this directly to pick
+// where tensors live; use fusion::alloc::current_allocator() / AllocScope
+// (AllocContext.h), which falls back to this when no scope is active.
 
 inline IAllocator &default_allocator() {
    static FUAllocator pool;

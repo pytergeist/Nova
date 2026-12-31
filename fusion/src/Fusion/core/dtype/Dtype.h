@@ -1,5 +1,5 @@
-#ifndef DTYPE_HPP
-#define DTYPE_HPP
+#ifndef DTYPE_H
+#define DTYPE_H
 
 #include <cstddef>
 
@@ -43,4 +43,4 @@ template <> constexpr DType dtype_for<std::int32_t>() { return kInt32; }
 
 template <> constexpr DType dtype_for<std::int64_t>() { return kInt64; }
 
-#endif // DTYPE_HPP
+#endif // DTYPE_H

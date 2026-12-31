@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "Fusion/autodiff/Node.hpp"
-#include "Fusion/autodiff/registry/elementwise/Add.hpp"
-#include "Fusion/autodiff/registry/elementwise/Sqrt.hpp"
+#include "Fusion/autodiff/Node.h"
+#include "Fusion/autodiff/registry/elementwise/Add.h"
+#include "Fusion/autodiff/registry/elementwise/Sqrt.h"
 
 #include "fixtures.h"
 

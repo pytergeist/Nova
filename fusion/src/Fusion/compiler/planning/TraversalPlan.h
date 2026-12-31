@@ -6,7 +6,7 @@
 
 #include "Fusion/compiler/ir/IR.h"
 #include "Fusion/compiler/planning/PlanKinds.h"
-#include "Fusion/core/topology/PairIndex.hpp"
+#include "Fusion/core/topology/PairIndex.h"
 
 namespace fusion::planning {
 struct DenseTraversalPlan {

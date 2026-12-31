@@ -5,10 +5,10 @@
 #include <cstdint>
 #include <vector>
 
-#include "Fusion/common/ByteCast.hpp"
+#include "Fusion/common/ByteCast.h"
 #include "Fusion/compiler/planning/OpContextBuilders.h"
-#include "Fusion/core/tensor/DenseTensor.hpp"
-#include "Fusion/execution/iter/DenseIter.hpp"
+#include "Fusion/core/tensor/DenseTensor.h"
+#include "Fusion/execution/iter/DenseIter.h"
 
 namespace {
 
@@ -95,12 +95,9 @@ TEST(DenseIterTest, for_each_outer_then_inner_2_dim_calls_inner_per_outer_row) {
    const fusion::dense::iter::DenseIterPlanView view =
        fusion::dense::iter::dense_iter_view(plan);
 
-   TensorBuffer out = TensorBuffer::allocate_elements_with<float>(
-       &default_allocator(), rows * cols);
-   const TensorBuffer a = TensorBuffer::allocate_elements_with<float>(
-       &default_allocator(), rows * cols);
-   const TensorBuffer b = TensorBuffer::allocate_elements_with<float>(
-       &default_allocator(), rows * cols);
+   TensorBuffer out = TensorBuffer::allocate_elements<float>(rows * cols);
+   const TensorBuffer a = TensorBuffer::allocate_elements<float>(rows * cols);
+   const TensorBuffer b = TensorBuffer::allocate_elements<float>(rows * cols);
 
    const std::array<std::byte *, 1> outputs{
        fusion::as_bytes(out.data<float>())};

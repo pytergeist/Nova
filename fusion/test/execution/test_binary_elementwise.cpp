@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "Fusion/core/tensor/DenseTensor.hpp"
+#include "Fusion/core/tensor/DenseTensor.h"
 
 TEST(ExecutionCPUBinaryEwiseTest, tag_fallback_binary_respects_strides) {
    const std::array<float, 6> a{1., 99., 2., 99., 3., 99.};

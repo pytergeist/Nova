@@ -1,11 +1,11 @@
 #ifndef FUSION_PUBLIC_TENSOR_H
 #define FUSION_PUBLIC_TENSOR_H
 
-#include "Fusion/autodiff/ADTensor.hpp"
-#include "Fusion/core/tensor/AoSoATensor.hpp"
-#include "Fusion/core/tensor/DenseTensor.hpp"
-#include "Fusion/core/tensor/SoATensor.hpp"
-#include "Fusion/core/tensor/Tensor.hpp"
+#include "Fusion/autodiff/ADTensor.h"
+#include "Fusion/core/tensor/AoSoATensor.h"
+#include "Fusion/core/tensor/DenseTensor.h"
+#include "Fusion/core/tensor/SoATensor.h"
+#include "Fusion/core/tensor/Tensor.h"
 
 namespace fusion {
 

@@ -5,7 +5,7 @@
 #include <string>
 #include <utility>
 
-#include "Fusion/common/StreamArg.hpp"
+#include "Fusion/common/StreamArg.h"
 #include "Fusion/common/error/Error.h"
 #include "Fusion/common/error/ErrorCode.h"
 

@@ -6,10 +6,10 @@
 #include <cstdint>
 #include <utility>
 
-#include "Fusion/common/ByteCast.hpp"
+#include "Fusion/common/ByteCast.h"
 #include "Fusion/compiler/planning/OpContext.h"
-#include "Fusion/execution/iter/DenseIter.hpp"
-#include "Fusion/kernels/simd/SimdTraits.hpp"
+#include "Fusion/execution/iter/DenseIter.h"
+#include "Fusion/kernels/simd/SimdTraits.h"
 #include "Fusion/opschema/OpTags.h"
 
 namespace fusion::execution::cpu {

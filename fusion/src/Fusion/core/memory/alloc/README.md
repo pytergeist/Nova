@@ -26,7 +26,7 @@ Storage / Tensor / Physics
 - `ISubAllocator` - backend interface for acquiring raw memory regions 
 - `CPUSubAllocator` - CPU implementation of the sub-allocator backend 
 - `PoolAllocator` / `BFCPoolAllocator` - pooled split/coalesce allocator over acquired regions - manages chunks, free buckets, and coalescing 
-- `ArenaAllocator` - intended scratch / temporary allocator path 
+- `ArenaAllocator` - bump-pointer scratch allocator with bulk `reset()`; backs autodiff tape memory (see below) 
 
 ### Current behavior 
 - requests are rounded to power-of-two chunk sizes 
@@ -135,6 +135,64 @@ This is the natural evolution of the current `PoolAllocator`.
 - small simulation metadata structures 
 
 - This is not the first priority, but may be useful later. 
+
+## Allocation context (how tensors choose an allocator)
+Tensors, storage and factories do **not** take an allocator parameter. Every
+buffer allocation goes through `TensorBuffer::allocate*`, which asks
+`fusion::alloc::current_allocator()` (`AllocContext.h`). The current allocator is
+set by the innermost live `AllocScope` on the calling thread, falling back to
+`default_allocator()`:
+
+```cpp
+{
+   fusion::alloc::AllocScope scope(arena);
+   auto y = (x.matmul(w) + b).exp();   // y and all intermediates come from arena
+}
+
+auto t = fusion::alloc::with_allocator(arena, [&] { return zeros<float>(...); });
+```
+
+Rules:
+- The scope decides where memory comes **from**. Each `TensorBuffer` records its
+  allocator and always frees back to it, so tensors may outlive the scope that
+  created them, but the allocator must outlive the tensors. This matters for
+  arena-style allocators that reset in bulk.
+- The context is thread-local. Allocate on the thread that opened the scope
+  (op outputs are allocated before kernels are dispatched to the thread pool).
+- Scopes nest strictly (LIFO). `AllocScope` is non-copyable and non-movable.
+- There is no API for passing an allocator into a buffer, tensor or factory.
+  The only way to choose an allocator, in tests too, is to open a scope.
+
+This is the hook the allocator router described below plugs into: the context
+can later hold a router keyed by lifetime (`Persistent` / `Scratch` / ...)
+instead of a single allocator.
+
+## ArenaAllocator
+Bump-pointer allocation through a chain of blocks from `CPUSubAllocator`
+(`ArenaOptions`: first block 1 MiB, each new block `growth_factor` (2) times the
+previous, or big enough for the request).
+
+- `deallocate()` frees nothing; it only decrements a live-allocation count.
+- `reset()` `FUSION_CHECK`s that the live count is zero, then rewinds every
+  block. Blocks are kept, so a per-step workload stops requesting memory after
+  warm-up.
+- Not thread-safe; use it through an `AllocScope` on one thread.
+
+### Autodiff tape memory
+Each thread has one immortal arena per `T` (`AutodiffContext<T>::tape_arena()`).
+`EngineScope::enter()` hands it to the scope's `Engine`, which allocates
+everything the tape owns from it: node forward results, saved context tensors
+and the whole backward pass. Values that leave the tape are allocated outside
+the arena scope, from the caller's allocator:
+
+- `materialise()` outputs (the tensors ops return to the user, e.g. `loss`)
+- leaf grads exported to the `GradStore` (copied, not shared)
+
+`EngineScope::exit()` clears the engine (the tape is single-use) and, when it
+is the last active tape on the thread, resets the arena. If any tape tensor is
+still referenced at that point (e.g. one taken from `Engine::get_grad`), the
+reset fails loudly. A bare `Engine` without an `EngineScope` does not use the
+arena.
 
 ## Relationship to storage and layout 
 The alloc layer should **not** own layout semantics. 
@@ -272,7 +330,6 @@ Responsibilities stay clean:
 ## Near-term TODOs
 - improve pooled allocator region growth strategy 
 - separate chunk sizing from region growth sizing
-- make `ArenaAllocator` a first-class scratch allocator 
 - introduce richer `AllocationRequest` metadata
 - add a `MemoryManager` / allocator router 
 - add a debug invariant validation path for pooled allocator structure 

@@ -7,7 +7,7 @@
 #include "Fusion/core/memory/alloc/Pool.h"
 #include "alloc_test_helpers.h"
 
-#include "Fusion/common/Log.hpp"
+#include "Fusion/common/Log.h"
 
 namespace {
 class FUAllocatorSplitMergeTest : public ::testing::Test {

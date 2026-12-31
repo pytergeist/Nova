@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "Fusion/compiler/planning/OpContextBuilders.h"
-#include "Fusion/core/tensor/DenseTensor.hpp"
+#include "Fusion/core/tensor/DenseTensor.h"
 
 TEST(OpContextTest, contig_elem_strides_returns_row_major_strides_for_2d_shape) {
    const std::vector<std::size_t> shape{2, 3};

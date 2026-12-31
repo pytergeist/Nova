@@ -58,8 +58,8 @@
 #include <unordered_map>
 #include <vector>
 
-#include "Fusion/common/Checks.hpp"
-#include "Fusion/common/Log.hpp"
+#include "Fusion/common/Checks.h"
+#include "Fusion/common/Log.h"
 
 #include "AllocTypes.h"
 #include "AllocatorInterface.h"

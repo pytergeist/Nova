@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "Fusion/core/tensor/DenseTensor.hpp"
+#include "Fusion/core/tensor/DenseTensor.h"
 
 TEST(ExecutionCPUUnaryEwiseTest, tag_fallback_unary_respects_strides) {
    const std::array<float, 6> a{4., 99., 9., 99., 16., 99.};

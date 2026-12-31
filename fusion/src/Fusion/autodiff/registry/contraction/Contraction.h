@@ -1,8 +1,8 @@
 #ifndef LINALG_H
 #define LINALG_H
 
-#include "MatMul.hpp"
-#include "SwapAxes.hpp"
-#include "Transpose.hpp"
+#include "MatMul.h"
+#include "SwapAxes.h"
+#include "Transpose.h"
 
 #endif // LINALG_H
